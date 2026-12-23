@@ -1,9 +1,10 @@
 .app-promotion {
   padding: 100px 0;
-  background-color: var(--primary-navy);
-  color: var(--white);
+  background: linear-gradient(135deg, #060e19 0%, #0d1c30 100%);
+  color: #f8fafc;
   position: relative;
   overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .app-container {
@@ -15,13 +16,13 @@
 
 .app-promotion .section-title {
   font-size: 3rem;
-  color: var(--white);
+  color: #ffffff;
   margin-bottom: 1rem;
 }
 
 .app-promotion .section-subtitle {
   font-size: 1.1rem;
-  color: var(--text-main);
+  color: #cbd5e1;
   margin-bottom: 2rem;
   line-height: 1.8;
 }

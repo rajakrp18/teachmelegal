@@ -1,50 +1,49 @@
 # TeachMeLegal Platform
 
-> **Indian Law Learning Platform & Digital Storefront**  
-> Founded & Led by Advocate Prashant Jha (Supreme Court of India)
+> **Indian Law Learning Platform, Digital Storefront & Chambers Admin**  
+> Founded & Led by Advocate Prashant Jha (Supreme Court of India & Delhi HC)
 
 ---
 
-## 🚀 Unified Technology Stack
+## Architecture Overview (Unified Docker Deployment)
 
-- **Framework**: Next.js 16.3 (App Router) + React 19
-- **Styling**: TailwindCSS v4 + CSS Modules (`Hero.css`, `Navbar.css`, `CartDrawer.css`)
-- **Animations**: Framer Motion (floating badges, staggered card entrance, hover elevation)
-- **Database & Auth**: Firebase Cloud Firestore NoSQL Database + Firebase Auth
-- **Storage**: Firebase Storage (E-Books, sample PDFs, thumbnails)
-- **Payments**: Razorpay API Integration (`razorpay`)
-- **Utilities**: `canvas-confetti`, `next-themes` (Dark/Light mode)
+The platform runs as a **unified Next.js 16 + React 19 application** inside `TeachMeLegal-frontend`:
+
+- **Public Website (`/`)**: Homepage, Courses (`/courses`), Study Notes & Books (`/books`), Legal Blog (`/blog`), About (`/about`), Contact (`/contact`), Student Login & Dashboard (`/login`, `/signup`, `/account`), Checkout (`/checkout`).
+- **Protected Chambers Admin Portal (`/admin`)**: Secured behind HTTP-only signed session cookies (`src/proxy.js` + `/api/admin/auth/*` + route-level guards). Manage blogs, books, courses, file/PDF uploads, enrolled scholars, and analytics from the same deployment.
+- **Unified API (`/api/*`)**: Same-origin public endpoints (`/api/blogs`, `/api/books`, `/api/courses`, `/api/track`, `/api/uploads/*`, `/api/health`) and authenticated admin endpoints (`/api/admin/*`).
 
 ---
 
-## 🛠️ Getting Started
+## Deploying to Render with Docker
 
-First, install dependencies and run the development server:
+This repository includes a production multi-stage [Dockerfile](Dockerfile) and [render.yaml](render.yaml) Blueprint:
 
+1. **Delete legacy split services** (if migrating from separate Vercel/Render services) so everything runs from one single Render Web Service.
+2. In **Render Dashboard → New + → Web Service** (or **Blueprint** using `render.yaml`):
+   - Connect `rajakrp18/teachmelegal` (`main` branch).
+   - **Environment / Runtime**: `Docker` (uses root `Dockerfile`).
+   - **Health Check Path**: `/api/health`.
+3. **Set Environment Variables in Render**:
+   - `ADMIN_EMAIL` (default: `admin@teachmelegal.com`)
+   - `ADMIN_PASSWORD` (set a strong password; dev fallback: `TeachMeLegal@2026`)
+   - `ADMIN_AUTH_SECRET` (random 32+ character secret; auto-generated via `render.yaml`)
+   - Optional: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`
+4. **Data Persistence Note on Render Free Tier**:
+   - Render Free instances reset ephemeral disk on redeploy/spin-down. For permanent persistence across redeploys, mount a Render Disk at `/app/data` (matching `DATA_DIR=/app/data` & `UPLOAD_DIR=/app/data/uploads`).
+
+---
+
+## Local Development & Local Docker
+
+### Local Node Development
 ```bash
-npm run dev
+npm run dev:frontend
 ```
+Open [http://localhost:3000](http://localhost:3000) for the main website and [http://localhost:3000/admin](http://localhost:3000/admin) for the Admin Portal.
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## 📂 Project Structure
-
+### Local Docker Compose
+```bash
+docker compose up --build
 ```
-TeachMeLegal/
-├── TeachMeLegal-frontend/
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── page.js          # Homepage (Hero, Courses, Lectures, Reviews)
-│   │   │   ├── courses/        # Course catalog
-│   │   │   ├── books/          # E-Book & Study guide storefront
-│   │   │   ├── blog/           # Legal articles & glossary
-│   │   │   ├── admin/          # Built-in Admin Panel Dashboard
-│   │   │   └── api/            # Next.js Serverless API routes
-│   │   ├── components/         # Motion components, PdfPreviewModal, LegalGlossary, CartDrawer
-│   │   ├── context/            # Cart & Auth State
-│   │   └── lib/                # Firebase SDK initialization (`db`, `auth`, `storage`)
-package.json
-README.md
-```
+Maps port `3000:3000` with a named persistent Docker volume (`teachmelegal_data:/app/data`).

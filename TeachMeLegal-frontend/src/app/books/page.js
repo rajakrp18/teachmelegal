@@ -150,7 +150,7 @@ export default function BooksPage() {
   useEffect(() => {
     async function loadBooks() {
       try {
-        const res = await fetch('http://localhost:5000/api/books');
+        const res = await fetch('/api/books');
         const data = await res.json();
         if (data.success && data.books && data.books.length > 0) {
           setBooksList(data.books.filter(b => b.active !== false));

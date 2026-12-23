@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getCourseById, updateCourse, deleteCourse } from '../../../../../lib/coursesStore';
+import { requireAdminSession, unauthorizedAdminResponse } from '../../../../../lib/adminRouteGuard';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(request, { params }) {
+  const admin = await requireAdminSession();
+  if (!admin) return unauthorizedAdminResponse();
+
   try {
     const { id } = await params;
     const course = getCourseById(id);
@@ -15,6 +21,9 @@ export async function GET(request, { params }) {
 }
 
 export async function PUT(request, { params }) {
+  const admin = await requireAdminSession();
+  if (!admin) return unauthorizedAdminResponse();
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -29,6 +38,9 @@ export async function PUT(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
+  const admin = await requireAdminSession();
+  if (!admin) return unauthorizedAdminResponse();
+
   try {
     const { id } = await params;
     const success = deleteCourse(id);

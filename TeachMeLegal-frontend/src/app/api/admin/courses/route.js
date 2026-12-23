@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getAllCourses, createCourse } from '../../../../lib/coursesStore';
+import { requireAdminSession, unauthorizedAdminResponse } from '../../../../lib/adminRouteGuard';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const admin = await requireAdminSession();
+  if (!admin) return unauthorizedAdminResponse();
+
   try {
     const courses = getAllCourses();
     return NextResponse.json({ success: true, courses });
@@ -11,6 +17,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const admin = await requireAdminSession();
+  if (!admin) return unauthorizedAdminResponse();
+
   try {
     const body = await request.json();
     if (!body.title) {

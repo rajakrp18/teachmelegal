@@ -82,7 +82,7 @@ const Courses = () => {
   React.useEffect(() => {
     async function loadBooks() {
       try {
-        const res = await fetch('http://localhost:5000/api/books');
+        const res = await fetch('/api/books');
         const data = await res.json();
         if (data.success && data.books && data.books.length > 0) {
           const mapped = data.books.slice(0, 6).map(b => ({

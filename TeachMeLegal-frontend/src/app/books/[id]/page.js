@@ -22,7 +22,7 @@ export default function BookDetailPage({ params }) {
 
   useEffect(() => {
     // Fetch book details from admin panel
-    fetch('http://localhost:5000/api/books')
+    fetch('/api/books')
       .then(res => res.json())
       .then(data => {
         if (data.success && data.books) {
@@ -33,7 +33,7 @@ export default function BookDetailPage({ params }) {
       .catch(err => console.error('Error fetching book', err));
 
     // Fetch reviews for this book
-    fetch(`http://localhost:5000/api/books/${id}/reviews`)
+    fetch(`/api/books/${id}/reviews`)
       .then(res => res.json())
       .then(data => {
         if (data.success) {
@@ -53,7 +53,7 @@ export default function BookDetailPage({ params }) {
     setIsSubmitting(true);
     
     try {
-      const res = await fetch(`http://localhost:5000/api/books/${id}/reviews`, {
+      const res = await fetch(`/api/books/${id}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userName, rating, comment })

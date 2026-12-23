@@ -9,7 +9,7 @@ export default function AnalyticsTracker() {
   useEffect(() => {
     async function trackVisit() {
       try {
-        await fetch('http://localhost:5000/api/track', {
+        await fetch('/api/track', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

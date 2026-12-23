@@ -176,7 +176,7 @@ export default function AdminAnalyticsPage() {
                         </td>
                         <td style={{ textAlign: 'center' }}>
                           <a
-                            href={`http://localhost:3000/blog/${post.slug}`}
+                            href={`/blog/${post.slug}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="admin-btn admin-btn-secondary"

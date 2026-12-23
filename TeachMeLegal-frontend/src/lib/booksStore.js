@@ -1,3 +1,5 @@
+import { loadJsonArray, saveJsonArray } from './persistentJson';
+
 const INITIAL_BOOKS = [
   {
     id: "book-1",
@@ -131,37 +133,16 @@ const INITIAL_BOOKS = [
   }
 ];
 
-import fs from 'fs';
-import path from 'path';
-import os from 'os';
-
-const TMP_BOOKS = path.join(os.tmpdir(), 'teachmelegal-books.json');
+const STORE_KEY = '__adminBooksStore';
+const FILENAME = 'books.json';
 
 function initBooksStore() {
-  if (global.__adminBooksStore && global.__adminBooksStore.length > 0) {
-    return global.__adminBooksStore;
-  }
-  try {
-    if (fs.existsSync(TMP_BOOKS)) {
-      const raw = fs.readFileSync(TMP_BOOKS, 'utf-8');
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        global.__adminBooksStore = parsed;
-        return global.__adminBooksStore;
-      }
-    }
-  } catch (e) {}
-  global.__adminBooksStore = [...INITIAL_BOOKS];
-  return global.__adminBooksStore;
+  return loadJsonArray(STORE_KEY, FILENAME, INITIAL_BOOKS);
 }
 
 function saveBooksToDisk() {
-  try {
-    fs.writeFileSync(TMP_BOOKS, JSON.stringify(global.__adminBooksStore, null, 2), 'utf-8');
-  } catch (e) {}
+  saveJsonArray(STORE_KEY, FILENAME, global[STORE_KEY] || []);
 }
-
-initBooksStore();
 
 export function getAllBooks() {
   return initBooksStore();
@@ -188,28 +169,28 @@ export function createBook(data) {
     date: data.date || new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
     active: data.active !== false
   };
-  global.__adminBooksStore.unshift(newBook);
+  global[STORE_KEY].unshift(newBook);
   saveBooksToDisk();
   return newBook;
 }
 
 export function updateBook(id, data) {
   initBooksStore();
-  const index = global.__adminBooksStore.findIndex(b => b.id === id);
+  const index = global[STORE_KEY].findIndex(b => b.id === id);
   if (index === -1) return null;
-  global.__adminBooksStore[index] = {
-    ...global.__adminBooksStore[index],
+  global[STORE_KEY][index] = {
+    ...global[STORE_KEY][index],
     ...data
   };
   saveBooksToDisk();
-  return global.__adminBooksStore[index];
+  return global[STORE_KEY][index];
 }
 
 export function deleteBook(id) {
   initBooksStore();
-  const index = global.__adminBooksStore.findIndex(b => b.id === id);
+  const index = global[STORE_KEY].findIndex(b => b.id === id);
   if (index === -1) return false;
-  global.__adminBooksStore.splice(index, 1);
+  global[STORE_KEY].splice(index, 1);
   saveBooksToDisk();
   return true;
 }

@@ -58,8 +58,8 @@ const BlogPreview = () => {
         {/* Header Row */}
         <div className="works-header-row">
           <div>
-            <span className="capsule-badge-gold">THE WORKS I AM PROUD OF</span>
-            <h2 className="works-title">Some Of My Legal Works</h2>
+            <span className="editorial-eyebrow">Published Chambers Research</span>
+            <h2 className="works-title">Some Of My <span className="serif-accent" style={{ color: 'var(--accent-gold)' }}>Legal Works</span></h2>
           </div>
 
           <div className="works-header-right">

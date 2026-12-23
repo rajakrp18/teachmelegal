@@ -1,0 +1,23 @@
+# Git & IDE metadata
+.git
+.gitignore
+.vscode
+.idea
+
+# Dependencies & Build outputs (installed fresh inside Docker builder)
+node_modules
+**/node_modules
+.next
+**/.next
+out
+dist
+
+# Env & local secrets
+.env
+.env.*
+!.env.example
+
+# Legacy split folders (unified app builds solely from TeachMeLegal-frontend)
+TeachMeLegal-admin-panel
+TeachMeLegal-backend
+package-lock.json

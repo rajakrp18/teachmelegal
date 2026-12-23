@@ -209,7 +209,7 @@ export default function AdminDashboardPage() {
                       <td>
                         <div style={{ display: 'flex', gap: '8px' }}>
                           <Link 
-                            href={`http://localhost:3000/blog/${post.slug || ''}`} 
+                            href={`/blog/${post.slug || ''}`} 
                             target="_blank" 
                             className="admin-btn admin-btn-secondary" 
                             style={{ padding: '5px 12px', fontSize: '0.78rem' }}
@@ -217,7 +217,7 @@ export default function AdminDashboardPage() {
                             Live ↗
                           </Link>
                           <Link 
-                            href={`/blogs/edit/${post.id}`} 
+                            href={`/admin/blogs/edit/${post.id}`} 
                             className="admin-btn admin-btn-primary" 
                             style={{ padding: '5px 12px', fontSize: '0.78rem' }}
                           >

@@ -12,7 +12,8 @@ import {
   IconArrowUpRight,
   IconLogout,
   IconKey,
-  IconSparkles
+  IconSparkles,
+  IconScales
 } from './Icons';
 import './Navbar.css';
 
@@ -20,8 +21,17 @@ const Navbar = () => {
   const { totalCount, setIsCartOpen, user, logoutUser } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
+  const [isAdminSession, setIsAdminSession] = useState(false);
   const accountDropdownRef = useRef(null);
   const pathname = usePathname();
+
+  // Check admin auth session state cleanly
+  useEffect(() => {
+    fetch('/api/admin/auth/me')
+      .then((res) => res.json())
+      .then((data) => setIsAdminSession(Boolean(data?.authenticated)))
+      .catch(() => {});
+  }, [pathname, accountDropdownOpen]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -142,6 +152,21 @@ const Navbar = () => {
                       <Link href="/account" className="dropdown-item" onClick={() => setAccountDropdownOpen(false)}>
                         <span className="dropdown-icon"><IconUser size={15} /></span> My Account
                       </Link>
+                      <Link href="/admin" className="dropdown-item" onClick={() => setAccountDropdownOpen(false)}>
+                        <span className="dropdown-icon"><IconScales size={15} /></span>
+                        <span>Admin Portal</span>
+                        {isAdminSession && (
+                          <span style={{
+                            marginLeft: 'auto',
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            padding: '2px 7px',
+                            borderRadius: '999px',
+                            background: 'rgba(207, 168, 86, 0.2)',
+                            color: 'var(--accent-gold)'
+                          }}>Active</span>
+                        )}
+                      </Link>
                       <button
                         onClick={() => { logoutUser(); setAccountDropdownOpen(false); }}
                         className="dropdown-item logout-item"
@@ -160,6 +185,21 @@ const Navbar = () => {
                       <div className="dropdown-divider" />
                       <Link href="/account" className="dropdown-item" onClick={() => setAccountDropdownOpen(false)}>
                         <span className="dropdown-icon"><IconUser size={15} /></span> My Account
+                      </Link>
+                      <Link href="/admin" className="dropdown-item" onClick={() => setAccountDropdownOpen(false)}>
+                        <span className="dropdown-icon"><IconScales size={15} /></span>
+                        <span>{isAdminSession ? 'Admin Dashboard' : 'Admin Portal'}</span>
+                        {isAdminSession && (
+                          <span style={{
+                            marginLeft: 'auto',
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            padding: '2px 7px',
+                            borderRadius: '999px',
+                            background: 'rgba(207, 168, 86, 0.2)',
+                            color: 'var(--accent-gold)'
+                          }}>Active</span>
+                        )}
                       </Link>
                     </>
                   )}
@@ -220,6 +260,14 @@ const Navbar = () => {
                 </Link>
               </div>
             )}
+            <Link
+              href="/admin"
+              className={`mobile-nav-link ${pathname?.startsWith('/admin') ? 'active' : ''}`}
+              onClick={() => setMobileOpen(false)}
+              style={{ borderTop: '1px solid var(--border-light)', marginTop: '6px', paddingTop: '12px' }}
+            >
+              Chambers Admin Portal
+            </Link>
           </div>
         </div>
       )}

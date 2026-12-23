@@ -58,11 +58,8 @@ const YouTubeLectures = () => {
       <div className="container">
         <div className="yt-header">
           <div>
-            <span className="capsule-badge-gold mb-3">
-              <span className="badge-icon"><IconPlay size={11} /></span>
-              <span>SUPREME COURT MASTERCLASSES</span>
-            </span>
-            <h2 className="yt-title">Watch Free Legal Masterclasses</h2>
+            <span className="editorial-eyebrow">Supreme Court Masterclasses</span>
+            <h2 className="yt-title">Watch Free <span className="serif-accent" style={{ color: 'var(--accent-gold)' }}>Legal Masterclasses</span></h2>
             <p className="yt-subtitle">
               Learn jurisprudence with Adv. Prashant Jha — structured statutory explanations, exam-oriented frameworks, and practical courtroom insights.
             </p>

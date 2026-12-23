@@ -18,11 +18,11 @@ const InstructorProfile = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <span className="capsule-badge-gold mb-3">ABOUT TEACHMELEGAL</span>
+            <span className="editorial-eyebrow">Chambers of Adv. Prashant Jha</span>
             
             <h2 className="instructor-main-heading">
               Built On Integrity,<br />
-              Driven By Justice
+              <span className="serif-accent" style={{ color: 'var(--accent-gold)' }}>Driven By Justice</span>
             </h2>
 
             {/* Authentic Personal Quote / Motto Card (Human Touch) */}
@@ -31,9 +31,14 @@ const InstructorProfile = () => {
               <p className="motto-text">
                 Law is not just codified text on paper; it is the living shield that protects human dignity and empowers everyday citizens.
               </p>
-              <div className="motto-author">
-                <strong>Adv. Prashant Jha</strong>
-                <span>Supreme Court of India & High Court of Delhi</span>
+              <div className="motto-author" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                <div>
+                  <strong>Adv. Prashant Jha</strong>
+                  <span style={{ display: 'block' }}>Supreme Court of India & High Court of Delhi</span>
+                </div>
+                <svg width="96" height="30" viewBox="0 0 120 38" fill="none" aria-label="Signature" style={{ color: 'var(--accent-gold)', opacity: 0.85, flexShrink: 0 }}>
+                  <path d="M6 27C14 10 21 6 19 25C18 30 27 12 35 16C39 18 34 26 42 23C49 20 55 12 58 22C60 28 69 17 75 21C82 25 90 11 94 23C97 30 106 19 114 21" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </div>
             </div>
           </motion.div>

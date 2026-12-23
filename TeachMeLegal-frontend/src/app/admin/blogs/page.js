@@ -196,10 +196,10 @@ export default function AdminBlogsPage() {
                       </td>
                       <td>
                         <div style={{ display: 'flex', gap: '8px' }}>
-                          <Link href={`http://localhost:3000/blog/${post.slug}`} target="_blank" rel="noreferrer" className="admin-btn admin-btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
+                          <Link href={`/blog/${post.slug}`} target="_blank" rel="noreferrer" className="admin-btn admin-btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
                             View ↗
                           </Link>
-                          <Link href={`/blogs/edit/${post.id}`} className="admin-btn admin-btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
+                          <Link href={`/admin/blogs/edit/${post.id}`} className="admin-btn admin-btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
                             Edit
                           </Link>
                           <button onClick={() => handleDelete(post.id, post.title)} className="admin-btn admin-btn-danger" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>

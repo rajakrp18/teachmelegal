@@ -37,11 +37,11 @@ export default async function BlogPost({ params }) {
   let post = getPostBySlug(slug);
 
   if (!post) {
-    const adminUrl = process.env.ADMIN_BACKEND_URL || 'https://teachmelegal-teach-me-legal-admin-p.vercel.app';
+    const adminUrl = process.env.ADMIN_BACKEND_URL;
     if (adminUrl && !adminUrl.includes('localhost')) {
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3500);
+        const timeout = setTimeout(() => controller.abort(), 3000);
         const res = await fetch(`${adminUrl}/api/blogs`, {
           cache: 'no-store',
           headers: { 'Cache-Control': 'no-cache' },

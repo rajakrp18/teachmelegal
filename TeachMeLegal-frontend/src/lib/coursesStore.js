@@ -1,3 +1,5 @@
+import { loadJsonArray, saveJsonArray } from './persistentJson';
+
 const INITIAL_COURSES = [
   {
     id: "course-1",
@@ -79,37 +81,16 @@ const INITIAL_COURSES = [
   }
 ];
 
-import fs from 'fs';
-import path from 'path';
-import os from 'os';
-
-const TMP_COURSES = path.join(os.tmpdir(), 'teachmelegal-courses.json');
+const STORE_KEY = '__adminCoursesStore';
+const FILENAME = 'courses.json';
 
 function initCoursesStore() {
-  if (global.__adminCoursesStore && global.__adminCoursesStore.length > 0) {
-    return global.__adminCoursesStore;
-  }
-  try {
-    if (fs.existsSync(TMP_COURSES)) {
-      const raw = fs.readFileSync(TMP_COURSES, 'utf-8');
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        global.__adminCoursesStore = parsed;
-        return global.__adminCoursesStore;
-      }
-    }
-  } catch (e) {}
-  global.__adminCoursesStore = [...INITIAL_COURSES];
-  return global.__adminCoursesStore;
+  return loadJsonArray(STORE_KEY, FILENAME, INITIAL_COURSES);
 }
 
 function saveCoursesToDisk() {
-  try {
-    fs.writeFileSync(TMP_COURSES, JSON.stringify(global.__adminCoursesStore, null, 2), 'utf-8');
-  } catch (e) {}
+  saveJsonArray(STORE_KEY, FILENAME, global[STORE_KEY] || []);
 }
-
-initCoursesStore();
 
 export function getAllCourses() {
   return initCoursesStore();
@@ -135,28 +116,28 @@ export function createCourse(data) {
     date: data.date || new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
     active: data.active !== false
   };
-  global.__adminCoursesStore.unshift(newCourse);
+  global[STORE_KEY].unshift(newCourse);
   saveCoursesToDisk();
   return newCourse;
 }
 
 export function updateCourse(id, data) {
   initCoursesStore();
-  const index = global.__adminCoursesStore.findIndex(c => c.id === id);
+  const index = global[STORE_KEY].findIndex(c => c.id === id);
   if (index === -1) return null;
-  global.__adminCoursesStore[index] = {
-    ...global.__adminCoursesStore[index],
+  global[STORE_KEY][index] = {
+    ...global[STORE_KEY][index],
     ...data
   };
   saveCoursesToDisk();
-  return global.__adminCoursesStore[index];
+  return global[STORE_KEY][index];
 }
 
 export function deleteCourse(id) {
   initCoursesStore();
-  const index = global.__adminCoursesStore.findIndex(c => c.id === id);
+  const index = global[STORE_KEY].findIndex(c => c.id === id);
   if (index === -1) return false;
-  global.__adminCoursesStore.splice(index, 1);
+  global[STORE_KEY].splice(index, 1);
   saveCoursesToDisk();
   return true;
 }

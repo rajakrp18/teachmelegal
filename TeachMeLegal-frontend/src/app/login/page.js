@@ -148,6 +148,23 @@ export default function LoginPage() {
           <p className="auth-switch">
             Don't have an account? <Link href="/signup">Sign Up Free</Link>
           </p>
+
+          <div style={{
+            marginTop: '18px',
+            padding: '12px 16px',
+            borderRadius: '12px',
+            border: '1px solid var(--border-light)',
+            background: 'rgba(207, 168, 86, 0.06)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontSize: '0.84rem'
+          }}>
+            <span style={{ color: 'var(--text-muted)' }}>Faculty or Chambers Admin?</span>
+            <Link href="/admin/login" style={{ color: 'var(--accent-gold)', fontWeight: 700, textDecoration: 'none' }}>
+              Admin Portal Sign In →
+            </Link>
+          </div>
         </div>
       </div>
     </div>

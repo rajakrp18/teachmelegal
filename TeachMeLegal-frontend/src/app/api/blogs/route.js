@@ -8,12 +8,12 @@ export async function GET() {
   try {
     let posts = getAllPosts(false);
 
-    // Sync from admin backend on Vercel
-    const adminUrl = process.env.ADMIN_BACKEND_URL || 'https://teachmelegal-teach-me-legal-admin-p.vercel.app';
+    // Optional external admin sync only when explicitly configured
+    const adminUrl = process.env.ADMIN_BACKEND_URL;
     if (adminUrl && !adminUrl.includes('localhost')) {
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3500);
+        const timeout = setTimeout(() => controller.abort(), 3000);
         const res = await fetch(`${adminUrl}/api/blogs`, {
           cache: 'no-store',
           headers: { 'Cache-Control': 'no-cache' },
@@ -32,26 +32,17 @@ export async function GET() {
       } catch (err) {}
     }
 
-    return NextResponse.json({ success: true, posts }, {
-      headers: {
-        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0',
-        'Access-Control-Allow-Origin': '*'
+    return NextResponse.json(
+      { success: true, posts },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        }
       }
-    });
+    );
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
-}
-
-export async function OPTIONS() {
-  return new NextResponse(null, {
-    status: 200,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    },
-  });
 }

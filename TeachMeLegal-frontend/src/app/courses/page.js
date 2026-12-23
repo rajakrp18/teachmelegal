@@ -147,7 +147,7 @@ export default function CoursesPage() {
   useEffect(() => {
     async function loadCoursesData() {
       try {
-        const res = await fetch('/api/admin/books');
+        const res = await fetch('/api/books');
         const data = await res.json();
         if (data.success && data.books && data.books.length > 0) {
           setCoursesList(data.books.filter(b => b.active !== false));

@@ -75,6 +75,7 @@ const Footer = () => {
         <div className="footer-bottom">
           <p>©{new Date().getFullYear()} Teach Me Legal. All Rights Reserved</p>
           <div className="footer-bottom-links">
+            <Link href="/admin">Admin Portal</Link>
             <Link href="/privacy">Privacy Policy</Link>
             <Link href="/refund">Refund & Cancellation Policy</Link>
           </div>

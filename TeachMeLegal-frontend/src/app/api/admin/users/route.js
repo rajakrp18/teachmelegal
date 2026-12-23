@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import { getAllUsers } from '../../../../lib/usersStore';
+import { requireAdminSession, unauthorizedAdminResponse } from '../../../../lib/adminRouteGuard';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET() {
+  const admin = await requireAdminSession();
+  if (!admin) return unauthorizedAdminResponse();
+
   try {
     const users = getAllUsers();
     return NextResponse.json({
