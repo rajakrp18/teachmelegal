@@ -1,7 +1,7 @@
 "use client";
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   IconDashboard,
   IconUsers,
@@ -12,8 +12,7 @@ import {
   IconAnalytics,
   IconSun,
   IconMoon,
-  IconChevronRight,
-  IconChevronLeft,
+  IconChevronDown,
   IconArrowUpRight,
   IconLogout
 } from '@/components/Icons';
@@ -22,16 +21,14 @@ import './admin.css';
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
   const [isDark, setIsDark] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [adminUser, setAdminUser] = useState({ name: 'Adv. Prashant Jha', email: 'admin@teachmelegal.com' });
+  const profileRef = useRef(null);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('adminTheme');
     if (savedTheme === 'dark') setIsDark(true);
-
-    const savedSidebar = localStorage.getItem('adminSidebar');
-    if (savedSidebar === 'collapsed') setIsSidebarExpanded(false);
 
     fetch('/api/admin/auth/me')
       .then(res => res.json())
@@ -43,6 +40,26 @@ export default function AdminLayout({ children }) {
       .catch(() => {});
   }, [pathname]);
 
+  useEffect(() => {
+    setProfileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    function handleOutsideClick(e) {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    }
+    if (profileMenuOpen) {
+      document.addEventListener('mousedown', handleOutsideClick);
+      document.addEventListener('touchstart', handleOutsideClick);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+    };
+  }, [profileMenuOpen]);
+
   if (pathname === '/admin/login' || pathname === '/admin/login/') {
     return <>{children}</>;
   }
@@ -53,20 +70,8 @@ export default function AdminLayout({ children }) {
     localStorage.setItem('adminTheme', newTheme ? 'dark' : 'light');
   };
 
-  const toggleSidebar = () => {
-    const newState = !isSidebarExpanded;
-    setIsSidebarExpanded(newState);
-    localStorage.setItem('adminSidebar', newState ? 'expanded' : 'collapsed');
-  };
-
-  const handleMainCanvasClick = () => {
-    if (isSidebarExpanded) {
-      setIsSidebarExpanded(false);
-      localStorage.setItem('adminSidebar', 'collapsed');
-    }
-  };
-
   const handleLogout = async () => {
+    setProfileMenuOpen(false);
     try {
       await fetch('/api/admin/auth/logout', { method: 'POST' });
     } catch (e) {}
@@ -93,66 +98,16 @@ export default function AdminLayout({ children }) {
 
   return (
     <div
-      className={`admin-layout ${isSidebarExpanded ? '' : 'sidebar-collapsed'}`}
+      className="admin-layout"
       data-theme={isDark ? 'dark' : 'light'}
     >
-      {/* Sidebar Navigation */}
+      {/* Fixed Expanded Sidebar Navigation */}
       <aside className="admin-sidebar">
-        <div
-          className="admin-brand-wrapper"
-          onClick={() => {
-            if (!isSidebarExpanded) toggleSidebar();
-          }}
-          title={!isSidebarExpanded ? "Click to expand sidebar" : ""}
-          style={{ cursor: !isSidebarExpanded ? "pointer" : "default" }}
-        >
-          <Link
-            href="/admin"
-            className="admin-brand"
-            onClick={(e) => {
-              if (!isSidebarExpanded) {
-                e.preventDefault();
-                toggleSidebar();
-              }
-            }}
-          >
-            {isSidebarExpanded ? (
-              <>
-                <img src="/logo.png" alt="Teach Me Legal Logo" className="admin-brand-img" />
-                <div className="admin-brand-title">Teach<span>Me</span>Legal</div>
-              </>
-            ) : (
-              <img src="/logo.png" alt="Teach Me Legal" className="admin-brand-img-collapsed" />
-            )}
+        <div className="admin-brand-wrapper">
+          <Link href="/admin" className="admin-brand">
+            <img src="/logo.png" alt="Teach Me Legal Logo" className="admin-brand-img" />
+            <div className="admin-brand-title">Teach<span>Me</span>Legal</div>
           </Link>
-
-          {isSidebarExpanded ? (
-            <button
-              type="button"
-              className="admin-sidebar-toggle"
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleSidebar();
-              }}
-              title="Collapse Sidebar"
-              aria-label="Collapse Sidebar"
-            >
-              <IconChevronLeft size={16} />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="admin-sidebar-expand-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleSidebar();
-              }}
-              title="Expand Sidebar"
-              aria-label="Expand Sidebar"
-            >
-              <IconChevronRight size={16} />
-            </button>
-          )}
         </div>
 
         <nav className="admin-nav">
@@ -163,67 +118,75 @@ export default function AdminLayout({ children }) {
                 key={item.href}
                 href={item.href}
                 className={`admin-nav-item ${isActive ? 'active' : ''}`}
-                title={!isSidebarExpanded ? item.label : ''}
               >
                 <span className="admin-nav-icon">{item.icon}</span>
-                {isSidebarExpanded && <span className="admin-nav-label">{item.label}</span>}
+                <span className="admin-nav-label">{item.label}</span>
               </Link>
             );
           })}
-
-          <div style={{ margin: '10px 6px 4px', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '10px' }}>
-            <Link
-              href="/"
-              className="admin-nav-item"
-              title={!isSidebarExpanded ? 'View Live Website' : ''}
-              style={{ color: '#e2e8f0' }}
-            >
-              <span className="admin-nav-icon"><IconArrowUpRight size={18} /></span>
-              {isSidebarExpanded && <span className="admin-nav-label">View Live Website</span>}
-            </Link>
-          </div>
         </nav>
 
-        <div className="admin-sidebar-footer">
-          <button
-            type="button"
-            className="admin-theme-toggle"
-            onClick={toggleTheme}
-            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-          >
-            <span className="theme-icon">
-              {isDark ? <IconSun size={18} /> : <IconMoon size={18} />}
-            </span>
-            {isSidebarExpanded && (
-              <span className="theme-label">{isDark ? 'Switch to Light' : 'Switch to Dark'}</span>
+        <div className="admin-sidebar-footer" ref={profileRef}>
+          <div className="admin-profile-wrapper">
+            {profileMenuOpen && (
+              <div className="admin-profile-popover" role="menu">
+                <Link
+                  href="/"
+                  className="admin-profile-menu-item"
+                  onClick={() => setProfileMenuOpen(false)}
+                >
+                  <IconArrowUpRight size={17} />
+                  <span>View Live Website</span>
+                </Link>
+
+                <button
+                  type="button"
+                  className="admin-profile-menu-item"
+                  onClick={() => {
+                    toggleTheme();
+                    setProfileMenuOpen(false);
+                  }}
+                >
+                  {isDark ? <IconSun size={17} /> : <IconMoon size={17} />}
+                  <span>{isDark ? 'Switch to Light' : 'Switch to Dark'}</span>
+                </button>
+
+                <div className="admin-profile-divider" />
+
+                <button
+                  type="button"
+                  className="admin-profile-menu-item danger"
+                  onClick={handleLogout}
+                >
+                  <IconLogout size={17} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
             )}
-          </button>
 
-          <button
-            type="button"
-            className="admin-theme-toggle"
-            onClick={handleLogout}
-            title="Sign out of Admin Portal"
-            style={{ color: '#fca5a5', borderColor: 'rgba(239, 68, 68, 0.25)' }}
-          >
-            <span className="theme-icon"><IconLogout size={17} /></span>
-            {isSidebarExpanded && <span className="theme-label">Sign Out</span>}
-          </button>
-
-          <div className="admin-user-card" title={`${adminUser.name} (Administrator)`}>
-            <div className="admin-user-avatar">{initials}</div>
-            {isSidebarExpanded && (
+            <button
+              type="button"
+              className={`admin-user-card clickable ${profileMenuOpen ? 'open' : ''}`}
+              onClick={() => setProfileMenuOpen(prev => !prev)}
+              aria-expanded={profileMenuOpen}
+              aria-haspopup="menu"
+              title="Account & Settings"
+            >
+              <div className="admin-user-avatar">{initials}</div>
               <div className="admin-user-info">
                 <span className="admin-user-name">{adminUser.name}</span>
                 <span className="admin-user-role">Administrator</span>
               </div>
-            )}
+              <span className={`admin-profile-caret ${profileMenuOpen ? 'open' : ''}`}>
+                <IconChevronDown size={14} />
+              </span>
+            </button>
           </div>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <div className="admin-main" onClick={handleMainCanvasClick}>
+      <div className="admin-main">
         {children}
       </div>
     </div>
