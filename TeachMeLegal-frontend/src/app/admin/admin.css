@@ -381,6 +381,13 @@ body {
   gap: 4px;
 }
 
+.sidebar-collapsed .admin-profile-popover {
+  bottom: 0;
+  left: calc(100% + 14px);
+  right: auto;
+  width: 220px;
+}
+
 .admin-profile-menu-item {
   width: 100%;
   display: flex;

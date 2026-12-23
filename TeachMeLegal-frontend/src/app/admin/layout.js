@@ -21,6 +21,7 @@ import './admin.css';
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
   const [isDark, setIsDark] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [adminUser, setAdminUser] = useState({ name: 'Adv. Prashant Jha', email: 'admin@teachmelegal.com' });
@@ -29,6 +30,9 @@ export default function AdminLayout({ children }) {
   useEffect(() => {
     const savedTheme = localStorage.getItem('adminTheme');
     if (savedTheme === 'dark') setIsDark(true);
+
+    const savedSidebar = localStorage.getItem('adminSidebar');
+    if (savedSidebar === 'collapsed') setIsSidebarExpanded(false);
 
     fetch('/api/admin/auth/me')
       .then(res => res.json())
@@ -70,6 +74,20 @@ export default function AdminLayout({ children }) {
     localStorage.setItem('adminTheme', newTheme ? 'dark' : 'light');
   };
 
+  const expandSidebar = () => {
+    if (!isSidebarExpanded) {
+      setIsSidebarExpanded(true);
+      localStorage.setItem('adminSidebar', 'expanded');
+    }
+  };
+
+  const handleMainCanvasClick = () => {
+    if (isSidebarExpanded) {
+      setIsSidebarExpanded(false);
+      localStorage.setItem('adminSidebar', 'collapsed');
+    }
+  };
+
   const handleLogout = async () => {
     setProfileMenuOpen(false);
     try {
@@ -98,15 +116,39 @@ export default function AdminLayout({ children }) {
 
   return (
     <div
-      className="admin-layout"
+      className={`admin-layout ${isSidebarExpanded ? '' : 'sidebar-collapsed'}`}
       data-theme={isDark ? 'dark' : 'light'}
     >
-      {/* Fixed Expanded Sidebar Navigation */}
-      <aside className="admin-sidebar">
-        <div className="admin-brand-wrapper">
-          <Link href="/admin" className="admin-brand">
-            <img src="/logo.png" alt="Teach Me Legal Logo" className="admin-brand-img" />
-            <div className="admin-brand-title">Teach<span>Me</span>Legal</div>
+      {/* Sidebar Navigation (auto-collapses on outside click, expands on sidebar click) */}
+      <aside
+        className="admin-sidebar"
+        onClick={() => {
+          if (!isSidebarExpanded) expandSidebar();
+        }}
+      >
+        <div
+          className="admin-brand-wrapper"
+          title={!isSidebarExpanded ? 'Click to expand sidebar' : ''}
+          style={{ cursor: !isSidebarExpanded ? 'pointer' : 'default' }}
+        >
+          <Link
+            href="/admin"
+            className="admin-brand"
+            onClick={(e) => {
+              if (!isSidebarExpanded) {
+                e.preventDefault();
+                expandSidebar();
+              }
+            }}
+          >
+            {isSidebarExpanded ? (
+              <>
+                <img src="/logo.png" alt="Teach Me Legal Logo" className="admin-brand-img" />
+                <div className="admin-brand-title">Teach<span>Me</span>Legal</div>
+              </>
+            ) : (
+              <img src="/logo.png" alt="Teach Me Legal" className="admin-brand-img-collapsed" />
+            )}
           </Link>
         </div>
 
@@ -118,9 +160,10 @@ export default function AdminLayout({ children }) {
                 key={item.href}
                 href={item.href}
                 className={`admin-nav-item ${isActive ? 'active' : ''}`}
+                title={!isSidebarExpanded ? item.label : ''}
               >
                 <span className="admin-nav-icon">{item.icon}</span>
-                <span className="admin-nav-label">{item.label}</span>
+                {isSidebarExpanded && <span className="admin-nav-label">{item.label}</span>}
               </Link>
             );
           })}
@@ -167,26 +210,33 @@ export default function AdminLayout({ children }) {
             <button
               type="button"
               className={`admin-user-card clickable ${profileMenuOpen ? 'open' : ''}`}
-              onClick={() => setProfileMenuOpen(prev => !prev)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setProfileMenuOpen(prev => !prev);
+              }}
               aria-expanded={profileMenuOpen}
               aria-haspopup="menu"
               title="Account & Settings"
             >
               <div className="admin-user-avatar">{initials}</div>
-              <div className="admin-user-info">
-                <span className="admin-user-name">{adminUser.name}</span>
-                <span className="admin-user-role">Administrator</span>
-              </div>
-              <span className={`admin-profile-caret ${profileMenuOpen ? 'open' : ''}`}>
-                <IconChevronDown size={14} />
-              </span>
+              {isSidebarExpanded && (
+                <>
+                  <div className="admin-user-info">
+                    <span className="admin-user-name">{adminUser.name}</span>
+                    <span className="admin-user-role">Administrator</span>
+                  </div>
+                  <span className={`admin-profile-caret ${profileMenuOpen ? 'open' : ''}`}>
+                    <IconChevronDown size={14} />
+                  </span>
+                </>
+              )}
             </button>
           </div>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="admin-main">
+      {/* Main Content Area — clicking outside sidebar collapses it */}
+      <div className="admin-main" onClick={handleMainCanvasClick}>
         {children}
       </div>
     </div>
