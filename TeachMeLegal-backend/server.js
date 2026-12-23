@@ -25,7 +25,11 @@ const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET || 'dummy_key_secret',
 });
 
-// Health check endpoint
+// Root & Health check endpoints
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', service: 'TeachMeLegal Backend API', version: '1.0.0', health: '/api/health' });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'TeachMeLegal Backend API', version: '1.0.0' });
 });
