@@ -45,8 +45,11 @@
 }
 
 .auth-logo img {
-  width: auto;
-  height: 42px;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 10px;
+  flex-shrink: 0;
 }
 
 .auth-logo span {

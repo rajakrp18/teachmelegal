@@ -102,7 +102,14 @@ export default function SignupPage() {
       <div className="auth-left">
         <div className="auth-left-content">
           <Link href="/" className="auth-logo">
-            <Image src="/logo.png" alt="Teach Me Legal" width={60} height={60} style={{ width: 'auto', height: 'auto' }} priority />
+            <Image
+              src="/logo.png"
+              alt="Teach Me Legal"
+              width={48}
+              height={48}
+              style={{ width: '48px', height: '48px', objectFit: 'contain', borderRadius: '10px', flexShrink: 0 }}
+              priority
+            />
             <span>Teach Me <b>Legal</b></span>
           </Link>
           <h2 className="auth-left-title">Start Your Legal Education Journey Today</h2>
