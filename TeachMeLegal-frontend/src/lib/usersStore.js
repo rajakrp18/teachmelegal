@@ -42,6 +42,42 @@ export function findUserByEmail(email) {
   return users.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
 }
 
+function buildScholarRecord({
+  name,
+  email,
+  phone = '',
+  profession = 'Law Student',
+  targetExam = 'Judicial Services Examination',
+  university = '',
+  state = 'Delhi NCR',
+  bio = '',
+  passwordHash = null,
+  googleId = '',
+  avatar = '',
+  authProvider = 'email',
+}) {
+  return {
+    id: `usr-${Date.now()}`,
+    name: (name || email.split('@')[0]).trim(),
+    email: email.trim().toLowerCase(),
+    phone,
+    profession,
+    targetExam,
+    university,
+    yearOfStudy: 'Final Year',
+    state,
+    bio,
+    memberSince: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+    role: 'ENROLLED SCHOLAR',
+    passwordHash,
+    googleId,
+    avatar,
+    authProvider,
+    enrolledCourses: [],
+    orderHistory: [],
+  };
+}
+
 export function createUser({ name, email, password, phone, profession, targetExam, university, state, bio }) {
   initUsersStore();
   const normalizedEmail = email.trim().toLowerCase();
@@ -51,31 +87,73 @@ export function createUser({ name, email, password, phone, profession, targetExa
     global[STORE_KEY][existingIndex].name = name.trim();
     if (phone) global[STORE_KEY][existingIndex].phone = phone;
     global[STORE_KEY][existingIndex].passwordHash = hashPassword(password);
+    global[STORE_KEY][existingIndex].authProvider = global[STORE_KEY][existingIndex].googleId
+      ? 'email+google'
+      : 'email';
     saveUsersToDisk();
     return sanitizeUser(global[STORE_KEY][existingIndex]);
   }
 
-  const newUser = {
-    id: `usr-${Date.now()}`,
-    name: name.trim(),
+  const newUser = buildScholarRecord({
+    name,
     email: normalizedEmail,
     phone: phone || '',
     profession: profession || 'Law Student',
     targetExam: targetExam || 'Judicial Services Examination',
     university: university || '',
-    yearOfStudy: 'Final Year',
     state: state || 'Delhi NCR',
     bio: bio || '',
-    memberSince: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-    role: 'ENROLLED SCHOLAR',
     passwordHash: hashPassword(password),
-    enrolledCourses: [],
-    orderHistory: []
-  };
+    authProvider: 'email',
+  });
 
   global[STORE_KEY].push(newUser);
   saveUsersToDisk();
   return sanitizeUser(newUser);
+}
+
+/**
+ * Find or create a student scholar record from a verified Google OAuth profile.
+ */
+export function upsertGoogleUser({ name, email, picture = '', googleId = '' }) {
+  initUsersStore();
+  const normalizedEmail = email.trim().toLowerCase();
+  const existingIndex = global[STORE_KEY].findIndex(u => u.email.toLowerCase() === normalizedEmail);
+
+  if (existingIndex !== -1) {
+    const existing = global[STORE_KEY][existingIndex];
+    if ((!existing.name || existing.name === normalizedEmail.split('@')[0]) && name) {
+      existing.name = name.trim();
+    }
+    if (googleId) existing.googleId = googleId;
+    if (picture) existing.avatar = picture;
+    existing.authProvider = existing.passwordHash ? 'email+google' : 'google';
+    saveUsersToDisk();
+    return {
+      user: sanitizeUser(existing),
+      enrolledCourses: existing.enrolledCourses || [],
+      orderHistory: existing.orderHistory || [],
+      isNew: false,
+    };
+  }
+
+  const newUser = buildScholarRecord({
+    name: name || normalizedEmail.split('@')[0],
+    email: normalizedEmail,
+    passwordHash: null,
+    googleId,
+    avatar: picture,
+    authProvider: 'google',
+  });
+
+  global[STORE_KEY].push(newUser);
+  saveUsersToDisk();
+  return {
+    user: sanitizeUser(newUser),
+    enrolledCourses: [],
+    orderHistory: [],
+    isNew: true,
+  };
 }
 
 export function updateUserProfile(email, updates) {
@@ -114,23 +192,12 @@ export function addOrderAndEnrollUser(email, order, items = []) {
   let index = global[STORE_KEY].findIndex(u => u.email.toLowerCase() === normalizedEmail);
 
   if (index === -1) {
-    const user = {
-      id: `usr-${Date.now()}`,
+    const user = buildScholarRecord({
       name: normalizedEmail.split('@')[0],
       email: normalizedEmail,
-      phone: '',
-      profession: 'Law Student',
-      targetExam: 'Judicial Services Examination',
-      university: '',
-      yearOfStudy: 'Final Year',
-      state: 'Delhi NCR',
-      bio: '',
-      memberSince: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-      role: 'ENROLLED SCHOLAR',
-      passwordHash: hashPassword('password123'),
-      enrolledCourses: [],
-      orderHistory: []
-    };
+      passwordHash: null,
+      authProvider: 'checkout',
+    });
     global[STORE_KEY].push(user);
     index = global[STORE_KEY].length - 1;
   }

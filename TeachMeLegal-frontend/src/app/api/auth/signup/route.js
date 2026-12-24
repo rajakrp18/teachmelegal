@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createUser } from '../../../../lib/usersStore';
+import { attachUserSessionCookie } from '../../../../lib/userAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -31,13 +32,15 @@ export async function POST(request) {
       bio
     });
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       message: 'Account created successfully',
       user,
       enrolledCourses: [],
       orderHistory: []
     }, { status: 201 });
+    await attachUserSessionCookie(response, request, user);
+    return response;
 
   } catch (error) {
     console.error('Signup error:', error);

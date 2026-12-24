@@ -1,8 +1,9 @@
 "use client";
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
-import { IconGoogle, IconCheckCircle, IconLock, IconEye, IconEyeOff } from '../../components/Icons';
+import { useEffect, useState } from 'react';
+import { IconCheckCircle, IconLock, IconEye, IconEyeOff } from '../../components/Icons';
+import GoogleAuthButton, { getAuthErrorMessage } from '../../components/GoogleAuthButton';
 import '../auth.css';
 
 import { useCart } from '../../context/CartContext';
@@ -15,6 +16,17 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const authError = params.get('authError');
+    if (authError) {
+      setError(getAuthErrorMessage(authError));
+      params.delete('authError');
+      const cleaned = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${cleaned ? `?${cleaned}` : ''}`);
+    }
+  }, []);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -143,13 +155,7 @@ export default function LoginPage() {
           <div className="auth-divider"><span>or continue with</span></div>
 
           <div className="auth-social-btns">
-            <button 
-              type="button" 
-              className="auth-social-btn google"
-              onClick={() => alert("Google Sign-In integration is enabled for production domain.")}
-            >
-              <IconGoogle size={18} /> Continue with Google
-            </button>
+            <GoogleAuthButton from="/login" next="/account" />
           </div>
 
           <p className="auth-switch">

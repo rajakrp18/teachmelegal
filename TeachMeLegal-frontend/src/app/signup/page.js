@@ -1,7 +1,7 @@
 "use client";
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { 
   IconCheckCircle, 
   IconGraduationCap, 
@@ -13,6 +13,7 @@ import {
   IconEye,
   IconEyeOff
 } from '../../components/Icons';
+import GoogleAuthButton, { getAuthErrorMessage } from '../../components/GoogleAuthButton';
 import '../auth.css';
 import { useCart } from '../../context/CartContext';
 import { useRouter } from 'next/navigation';
@@ -26,6 +27,17 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const authError = params.get('authError');
+    if (authError) {
+      setError(getAuthErrorMessage(authError));
+      params.delete('authError');
+      const cleaned = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${cleaned ? `?${cleaned}` : ''}`);
+    }
+  }, []);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -241,6 +253,12 @@ export default function SignupPage() {
               )}
             </button>
           </form>
+
+          <div className="auth-divider"><span>or continue with</span></div>
+
+          <div className="auth-social-btns">
+            <GoogleAuthButton from="/signup" next="/account" label="Continue with Google" />
+          </div>
 
           <p className="auth-switch">
             Already have an account? <Link href="/login">Sign In</Link>

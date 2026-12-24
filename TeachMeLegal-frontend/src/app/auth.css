@@ -338,14 +338,20 @@
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--text-heading) !important;
+  text-decoration: none;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.auth-social-btn:hover {
+.auth-social-btn:hover:not(:disabled) {
   border-color: var(--accent-gold);
   background: var(--accent-gold-light);
   color: var(--accent-gold) !important;
+}
+
+.auth-social-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .auth-switch {

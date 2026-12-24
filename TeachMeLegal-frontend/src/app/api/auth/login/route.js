@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { findUserByEmail, verifyPassword, sanitizeUser } from '../../../../lib/usersStore';
+import { attachUserSessionCookie } from '../../../../lib/userAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -17,18 +18,28 @@ export async function POST(request) {
       return NextResponse.json({ success: false, error: 'Invalid email or password.' }, { status: 401 });
     }
 
+    if (!user.passwordHash && user.googleId) {
+      return NextResponse.json(
+        { success: false, error: 'This account uses Google Sign-In. Please click "Continue with Google".' },
+        { status: 401 }
+      );
+    }
+
     const isValid = verifyPassword(password, user.passwordHash);
     if (!isValid) {
       return NextResponse.json({ success: false, error: 'Invalid email or password.' }, { status: 401 });
     }
 
-    return NextResponse.json({
+    const safeUser = sanitizeUser(user);
+    const response = NextResponse.json({
       success: true,
       message: 'Login successful',
-      user: sanitizeUser(user),
+      user: safeUser,
       enrolledCourses: user.enrolledCourses || [],
       orderHistory: user.orderHistory || []
     });
+    await attachUserSessionCookie(response, request, safeUser);
+    return response;
 
   } catch (error) {
     console.error('Login error:', error);

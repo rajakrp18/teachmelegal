@@ -11,43 +11,97 @@ export function CartProvider({ children }) {
   const [enrolledCourses, setEnrolledCourses] = useState([]);
   const [orderHistory, setOrderHistory] = useState([]);
 
-  // Load cart, user, enrolled courses, and orders on mount
-  useEffect(() => {
+  // Authentication & State Handlers
+  const loginUser = useCallback((userData, courses = [], orders = []) => {
+    setUser(userData);
     try {
-      const savedCart = localStorage.getItem('tml_cart');
-      if (savedCart) setCartItems(JSON.parse(savedCart));
+      localStorage.setItem('tml_user', JSON.stringify(userData));
 
-      const savedUserStr = localStorage.getItem('tml_user');
-      if (savedUserStr) {
-        const savedUser = JSON.parse(savedUserStr);
-        setUser(savedUser);
-
-        // Load enrolled courses for this user
-        const userCoursesKey = `tml_enrolled_${savedUser.email}`;
-        const savedCourses = localStorage.getItem(userCoursesKey);
-        if (savedCourses) {
-          setEnrolledCourses(JSON.parse(savedCourses));
-        } else if (Array.isArray(savedUser.enrolledCourses)) {
-          setEnrolledCourses(savedUser.enrolledCourses);
-          localStorage.setItem(userCoursesKey, JSON.stringify(savedUser.enrolledCourses));
-        }
-
-        // Load order history for this user
-        const userOrdersKey = `tml_orders_${savedUser.email}`;
-        const savedOrders = localStorage.getItem(userOrdersKey);
-        if (savedOrders) {
-          setOrderHistory(JSON.parse(savedOrders));
-        } else if (Array.isArray(savedUser.orderHistory)) {
-          setOrderHistory(savedUser.orderHistory);
-          localStorage.setItem(userOrdersKey, JSON.stringify(savedUser.orderHistory));
-        }
+      // Resolve courses: argument -> localStorage -> userData.enrolledCourses -> []
+      const userCoursesKey = `tml_enrolled_${userData.email}`;
+      let finalCourses = Array.isArray(courses) && courses.length > 0 ? courses : null;
+      if (!finalCourses) {
+        const stored = localStorage.getItem(userCoursesKey);
+        if (stored) finalCourses = JSON.parse(stored);
       }
+      if (!finalCourses && Array.isArray(userData.enrolledCourses)) {
+        finalCourses = userData.enrolledCourses;
+      }
+      finalCourses = finalCourses || [];
+      setEnrolledCourses(finalCourses);
+      localStorage.setItem(userCoursesKey, JSON.stringify(finalCourses));
+
+      // Resolve orders: argument -> localStorage -> userData.orderHistory -> []
+      const userOrdersKey = `tml_orders_${userData.email}`;
+      let finalOrders = Array.isArray(orders) && orders.length > 0 ? orders : null;
+      if (!finalOrders) {
+        const stored = localStorage.getItem(userOrdersKey);
+        if (stored) finalOrders = JSON.parse(stored);
+      }
+      if (!finalOrders && Array.isArray(userData.orderHistory)) {
+        finalOrders = userData.orderHistory;
+      }
+      finalOrders = finalOrders || [];
+      setOrderHistory(finalOrders);
+      localStorage.setItem(userOrdersKey, JSON.stringify(finalOrders));
     } catch (err) {
-      console.error('Failed to load initial cart/user state:', err);
-    } finally {
-      setAuthLoaded(true);
+      console.error('Error saving user login state:', err);
     }
   }, []);
+
+  // Load cart, user, enrolled courses, and server session on mount
+  useEffect(() => {
+    let active = true;
+
+    async function hydrateClientAndServerAuth() {
+      try {
+        const savedCart = localStorage.getItem('tml_cart');
+        if (savedCart && active) setCartItems(JSON.parse(savedCart));
+
+        const savedUserStr = localStorage.getItem('tml_user');
+        if (savedUserStr && active) {
+          const savedUser = JSON.parse(savedUserStr);
+          setUser(savedUser);
+
+          const userCoursesKey = `tml_enrolled_${savedUser.email}`;
+          const savedCourses = localStorage.getItem(userCoursesKey);
+          if (savedCourses) {
+            setEnrolledCourses(JSON.parse(savedCourses));
+          } else if (Array.isArray(savedUser.enrolledCourses)) {
+            setEnrolledCourses(savedUser.enrolledCourses);
+            localStorage.setItem(userCoursesKey, JSON.stringify(savedUser.enrolledCourses));
+          }
+
+          const userOrdersKey = `tml_orders_${savedUser.email}`;
+          const savedOrders = localStorage.getItem(userOrdersKey);
+          if (savedOrders) {
+            setOrderHistory(JSON.parse(savedOrders));
+          } else if (Array.isArray(savedUser.orderHistory)) {
+            setOrderHistory(savedUser.orderHistory);
+            localStorage.setItem(userOrdersKey, JSON.stringify(savedUser.orderHistory));
+          }
+        }
+
+        // Sync server-signed HttpOnly session (e.g. after Google OAuth callback redirect)
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (res.ok && active) {
+          const data = await res.json();
+          if (data?.authenticated && data.user) {
+            loginUser(data.user, data.enrolledCourses || [], data.orderHistory || []);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load initial cart/user state:', err);
+      } finally {
+        if (active) setAuthLoaded(true);
+      }
+    }
+
+    hydrateClientAndServerAuth();
+    return () => {
+      active = false;
+    };
+  }, [loginUser]);
 
   // Sync cart to localStorage whenever it changes
   useEffect(() => {
@@ -113,44 +167,6 @@ export function CartProvider({ children }) {
   const discountAmount = hasDiscount ? rawSubtotal * 0.1 : 0;
   const finalTotal = rawSubtotal - discountAmount;
 
-  // Authentication & State Handlers
-  const loginUser = useCallback((userData, courses = [], orders = []) => {
-    setUser(userData);
-    try {
-      localStorage.setItem('tml_user', JSON.stringify(userData));
-
-      // Resolve courses: argument -> localStorage -> userData.enrolledCourses -> []
-      const userCoursesKey = `tml_enrolled_${userData.email}`;
-      let finalCourses = Array.isArray(courses) && courses.length > 0 ? courses : null;
-      if (!finalCourses) {
-        const stored = localStorage.getItem(userCoursesKey);
-        if (stored) finalCourses = JSON.parse(stored);
-      }
-      if (!finalCourses && Array.isArray(userData.enrolledCourses)) {
-        finalCourses = userData.enrolledCourses;
-      }
-      finalCourses = finalCourses || [];
-      setEnrolledCourses(finalCourses);
-      localStorage.setItem(userCoursesKey, JSON.stringify(finalCourses));
-
-      // Resolve orders: argument -> localStorage -> userData.orderHistory -> []
-      const userOrdersKey = `tml_orders_${userData.email}`;
-      let finalOrders = Array.isArray(orders) && orders.length > 0 ? orders : null;
-      if (!finalOrders) {
-        const stored = localStorage.getItem(userOrdersKey);
-        if (stored) finalOrders = JSON.parse(stored);
-      }
-      if (!finalOrders && Array.isArray(userData.orderHistory)) {
-        finalOrders = userData.orderHistory;
-      }
-      finalOrders = finalOrders || [];
-      setOrderHistory(finalOrders);
-      localStorage.setItem(userOrdersKey, JSON.stringify(finalOrders));
-    } catch (err) {
-      console.error('Error saving user login state:', err);
-    }
-  }, []);
-
   const logoutUser = useCallback(() => {
     setUser(null);
     setEnrolledCourses([]);
@@ -160,6 +176,7 @@ export function CartProvider({ children }) {
     } catch (err) {
       console.error('Error removing user session:', err);
     }
+    fetch('/api/auth/logout', { method: 'POST', keepalive: true }).catch(() => {});
   }, []);
 
   const updateUserProfile = useCallback((updatedUser) => {
