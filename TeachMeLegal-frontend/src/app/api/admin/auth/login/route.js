@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import {
   ADMIN_COOKIE_NAME,
@@ -6,6 +7,12 @@ import {
   signAdminSession
 } from '../../../../../lib/adminAuth';
 import { findUserByEmail, verifyPassword } from '../../../../../lib/usersStore';
+
+function safeStringEqual(a, b) {
+  const hashA = crypto.createHash('sha256').update(String(a)).digest();
+  const hashB = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -26,7 +33,11 @@ export async function POST(request) {
     const envAdmin = getAdminCredentials();
     let authenticatedAdmin = null;
 
-    if (email === envAdmin.email && password === envAdmin.password) {
+    if (!envAdmin.password) {
+      console.warn('ADMIN_PASSWORD environment variable is not set; env admin login is disabled.');
+    }
+
+    if (envAdmin.password && email === envAdmin.email && safeStringEqual(password, envAdmin.password)) {
       authenticatedAdmin = { email: envAdmin.email, name: envAdmin.name, role: 'ADMIN' };
     } else {
       const userRecord = findUserByEmail(email);

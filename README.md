@@ -25,10 +25,10 @@ This repository includes a production multi-stage [Dockerfile](Dockerfile) and [
    - **Environment / Runtime**: `Docker` (uses root `Dockerfile`).
    - **Health Check Path**: `/api/health`.
 3. **Set Environment Variables in Render**:
-   - `ADMIN_EMAIL` (default: `admin@teachmelegal.com`)
-   - `ADMIN_PASSWORD` (set a strong password; dev fallback: `TeachMeLegal@2026`)
+   - `ADMIN_EMAIL` (administrator login email; default: `admin@teachmelegal.com`)
+   - `ADMIN_PASSWORD` (required; set a strong administrator password in Render Environment)
    - `ADMIN_AUTH_SECRET` (random 32+ character secret; auto-generated via `render.yaml`)
-   - Optional: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`
+   - Optional: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`
 4. **Data Persistence Note on Render Free Tier**:
    - Render Free instances reset ephemeral disk on redeploy/spin-down. For permanent persistence across redeploys, mount a Render Disk at `/app/data` (matching `DATA_DIR=/app/data` & `UPLOAD_DIR=/app/data/uploads`).
 

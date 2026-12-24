@@ -12,7 +12,7 @@ const SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 export function getAdminCredentials() {
   return {
     email: (process.env.ADMIN_EMAIL || 'admin@teachmelegal.com').trim().toLowerCase(),
-    password: process.env.ADMIN_PASSWORD || 'TeachMeLegal@2026',
+    password: process.env.ADMIN_PASSWORD || '',
     name: process.env.ADMIN_NAME || 'Adv. Prashant Jha',
   };
 }

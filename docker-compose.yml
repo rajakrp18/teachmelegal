@@ -11,9 +11,11 @@ services:
       PORT: "3000"
       DATA_DIR: /app/data
       UPLOAD_DIR: /app/data/uploads
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@teachmelegal.com}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-TeachMeLegal@2026}
-      ADMIN_AUTH_SECRET: ${ADMIN_AUTH_SECRET:-change-this-chambers-secret-in-production}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_AUTH_SECRET: ${ADMIN_AUTH_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
       NEXT_PUBLIC_RAZORPAY_KEY_ID: ${NEXT_PUBLIC_RAZORPAY_KEY_ID:-}

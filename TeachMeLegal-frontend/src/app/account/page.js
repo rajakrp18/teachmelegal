@@ -28,7 +28,6 @@ export default function AccountPage() {
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saveError, setSaveError] = useState('');
-  const [demoLoading, setDemoLoading] = useState(false);
 
   const [profileForm, setProfileForm] = useState({
     name: '',
@@ -104,26 +103,6 @@ export default function AccountPage() {
       setTimeout(() => setSavedSuccess(false), 4000);
     } finally {
       setSaving(false);
-    }
-  };
-
-  // Quick 1-click login for test scholar rajpoddar8907@gmail.com
-  const handleQuickDemoLogin = async () => {
-    setDemoLoading(true);
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'rajpoddar8907@gmail.com', password: 'password123' })
-      });
-      const data = await res.json();
-      if (data.success) {
-        loginUser(data.user, data.enrolledCourses, data.orderHistory);
-      }
-    } catch (err) {
-      console.error('Demo login failed:', err);
-    } finally {
-      setDemoLoading(false);
     }
   };
 

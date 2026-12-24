@@ -1,7 +1,13 @@
-const DEFAULT_DEV_SECRET = 'teachmelegal-dev-chambers-secret-change-in-prod-2026';
-
 function getSigningSecret() {
-  return process.env.ADMIN_AUTH_SECRET || process.env.SESSION_SECRET || DEFAULT_DEV_SECRET;
+  const configured = (process.env.ADMIN_AUTH_SECRET || process.env.SESSION_SECRET || '').trim();
+  if (configured) return configured;
+
+  if (!process.env.__TML_RUNTIME_SECRET) {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    process.env.__TML_RUNTIME_SECRET = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return process.env.__TML_RUNTIME_SECRET;
 }
 
 function toBase64Url(bytes) {
