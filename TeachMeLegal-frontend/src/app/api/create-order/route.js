@@ -21,7 +21,7 @@ export async function POST(request) {
         currency,
         receipt,
       });
-      return NextResponse.json({ success: true, order });
+      return NextResponse.json({ success: true, order, keyId: key_id });
     }
 
     // Secure fallback simulation for dev/staging when keys are not yet provided in environment

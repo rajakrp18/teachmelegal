@@ -91,8 +91,8 @@ export default function CheckoutPage() {
         return;
       }
 
-      // Check if environment has real live Razorpay key
-      const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+      // Check if environment has real live/test Razorpay key (runtime from server or baked env)
+      const razorpayKey = orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
       const hasLiveKey = Boolean(razorpayKey && razorpayKey !== 'dummy_key_id' && razorpayKey.startsWith('rzp_'));
 
       // If in sandbox mode without production Razorpay keys, execute server-side verification directly
