@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 :root {
@@ -26,10 +26,14 @@
   --border-light: rgba(255, 255, 255, 0.08);
 
   /* Typography */
-  --font-heading: var(--font-plus-jakarta), 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
-  --font-body: 'Inter', var(--font-plus-jakarta), -apple-system, sans-serif;
-  --font-editorial: var(--font-cormorant), 'Cinzel', Georgia, serif;
-  --font-serif-editorial: var(--font-cormorant), Georgia, serif;
+  --font-geist-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-plus-jakarta: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  --font-cormorant: 'Cormorant Garamond', Georgia, serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  --font-body: 'Inter', 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --font-editorial: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+  --font-serif-editorial: 'Cormorant Garamond', Georgia, serif;
 
   /* Utilities & Shadows */
   --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
