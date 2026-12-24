@@ -82,12 +82,17 @@ export function CartProvider({ children }) {
           }
         }
 
-        // Sync server-signed HttpOnly session (e.g. after Google OAuth callback redirect)
+        // Sync server-signed HttpOnly session and evict stale local session if revoked/expired
         const res = await fetch('/api/auth/me', { cache: 'no-store' });
         if (res.ok && active) {
           const data = await res.json();
           if (data?.authenticated && data.user) {
             loginUser(data.user, data.enrolledCourses || [], data.orderHistory || []);
+          } else {
+            setUser(null);
+            setEnrolledCourses([]);
+            setOrderHistory([]);
+            localStorage.removeItem('tml_user');
           }
         }
       } catch (err) {

@@ -1,23 +1,26 @@
 import { NextResponse } from 'next/server';
-import { USER_COOKIE_NAME, verifyUserSession } from '../../../../lib/userAuth';
-import { findUserByEmail, sanitizeUser } from '../../../../lib/usersStore';
+import {
+  USER_COOKIE_NAME,
+  clearUserSessionCookie,
+  verifyAuthenticatedStudentRequest,
+} from '../../../../lib/userAuth';
+import { sanitizeUser } from '../../../../lib/usersStore';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET(request) {
   try {
-    const token = request.cookies.get(USER_COOKIE_NAME)?.value;
-    const session = await verifyUserSession(token);
-    if (!session) {
-      return NextResponse.json({ success: true, authenticated: false, user: null });
+    const auth = await verifyAuthenticatedStudentRequest(request);
+    if (!auth) {
+      const res = NextResponse.json({ success: true, authenticated: false, user: null });
+      if (request.cookies.get(USER_COOKIE_NAME)?.value) {
+        clearUserSessionCookie(res, request);
+      }
+      return res;
     }
 
-    const user = findUserByEmail(session.email);
-    if (!user) {
-      return NextResponse.json({ success: true, authenticated: false, user: null });
-    }
-
+    const { user } = auth;
     return NextResponse.json({
       success: true,
       authenticated: true,

@@ -34,15 +34,46 @@ export default function AdminLayout({ children }) {
     const savedSidebar = localStorage.getItem('adminSidebar');
     if (savedSidebar === 'collapsed') setIsSidebarExpanded(false);
 
-    fetch('/api/admin/auth/me')
-      .then(res => res.json())
-      .then(data => {
-        if (data?.authenticated && data.admin) {
+    if (pathname === '/admin/login' || pathname === '/admin/login/') {
+      return;
+    }
+
+    let active = true;
+    const verifyActiveSession = async () => {
+      try {
+        const res = await fetch('/api/admin/auth/me', { cache: 'no-store' });
+        const data = await res.json();
+        if (!active) return;
+
+        if (!res.ok || !data?.authenticated) {
+          router.replace('/admin/login');
+          router.refresh();
+          return;
+        }
+        if (data.admin) {
           setAdminUser(data.admin);
         }
-      })
-      .catch(() => {});
-  }, [pathname]);
+      } catch {
+        // Ignore transient offline network error
+      }
+    };
+
+    verifyActiveSession();
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        verifyActiveSession();
+      }
+    };
+    window.addEventListener('focus', verifyActiveSession);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      active = false;
+      window.removeEventListener('focus', verifyActiveSession);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [pathname, router]);
 
   useEffect(() => {
     setProfileMenuOpen(false);

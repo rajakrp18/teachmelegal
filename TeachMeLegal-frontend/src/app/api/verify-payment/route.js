@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { addOrderAndEnrollUser } from '../../../lib/usersStore';
+import { constantTimeEqualStrings } from '../../../lib/userAuth';
 
 export async function POST(request) {
   try {
-    const { 
-      razorpay_order_id, 
-      razorpay_payment_id, 
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
       razorpay_signature,
       email,
       items,
@@ -14,18 +15,26 @@ export async function POST(request) {
     } = await request.json();
 
     const secret = process.env.RAZORPAY_KEY_SECRET;
+    const hasProductionSecret = Boolean(secret && secret !== 'dummy_key_secret');
 
     let isVerified = false;
 
-    if (secret && secret !== 'dummy_key_secret' && razorpay_signature) {
+    if (hasProductionSecret) {
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return NextResponse.json(
+          { success: false, error: 'Missing payment verification signature' },
+          { status: 400 }
+        );
+      }
+
       const generated_signature = crypto
         .createHmac('sha256', secret)
-        .update(razorpay_order_id + '|' + razorpay_payment_id)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
         .digest('hex');
 
-      isVerified = (generated_signature === razorpay_signature);
+      isVerified = constantTimeEqualStrings(generated_signature, String(razorpay_signature));
     } else {
-      // In sandbox mode without production secret, verify existence of order & payment tokens
+      // Sandbox simulation allowed only when no live/test Razorpay secret is configured
       isVerified = Boolean(razorpay_order_id && razorpay_payment_id);
     }
 
@@ -33,12 +42,11 @@ export async function POST(request) {
       return NextResponse.json({ success: false, error: 'Invalid payment signature' }, { status: 400 });
     }
 
-    // Create unique order record
     const orderRecord = {
       id: `TML-ORD-${Date.now().toString().slice(-4)}`,
       date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }),
-      items: Array.isArray(items) && items.length > 0 
-        ? items.map(i => i.title).join(' + ') 
+      items: Array.isArray(items) && items.length > 0
+        ? items.map(i => i.title).join(' + ')
         : 'Legal Course / Material',
       amount: `₹${parseFloat(amount || 0).toFixed(2)}`,
       status: 'COMPLETED',

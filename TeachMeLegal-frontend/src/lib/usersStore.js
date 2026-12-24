@@ -84,14 +84,9 @@ export function createUser({ name, email, password, phone, profession, targetExa
 
   const existingIndex = global[STORE_KEY].findIndex(u => u.email.toLowerCase() === normalizedEmail);
   if (existingIndex !== -1) {
-    global[STORE_KEY][existingIndex].name = name.trim();
-    if (phone) global[STORE_KEY][existingIndex].phone = phone;
-    global[STORE_KEY][existingIndex].passwordHash = hashPassword(password);
-    global[STORE_KEY][existingIndex].authProvider = global[STORE_KEY][existingIndex].googleId
-      ? 'email+google'
-      : 'email';
-    saveUsersToDisk();
-    return sanitizeUser(global[STORE_KEY][existingIndex]);
+    const err = new Error('An account with this email already exists. Please sign in or continue with Google.');
+    err.statusCode = 409;
+    throw err;
   }
 
   const newUser = buildScholarRecord({

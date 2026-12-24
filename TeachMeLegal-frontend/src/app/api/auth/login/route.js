@@ -1,12 +1,22 @@
 import { NextResponse } from 'next/server';
 import { findUserByEmail, verifyPassword, sanitizeUser } from '../../../../lib/usersStore';
 import { attachUserSessionCookie } from '../../../../lib/userAuth';
+import { checkRateLimit, clearRateLimit, getClientIp, recordRateLimitHit } from '../../../../lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function POST(request) {
   try {
+    const rateKey = `student-login:${getClientIp(request)}`;
+    const rateStatus = checkRateLimit(rateKey, 12, 15 * 60 * 1000);
+    if (!rateStatus.allowed) {
+      return NextResponse.json(
+        { success: false, error: `Too many failed sign-in attempts. Please wait ${rateStatus.retryAfterSeconds}s and try again.` },
+        { status: 429 }
+      );
+    }
+
     const { email, password } = await request.json();
 
     if (!email || !password) {
@@ -15,6 +25,7 @@ export async function POST(request) {
 
     const user = findUserByEmail(email);
     if (!user) {
+      recordRateLimitHit(rateKey);
       return NextResponse.json({ success: false, error: 'Invalid email or password.' }, { status: 401 });
     }
 
@@ -27,9 +38,11 @@ export async function POST(request) {
 
     const isValid = verifyPassword(password, user.passwordHash);
     if (!isValid) {
+      recordRateLimitHit(rateKey);
       return NextResponse.json({ success: false, error: 'Invalid email or password.' }, { status: 401 });
     }
 
+    clearRateLimit(rateKey);
     const safeUser = sanitizeUser(user);
     const response = NextResponse.json({
       success: true,
@@ -38,7 +51,7 @@ export async function POST(request) {
       enrolledCourses: user.enrolledCourses || [],
       orderHistory: user.orderHistory || []
     });
-    await attachUserSessionCookie(response, request, safeUser);
+    await attachUserSessionCookie(response, request, user);
     return response;
 
   } catch (error) {

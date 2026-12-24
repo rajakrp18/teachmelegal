@@ -39,6 +39,23 @@ async function importHmacKey() {
   );
 }
 
+export async function sha256ShortFingerprint(input) {
+  const bytes = new TextEncoder().encode(String(input || ''));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return toBase64Url(new Uint8Array(digest)).slice(0, 24);
+}
+
+export function safeAsciiEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) {
+    return false;
+  }
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 /**
  * Create an HMAC-SHA256 signed session token valid for `durationMs`.
  */

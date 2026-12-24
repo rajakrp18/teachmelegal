@@ -4,7 +4,10 @@ import {
   verifyHmacPayload,
   buildSessionCookieOptions,
   getRequestOrigin,
+  sha256ShortFingerprint,
+  safeAsciiEqual,
 } from './sessionToken';
+import { findUserByEmail } from './usersStore';
 
 export const USER_COOKIE_NAME = 'tml_user_session';
 export const GOOGLE_OAUTH_STATE_COOKIE = 'tml_google_oauth_state';
@@ -26,12 +29,19 @@ export function getGoogleOAuthConfig(request) {
   };
 }
 
-export async function signUserSession({ id, email }) {
+export async function getUserCredVersion(user) {
+  const material = user?.passwordHash || user?.googleId || 'no-cred';
+  return sha256ShortFingerprint(`user:${String(user?.email || '').trim().toLowerCase()}:${material}`);
+}
+
+export async function signUserSession(user) {
+  const credVer = await getUserCredVersion(user);
   return signHmacPayload(
     {
-      id,
-      email: String(email || '').trim().toLowerCase(),
+      id: user.id,
+      email: String(user.email || '').trim().toLowerCase(),
       role: 'USER_SESSION',
+      credVer,
     },
     USER_SESSION_DURATION_MS
   );
@@ -39,15 +49,35 @@ export async function signUserSession({ id, email }) {
 
 export async function verifyUserSession(token) {
   const payload = await verifyHmacPayload(token);
-  if (!payload || payload.role !== 'USER_SESSION' || !payload.email) {
+  if (!payload || payload.role !== 'USER_SESSION' || !payload.email || !payload.credVer) {
     return null;
   }
   return payload;
 }
 
+/**
+ * Verify request cookie against live user store and credential version.
+ */
+export async function verifyAuthenticatedStudentRequest(request) {
+  const token = request?.cookies?.get(USER_COOKIE_NAME)?.value;
+  const session = await verifyUserSession(token);
+  if (!session) return null;
+
+  const user = findUserByEmail(session.email);
+  if (!user) return null;
+
+  const expectedVer = await getUserCredVersion(user);
+  if (!safeAsciiEqual(session.credVer, expectedVer)) {
+    return null;
+  }
+
+  return { session, user };
+}
+
 export async function attachUserSessionCookie(response, request, user) {
   if (!user || !user.email) return response;
-  const token = await signUserSession({ id: user.id, email: user.email });
+  const liveUser = findUserByEmail(user.email) || user;
+  const token = await signUserSession(liveUser);
   response.cookies.set(
     USER_COOKIE_NAME,
     token,

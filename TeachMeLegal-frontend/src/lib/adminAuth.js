@@ -3,6 +3,8 @@ import {
   verifyHmacPayload,
   shouldUseSecureCookie,
   buildSessionCookieOptions,
+  sha256ShortFingerprint,
+  safeAsciiEqual,
 } from './sessionToken';
 
 export const ADMIN_COOKIE_NAME = 'tml_admin_session';
@@ -17,29 +19,55 @@ export function getAdminCredentials() {
   };
 }
 
+export async function getAdminCredFingerprint(email, secretMaterial) {
+  return sha256ShortFingerprint(`admin:${String(email || '').trim().toLowerCase()}:${secretMaterial || ''}`);
+}
+
 /**
- * Create an HMAC-SHA256 signed session token containing minimal admin claims.
+ * Create an HMAC-SHA256 signed session token bound to the credential fingerprint
+ * so changing ADMIN_PASSWORD immediately invalidates all prior sessions.
  */
-export async function signAdminSession({ email, name, role = 'ADMIN' }) {
+export async function signAdminSession({ email, name, role = 'ADMIN', authType = 'env', passwordMaterial }) {
+  const material = passwordMaterial !== undefined ? passwordMaterial : getAdminCredentials().password;
+  const fp = await getAdminCredFingerprint(email, material);
+
   return signHmacPayload(
     {
       email,
       name: name || 'Adv. Prashant Jha',
       role,
+      authType,
+      fp,
     },
     SESSION_DURATION_MS
   );
 }
 
 /**
- * Verify signature & expiration of an admin session token. Works in both
- * Next.js 16 Proxy and server Route Handlers.
+ * Verify signature, expiration, and active credential binding of an admin session token.
+ * Works in both Next.js 16 Proxy and server Route Handlers.
  */
 export async function verifyAdminSession(token) {
   const payload = await verifyHmacPayload(token);
-  if (!payload || payload.role !== 'ADMIN') {
+  if (!payload || payload.role !== 'ADMIN' || !payload.fp) {
     return null;
   }
+
+  if (payload.authType === 'user') {
+    return payload;
+  }
+
+  // Env-backed admin sessions (default 'env' or unspecified) must match current env credentials
+  const envAdmin = getAdminCredentials();
+  if (!envAdmin.password || payload.email !== envAdmin.email) {
+    return null;
+  }
+
+  const currentFp = await getAdminCredFingerprint(envAdmin.email, envAdmin.password);
+  if (!safeAsciiEqual(payload.fp, currentFp)) {
+    return null;
+  }
+
   return payload;
 }
 
