@@ -14,7 +14,7 @@ export async function POST(request) {
       amount
     } = await request.json();
 
-    const secret = process.env.RAZORPAY_KEY_SECRET;
+    const secret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
     const hasProductionSecret = Boolean(secret && secret !== 'dummy_key_secret');
 
     let isVerified = false;
@@ -22,7 +22,7 @@ export async function POST(request) {
     if (hasProductionSecret) {
       if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
         return NextResponse.json(
-          { success: false, error: 'Missing payment verification signature' },
+          { success: false, error: 'Missing required Razorpay verification fields.' },
           { status: 400 }
         );
       }
@@ -62,6 +62,8 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       message: 'Payment verified and access granted successfully',
+      order_id: razorpay_order_id,
+      payment_id: razorpay_payment_id,
       order: orderRecord,
       enrolledCourses: userResult ? userResult.enrolledCourses : [],
       orderHistory: userResult ? userResult.orderHistory : []

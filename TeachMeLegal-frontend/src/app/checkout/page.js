@@ -23,6 +23,7 @@ export default function CheckoutPage() {
   } = useCart();
 
   const [loading, setLoading] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -51,6 +52,7 @@ export default function CheckoutPage() {
   }, [mounted, cartItems, router, loading]);
 
   const handleInputChange = (e) => {
+    setPaymentError('');
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -70,6 +72,7 @@ export default function CheckoutPage() {
 
   const handlePayment = async (e) => {
     e.preventDefault();
+    setPaymentError('');
     setLoading(true);
 
     try {
@@ -77,31 +80,36 @@ export default function CheckoutPage() {
       const orderRes = await fetch("/api/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           amount: finalTotal,
+          currency: 'INR',
           email: formData.email
         })
       });
 
       const orderData = await orderRes.json();
-      
-      if (!orderData.success) {
-        alert("Failed to initialize order. Please try again.");
+
+      if (!orderRes.ok || !orderData.success) {
+        setPaymentError(orderData.error || "Failed to initialize order. Please try again.");
         setLoading(false);
         return;
       }
+
+      const orderId = orderData.order_id || orderData.order?.id;
+      const orderAmount = orderData.amount || orderData.order?.amount;
+      const orderCurrency = orderData.currency || orderData.order?.currency || 'INR';
 
       // Check if environment has real live/test Razorpay key (runtime from server or baked env)
       const razorpayKey = orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
       const hasLiveKey = Boolean(razorpayKey && razorpayKey !== 'dummy_key_id' && razorpayKey.startsWith('rzp_'));
 
-      // If in sandbox mode without production Razorpay keys, execute server-side verification directly
+      // If in sandbox mode without Razorpay keys, execute server-side simulation verification
       if (!hasLiveKey || orderData.isSimulation) {
         const verifyRes = await fetch('/api/verify-payment', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            razorpay_order_id: orderData.order.id,
+            razorpay_order_id: orderId,
             razorpay_payment_id: `pay_sim_${Date.now()}`,
             razorpay_signature: 'simulation_verified',
             email: formData.email,
@@ -112,14 +120,13 @@ export default function CheckoutPage() {
 
         const verifyData = await verifyRes.json();
 
-        if (verifyData.success) {
+        if (verifyRes.ok && verifyData.success) {
           addOrderAndEnroll(verifyData.order, cartItems);
           confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
-          alert(`Payment Verified! Access granted to your ${cartItems.length} purchased course/material(s).`);
           router.push('/account');
           return;
         } else {
-          alert('Verification failed: ' + (verifyData.error || 'Unknown error'));
+          setPaymentError(verifyData.error || 'Payment verification failed. Please try again.');
           setLoading(false);
           return;
         }
@@ -128,19 +135,20 @@ export default function CheckoutPage() {
       // Live Razorpay Gateway Flow
       const isScriptLoaded = await loadRazorpayScript();
       if (!isScriptLoaded) {
-        alert("Razorpay checkout failed to load. Please check your internet connection.");
+        setPaymentError("Razorpay checkout failed to load. Please check your internet connection and retry.");
         setLoading(false);
         return;
       }
 
       const options = {
         key: razorpayKey,
-        amount: orderData.order.amount,
-        currency: orderData.order.currency,
+        amount: orderAmount,
+        currency: orderCurrency,
         name: "Teach Me Legal",
         description: `Enrollment in ${cartItems.length} Legal Course/Notes`,
-        order_id: orderData.order.id,
+        order_id: orderId,
         handler: async function (response) {
+          let verified = false;
           try {
             // Server-side HMAC-SHA256 signature verification
             const verifyRes = await fetch('/api/verify-payment', {
@@ -158,18 +166,24 @@ export default function CheckoutPage() {
 
             const verifyData = await verifyRes.json();
 
-            if (verifyData.success) {
+            if (verifyRes.ok && verifyData.success) {
+              verified = true;
               addOrderAndEnroll(verifyData.order, cartItems);
               confetti({ particleCount: 160, spread: 80, origin: { y: 0.6 } });
-              alert("Payment Verified! Course access and PDF materials have been added to your Account.");
               router.push('/account');
             } else {
-              alert("Payment verification failed. Please contact TeachMeLegal support.");
+              setPaymentError(verifyData.error || "Payment verification failed. Please contact TeachMeLegal support.");
             }
           } catch (verErr) {
             console.error('Verification error:', verErr);
-            alert("Error during payment verification: " + verErr.message);
+            setPaymentError("Error during payment verification: " + verErr.message);
           } finally {
+            if (!verified) setLoading(false);
+          }
+        },
+        modal: {
+          ondismiss: function () {
+            setPaymentError('Payment window was closed before completion. You can retry whenever ready.');
             setLoading(false);
           }
         },
@@ -184,16 +198,17 @@ export default function CheckoutPage() {
       };
 
       const paymentObject = new window.Razorpay(options);
-      
+
       paymentObject.on('payment.failed', function (response) {
-        alert('Payment Failed: ' + (response.error?.description || 'Transaction declined.'));
+        const desc = response?.error?.description || response?.error?.reason || 'Transaction declined.';
+        setPaymentError('Payment Failed: ' + desc);
         setLoading(false);
       });
 
       paymentObject.open();
     } catch (err) {
       console.error('Checkout error:', err);
-      alert('Checkout error: ' + err.message);
+      setPaymentError('Checkout error: ' + err.message);
       setLoading(false);
     }
   };
@@ -300,6 +315,12 @@ export default function CheckoutPage() {
                 <span>₹{finalTotal.toFixed(2)}</span>
               </div>
             </div>
+
+            {paymentError && (
+              <div className="checkout-error-banner" role="alert">
+                {paymentError}
+              </div>
+            )}
 
             <button 
               type="submit" 

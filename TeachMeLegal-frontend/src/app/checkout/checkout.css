@@ -131,3 +131,15 @@
   cursor: not-allowed;
   color: #94a3b8;
 }
+
+.checkout-error-banner {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
