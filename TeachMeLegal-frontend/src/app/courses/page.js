@@ -1,14 +1,15 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { useCart } from '../../context/CartContext';
-import { IconBookOpen, IconSearch, IconShoppingBag, IconScales, IconEye } from '../../components/Icons';
+import { IconBookOpen, IconSearch } from '../../components/Icons';
 import './courses.css';
 
 const DEFAULT_COURSES = [
   {
-    id: "course-1",
+    id: "book-1",
     title: 'Prevention of Money Laundering Act, 2002',
     category: 'Exam Materials',
     originalPrice: '₹299.00',
@@ -20,7 +21,7 @@ const DEFAULT_COURSES = [
     active: true
   },
   {
-    id: "course-2",
+    id: "book-2",
     title: 'Question Bank of Indian Legal and Constitutional History',
     category: 'Question Bank',
     originalPrice: '₹199.00',
@@ -32,7 +33,7 @@ const DEFAULT_COURSES = [
     active: true
   },
   {
-    id: "course-3",
+    id: "book-3",
     title: 'Question Bank of Environmental Law',
     category: 'Question Bank',
     originalPrice: '₹199.00',
@@ -44,7 +45,7 @@ const DEFAULT_COURSES = [
     active: true
   },
   {
-    id: "course-4",
+    id: "book-4",
     title: 'Question Bank of Jurisprudence',
     category: 'Question Bank',
     originalPrice: '₹149.00',
@@ -56,7 +57,7 @@ const DEFAULT_COURSES = [
     active: true
   },
   {
-    id: "course-5",
+    id: "book-5",
     title: 'Revision Book of Jurisprudence',
     category: 'Revision Chart',
     originalPrice: '₹350.00',
@@ -68,8 +69,8 @@ const DEFAULT_COURSES = [
     active: true
   },
   {
-    id: "course-6",
-    title: 'Jurisprudence Notes & Masterclass',
+    id: "book-6",
+    title: 'Jurisprudence Notes',
     category: 'Subject wise Notes',
     originalPrice: '₹600.00',
     salePrice: '₹99.00',
@@ -80,8 +81,8 @@ const DEFAULT_COURSES = [
     active: true
   },
   {
-    id: "course-7",
-    title: 'Banking Law & SBI Act 1955 Course',
+    id: "book-7",
+    title: 'Banking Law Notes',
     category: 'Subject wise Notes',
     originalPrice: '₹299.00',
     salePrice: '₹99.00',
@@ -92,8 +93,8 @@ const DEFAULT_COURSES = [
     active: true
   },
   {
-    id: "course-8",
-    title: 'Environmental Law in India Course',
+    id: "book-8",
+    title: 'Environmental Law in India',
     category: 'Exam Materials',
     originalPrice: '₹299.00',
     salePrice: '₹99.00',
@@ -104,7 +105,7 @@ const DEFAULT_COURSES = [
     active: true
   },
   {
-    id: "course-9",
+    id: "book-9",
     title: 'Revision Book of Environmental Law',
     category: 'Revision Chart',
     originalPrice: '₹249.00',
@@ -116,8 +117,8 @@ const DEFAULT_COURSES = [
     active: true
   },
   {
-    id: "course-10",
-    title: 'Indian Legal & Constitutional History Course',
+    id: "book-10",
+    title: 'Indian Legal & Constitutional History',
     category: 'Subject wise Notes',
     originalPrice: '₹399.00',
     salePrice: '₹99.00',
@@ -129,28 +130,34 @@ const DEFAULT_COURSES = [
   }
 ];
 
-const CATEGORIES_LIST = [
-  { name: 'Exam Materials', count: 2 },
-  { name: 'Question Bank', count: 3 },
-  { name: 'Revision Chart', count: 2 },
-  { name: 'Subject wise Notes', count: 3 },
-];
+function getItemPrice(item) {
+  if (typeof item?.numericPrice === 'number' && !Number.isNaN(item.numericPrice)) {
+    return item.numericPrice;
+  }
+  const parsed = parseFloat(String(item?.salePrice || item?.price || '').replace(/[^0-9.]/g, ''));
+  return Number.isFinite(parsed) ? parsed : 99;
+}
 
 export default function CoursesPage() {
   const { addToCart } = useCart();
   const [coursesList, setCoursesList] = useState(DEFAULT_COURSES);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [maxSliderPrice, setMaxSliderPrice] = useState(199);
   const [priceRange, setPriceRange] = useState(199);
   const [addedIds, setAddedIds] = useState([]);
 
   useEffect(() => {
     async function loadCoursesData() {
       try {
-        const res = await fetch('/api/books');
+        const res = await fetch('/api/books', { cache: 'no-store' });
         const data = await res.json();
-        if (data.success && data.books && data.books.length > 0) {
-          setCoursesList(data.books.filter(b => b.active !== false));
+        if (data.success && Array.isArray(data.books) && data.books.length > 0) {
+          const activeItems = data.books.filter(b => b.active !== false);
+          setCoursesList(activeItems);
+          const highest = Math.max(199, ...activeItems.map(getItemPrice));
+          setMaxSliderPrice(highest);
+          setPriceRange(highest);
         }
       } catch (err) {
         // Fallback to static list
@@ -159,19 +166,28 @@ export default function CoursesPage() {
     loadCoursesData();
   }, []);
 
+  const categoriesList = useMemo(() => {
+    const counts = new Map();
+    for (const item of coursesList) {
+      const cat = String(item.category || 'Exam Materials').trim();
+      counts.set(cat, (counts.get(cat) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
+  }, [coursesList]);
+
   const filtered = coursesList.filter(course => {
-    const matchesCategory = activeCategory === 'All' || course.category.toLowerCase().trim() === activeCategory.toLowerCase().trim();
-    const matchesSearch = !searchQuery || course.title.toLowerCase().includes(searchQuery.toLowerCase());
-    const coursePrice = course.numericPrice || parseFloat(course.salePrice?.replace(/[^0-9.]/g, '') || 99);
-    const matchesPrice = coursePrice <= priceRange;
+    const matchesCategory = activeCategory === 'All' || String(course.category || '').toLowerCase().trim() === activeCategory.toLowerCase().trim();
+    const matchesSearch = !searchQuery || String(course.title || '').toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesPrice = getItemPrice(course) <= priceRange;
     return matchesCategory && matchesSearch && matchesPrice;
   });
 
   const handleAddToCart = (course) => {
+    const itemId = course.id || course._id || course.title;
     addToCart(course);
-    setAddedIds(prev => [...prev, course.id]);
+    setAddedIds(prev => [...prev, itemId]);
     setTimeout(() => {
-      setAddedIds(prev => prev.filter(id => id !== course.id));
+      setAddedIds(prev => prev.filter(id => id !== itemId));
     }, 2000);
   };
 
@@ -212,7 +228,7 @@ export default function CoursesPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="sidebar-search-input"
                 />
-                <button className="search-submit-btn" aria-label="Search">
+                <button className="search-submit-btn" type="button" aria-label="Search">
                   <IconSearch size={16} />
                 </button>
               </div>
@@ -225,7 +241,7 @@ export default function CoursesPage() {
                 <input
                   type="range"
                   min="40"
-                  max="199"
+                  max={maxSliderPrice}
                   value={priceRange}
                   onChange={(e) => setPriceRange(Number(e.target.value))}
                   className="price-range-slider"
@@ -235,7 +251,17 @@ export default function CoursesPage() {
                   <span className="price-badge active-price">₹{priceRange}</span>
                 </div>
               </div>
-              <button className="btn-apply-filter">Filter</button>
+              <button
+                type="button"
+                className="btn-apply-filter"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveCategory('All');
+                  setPriceRange(maxSliderPrice);
+                }}
+              >
+                Reset Filter
+              </button>
             </div>
 
             {/* Categories */}
@@ -249,7 +275,7 @@ export default function CoursesPage() {
                   <span className="cat-name">All Products</span>
                   <span className="cat-count">({coursesList.length})</span>
                 </li>
-                {CATEGORIES_LIST.map(cat => (
+                {categoriesList.map(cat => (
                   <li
                     key={cat.name}
                     className={`category-item ${activeCategory === cat.name ? 'active' : ''}`}
@@ -273,69 +299,58 @@ export default function CoursesPage() {
                   <IconSearch size={36} />
                 </span>
                 <h3>No Courses Found</h3>
-                <p>We couldn't find any courses matching your filter criteria.</p>
+                <p>We couldn&apos;t find any courses matching your filter criteria.</p>
                 <button
-                  onClick={() => { setSearchQuery(''); setActiveCategory('All'); setPriceRange(199); }}
+                  onClick={() => { setSearchQuery(''); setActiveCategory('All'); setPriceRange(maxSliderPrice); }}
                   className="btn-reset-filters"
                 >
                   Reset Filters
                 </button>
               </div>
             ) : (
-              <>
-                <div className="products-grid">
-                  {filtered.map(course => {
-                    const isAdded = addedIds.includes(course.id);
-                    return (
-                      <div key={course.id} className="product-card">
-                        <div className="card-top-image">
-                          {course.badge && <span className="sale-ribbon">{course.badge}</span>}
+              <div className="products-grid">
+                {filtered.map(course => {
+                  const courseId = course.id || course._id || course.title;
+                  const isAdded = addedIds.includes(courseId);
+                  return (
+                    <div key={courseId} className="product-card">
+                      <div className="card-top-image">
+                        {course.badge && <span className="sale-ribbon">{course.badge}</span>}
+                        <Link href={`/books/${encodeURIComponent(courseId)}`} className="card-top-link">
                           <img
                             src={course.image}
                             alt={course.title}
                             className="book-cover-image"
                           />
-                          <div className="card-hover-actions">
-                            <button
-                              onClick={() => handleAddToCart(course)}
-                              className="hover-action-btn"
-                              title="Add to Cart"
-                            >
-                              <IconShoppingBag size={16} />
-                            </button>
-                            <button className="hover-action-btn" title="Compare">
-                              <IconScales size={16} />
-                            </button>
-                            <button className="hover-action-btn" title="Quick View">
-                              <IconEye size={16} />
-                            </button>
-                          </div>
+                        </Link>
+                      </div>
+
+                      <div className="card-body">
+                        <div className="product-pricing">
+                          {course.originalPrice && (
+                            <span className="original-price">{course.originalPrice}</span>
+                          )}
+                          <span className="sale-price">{course.salePrice}</span>
                         </div>
 
-                        <div className="card-body">
-                          <div className="product-pricing">
-                            {course.originalPrice && (
-                              <span className="original-price">{course.originalPrice}</span>
-                            )}
-                            <span className="sale-price">{course.salePrice}</span>
-                          </div>
-
+                        <Link href={`/books/${encodeURIComponent(courseId)}`} style={{ textDecoration: 'none' }}>
                           <h3 className="product-title" title={course.title}>
                             {course.title}
                           </h3>
+                        </Link>
 
-                          <button
-                            className={`btn-add-cart-main ${isAdded ? 'added' : ''}`}
-                            onClick={() => handleAddToCart(course)}
-                          >
-                            {isAdded ? '✓ Added' : 'Add to Cart'}
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          className={`btn-add-cart-main ${isAdded ? 'added' : ''}`}
+                          onClick={() => handleAddToCart(course)}
+                        >
+                          {isAdded ? '✓ Added' : 'Add to Cart'}
+                        </button>
                       </div>
-                    );
-                  })}
-                </div>
-              </>
+                    </div>
+                  );
+                })}
+              </div>
             )}
 
           </div>

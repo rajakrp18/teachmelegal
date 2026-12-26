@@ -117,26 +117,30 @@ export function CartProvider({ children }) {
     }
   }, [cartItems]);
 
+  const getCartItemKey = (item) => item?.id || item?._id || item?.title;
+
   const addToCart = (item) => {
+    const key = getCartItemKey(item);
+    if (!key) return;
     setCartItems((prev) => {
-      const existing = prev.find((i) => i.id === item.id);
+      const existing = prev.find((i) => getCartItemKey(i) === key);
       if (existing) {
-        return prev.map((i) => (i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i));
+        return prev.map((i) => (getCartItemKey(i) === key ? { ...i, quantity: i.quantity + 1 } : i));
       }
-      return [...prev, { ...item, quantity: 1 }];
+      return [...prev, { ...item, id: key, quantity: 1 }];
     });
     setIsCartOpen(true);
   };
 
   const removeFromCart = (id) => {
-    setCartItems((prev) => prev.filter((i) => i.id !== id));
+    setCartItems((prev) => prev.filter((i) => getCartItemKey(i) !== id));
   };
 
   const updateQuantity = (id, delta) => {
     setCartItems((prev) =>
       prev
         .map((i) => {
-          if (i.id === id) {
+          if (getCartItemKey(i) === id) {
             const newQty = i.quantity + delta;
             return newQty > 0 ? { ...i, quantity: newQty } : null;
           }
@@ -159,13 +163,16 @@ export function CartProvider({ children }) {
   }, 0);
 
   // Check 3+ notes rule for 10% discount
+  const ELIGIBLE_NOTE_CATEGORIES = new Set([
+    'exam material',
+    'exam materials',
+    'question bank',
+    'revision chart',
+    'subject wise notes',
+    'subject notes',
+  ]);
   const notesCount = cartItems
-    .filter((item) =>
-      item.category === 'Exam Material' ||
-      item.category === 'Question Bank' ||
-      item.category === 'Revision Chart' ||
-      item.category === 'Subject wise Notes'
-    )
+    .filter((item) => ELIGIBLE_NOTE_CATEGORIES.has(String(item.category || '').toLowerCase().trim()))
     .reduce((acc, item) => acc + item.quantity, 0);
 
   const hasDiscount = notesCount >= 3;

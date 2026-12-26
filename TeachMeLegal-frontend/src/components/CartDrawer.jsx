@@ -1,11 +1,12 @@
 "use client";
 import React, { useState } from 'react';
-import confetti from 'canvas-confetti';
+import { useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
-import { IconShoppingBag, IconTrash } from './Icons';
+import { IconShoppingBag, IconSparkles, IconTrash } from './Icons';
 import './CartDrawer.css';
 
 export default function CartDrawer() {
+  const router = useRouter();
   const {
     cartItems,
     isCartOpen,
@@ -17,20 +18,18 @@ export default function CartDrawer() {
     hasDiscount,
     discountAmount,
     finalTotal,
-    clearCart,
-    user
   } = useCart();
 
   const [loading, setLoading] = useState(false);
-
-  const router = require('next/navigation').useRouter();
 
   if (!isCartOpen) return null;
 
   const handleCheckout = () => {
     if (cartItems.length === 0) return;
+    setLoading(true);
     setIsCartOpen(false);
     router.push('/checkout');
+    setLoading(false);
   };
 
   return (
@@ -41,7 +40,9 @@ export default function CartDrawer() {
             <IconShoppingBag size={20} style={{ color: 'var(--accent-gold)' }} />
             Shopping Cart ({totalCount})
           </h3>
-          <button className="cart-close-btn" onClick={() => setIsCartOpen(false)}>✕</button>
+          <button className="cart-close-btn" onClick={() => setIsCartOpen(false)} aria-label="Close cart">
+            ✕
+          </button>
         </div>
 
         {hasDiscount && (
@@ -60,26 +61,37 @@ export default function CartDrawer() {
               <p>Your cart is empty.</p>
             </div>
           ) : (
-            cartItems.map((item) => (
-              <div key={item.id} className="cart-item">
-                <div className="cart-item-info">
-                  <h4 className="cart-item-title">{item.title}</h4>
-                  <span className="cart-item-cat">{item.category}</span>
-                  <div className="cart-item-price">
-                    ₹{item.numericPrice || parseFloat(String(item.salePrice || item.price).replace(/[^0-9.]/g, '') || 0)}
+            cartItems.map((item, idx) => {
+              const itemId = item.id || item._id || item.title || idx;
+              const priceVal = typeof item.numericPrice === 'number'
+                ? item.numericPrice
+                : parseFloat(String(item.salePrice || item.price).replace(/[^0-9.]/g, '') || 0);
+
+              return (
+                <div key={itemId} className="cart-item">
+                  <div className="cart-item-info">
+                    <h4 className="cart-item-title">{item.title}</h4>
+                    <span className="cart-item-cat">{item.category}</span>
+                    <div className="cart-item-price">₹{priceVal}</div>
+                  </div>
+
+                  <div className="cart-item-controls">
+                    <button onClick={() => updateQuantity(itemId, -1)} className="cart-qty-btn">-</button>
+                    <span className="cart-qty">{item.quantity}</span>
+                    <button onClick={() => updateQuantity(itemId, 1)} className="cart-qty-btn">+</button>
+                    <button
+                      onClick={() => removeFromCart(itemId)}
+                      className="cart-remove-btn"
+                      title="Remove"
+                      aria-label={`Remove ${item.title}`}
+                      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      <IconTrash size={16} />
+                    </button>
                   </div>
                 </div>
-
-                <div className="cart-item-controls">
-                  <button onClick={() => updateQuantity(item.id, -1)} className="cart-qty-btn">-</button>
-                  <span className="cart-qty">{item.quantity}</span>
-                  <button onClick={() => updateQuantity(item.id, 1)} className="cart-qty-btn">+</button>
-                  <button onClick={() => removeFromCart(item.id)} className="cart-remove-btn" title="Remove" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <IconTrash size={16} />
-                  </button>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 

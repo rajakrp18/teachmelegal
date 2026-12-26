@@ -1,10 +1,10 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import { useCart } from '../../context/CartContext';
-import { IconSearch, IconShoppingBag, IconEye } from '../../components/Icons';
+import { IconSearch } from '../../components/Icons';
 import './books.css';
 
 const DEFAULT_BOOKS = [
@@ -130,30 +130,34 @@ const DEFAULT_BOOKS = [
   }
 ];
 
-const CATEGORIES_LIST = [
-  { name: 'Exam Materials', count: 2 },
-  { name: 'Question Bank', count: 3 },
-  { name: 'Revision Chart', count: 2 },
-  { name: 'Subject wise Notes', count: 3 },
-  { name: 'Video Lectures', count: 0 },
-];
+function getBookNumericPrice(book) {
+  if (typeof book?.numericPrice === 'number' && !Number.isNaN(book.numericPrice)) {
+    return book.numericPrice;
+  }
+  const parsed = parseFloat(String(book?.salePrice || book?.price || '').replace(/[^0-9.]/g, ''));
+  return Number.isFinite(parsed) ? parsed : 99;
+}
 
 export default function BooksPage() {
   const { addToCart } = useCart();
   const [booksList, setBooksList] = useState(DEFAULT_BOOKS);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [maxSliderPrice, setMaxSliderPrice] = useState(199);
   const [priceRange, setPriceRange] = useState(199);
   const [addedIds, setAddedIds] = useState([]);
-  const [quickViewBook, setQuickViewBook] = useState(null);
 
   useEffect(() => {
     async function loadBooks() {
       try {
-        const res = await fetch('/api/books');
+        const res = await fetch('/api/books', { cache: 'no-store' });
         const data = await res.json();
         if (data.success && data.books && data.books.length > 0) {
-          setBooksList(data.books.filter(b => b.active !== false));
+          const activeItems = data.books.filter(b => b.active !== false);
+          setBooksList(activeItems);
+          const highest = Math.max(199, ...activeItems.map(getBookNumericPrice));
+          setMaxSliderPrice(highest);
+          setPriceRange(highest);
         }
       } catch (err) {
         console.error('Failed to load books from server:', err);
@@ -162,19 +166,28 @@ export default function BooksPage() {
     loadBooks();
   }, []);
 
+  const categoriesList = useMemo(() => {
+    const counts = new Map();
+    for (const item of booksList) {
+      const cat = String(item.category || 'Exam Materials').trim();
+      counts.set(cat, (counts.get(cat) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
+  }, [booksList]);
+
   const filtered = booksList.filter(book => {
-    const matchesCategory = activeCategory === 'All' || book.category.toLowerCase().trim() === activeCategory.toLowerCase().trim();
-    const matchesSearch = !searchQuery || book.title.toLowerCase().includes(searchQuery.toLowerCase());
-    const bookPrice = book.numericPrice || parseFloat(book.salePrice?.replace(/[^0-9.]/g, '') || 99);
-    const matchesPrice = bookPrice <= priceRange;
+    const matchesCategory = activeCategory === 'All' || String(book.category || '').toLowerCase().trim() === activeCategory.toLowerCase().trim();
+    const matchesSearch = !searchQuery || String(book.title || '').toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesPrice = getBookNumericPrice(book) <= priceRange;
     return matchesCategory && matchesSearch && matchesPrice;
   });
 
   const handleAddToCart = (book) => {
+    const bookId = book.id || book._id || book.title;
     addToCart(book);
-    setAddedIds(prev => [...prev, book.id]);
+    setAddedIds(prev => [...prev, bookId]);
     setTimeout(() => {
-      setAddedIds(prev => prev.filter(id => id !== book.id));
+      setAddedIds(prev => prev.filter(id => id !== bookId));
     }, 2000);
   };
 
@@ -221,7 +234,7 @@ export default function BooksPage() {
                 <input
                   type="range"
                   min="40"
-                  max="199"
+                  max={maxSliderPrice}
                   value={priceRange}
                   onChange={(e) => setPriceRange(Number(e.target.value))}
                   className="price-range-slider"
@@ -231,7 +244,17 @@ export default function BooksPage() {
                   <span className="price-badge active-price">₹{priceRange}</span>
                 </div>
               </div>
-              <button className="btn-apply-filter" onClick={() => {}}>Filter</button>
+              <button
+                type="button"
+                className="btn-apply-filter"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveCategory('All');
+                  setPriceRange(maxSliderPrice);
+                }}
+              >
+                Reset Filter
+              </button>
             </div>
 
             {/* Categories */}
@@ -245,7 +268,7 @@ export default function BooksPage() {
                   <span className="cat-name">All Products</span>
                   <span className="cat-count">({booksList.length})</span>
                 </li>
-                {CATEGORIES_LIST.map(cat => (
+                {categoriesList.map(cat => (
                   <li
                     key={cat.name}
                     className={`category-item ${activeCategory === cat.name ? 'active' : ''}`}
@@ -269,9 +292,9 @@ export default function BooksPage() {
                   <IconSearch size={36} />
                 </span>
                 <h3>No Courses or Books Found</h3>
-                <p>We couldn't find any items matching your filter criteria.</p>
+                <p>We couldn&apos;t find any items matching your filter criteria.</p>
                 <button
-                  onClick={() => { setSearchQuery(''); setActiveCategory('All'); setPriceRange(199); }}
+                  onClick={() => { setSearchQuery(''); setActiveCategory('All'); setPriceRange(maxSliderPrice); }}
                   className="btn-reset-filters"
                 >
                   Reset Filters
@@ -281,12 +304,13 @@ export default function BooksPage() {
               <>
                 <div className="products-grid">
                   {filtered.map(book => {
-                    const isAdded = addedIds.includes(book.id);
+                    const bookId = book.id || book._id || book.title;
+                    const isAdded = addedIds.includes(bookId);
                     return (
-                      <div key={book.id} className="product-card">
+                      <div key={bookId} className="product-card">
                         <div className="card-top-image">
                           {book.badge && <span className="sale-ribbon">{book.badge}</span>}
-                          <Link href={`/books/${book.id}`}>
+                          <Link href={`/books/${encodeURIComponent(bookId)}`} className="card-top-link">
                             <img
                               src={book.image}
                               alt={book.title}
@@ -294,18 +318,6 @@ export default function BooksPage() {
                               style={{ cursor: 'pointer' }}
                             />
                           </Link>
-                          <div className="card-hover-actions">
-                            <button
-                              onClick={() => handleAddToCart(book)}
-                              className="hover-action-btn"
-                              title="Add to Cart"
-                            >
-                              <IconShoppingBag size={16} />
-                            </button>
-                            <button className="hover-action-btn" title="Quick View" onClick={() => setQuickViewBook(book)}>
-                              <IconEye size={16} />
-                            </button>
-                          </div>
                         </div>
 
                         <div className="card-body">
@@ -316,13 +328,14 @@ export default function BooksPage() {
                             <span className="sale-price">{book.salePrice}</span>
                           </div>
 
-                          <Link href={`/books/${book.id}`} style={{ textDecoration: 'none' }}>
+                          <Link href={`/books/${encodeURIComponent(bookId)}`} style={{ textDecoration: 'none' }}>
                             <h3 className="product-title" title={book.title} style={{ cursor: 'pointer' }}>
                               {book.title}
                             </h3>
                           </Link>
 
                           <button
+                            type="button"
                             className={`btn-add-cart-main ${isAdded ? 'added' : ''}`}
                             onClick={() => handleAddToCart(book)}
                           >
@@ -332,11 +345,6 @@ export default function BooksPage() {
                       </div>
                     );
                   })}
-                </div>
-
-                {/* Load More Button */}
-                <div className="load-more-wrapper">
-                  <button className="btn-load-more">Load More</button>
                 </div>
               </>
             )}
@@ -365,38 +373,11 @@ export default function BooksPage() {
           </p>
 
           <div className="teacher-cta-buttons">
-            <button className="btn-view-course">VIEW COURSE</button>
-            <button className="btn-download-app">DOWNLOAD APP</button>
+            <Link href="/courses" className="btn-view-course" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>VIEW COURSE</Link>
+            <Link href="/#app-promo" className="btn-download-app" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>DOWNLOAD APP</Link>
           </div>
         </div>
       </section>
-
-      {/* Quick View Modal */}
-      {quickViewBook && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
-          <div style={{ background: '#0a1628', padding: '32px', borderRadius: '16px', maxWidth: '600px', width: '90%', display: 'flex', gap: '24px', border: '1px solid #1e293b', position: 'relative' }}>
-            <button onClick={() => setQuickViewBook(null)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'transparent', color: '#fff', border: 'none', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
-            <img src={quickViewBook.image} alt={quickViewBook.title} style={{ width: '200px', height: '260px', objectFit: 'cover', borderRadius: '8px' }} />
-            <div style={{ color: '#fff', display: 'flex', flexDirection: 'column', gap: '12px', justifyContent: 'center' }}>
-              <span style={{ color: '#c5a059', fontSize: '0.9rem', fontWeight: 600 }}>{quickViewBook.category}</span>
-              <h2 style={{ fontSize: '1.5rem', lineHeight: 1.3 }}>{quickViewBook.title}</h2>
-              <div style={{ fontSize: '1.2rem', color: '#10b981', fontWeight: 'bold' }}>{quickViewBook.salePrice}</div>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem' }}>Includes lifetime access to digital PDF material. Formatted for competitive exams and law school studies.</p>
-              <button 
-                className="btn-add-cart-main" 
-                style={{ marginTop: 'auto' }}
-                onClick={() => {
-                  handleAddToCart(quickViewBook);
-                  setQuickViewBook(null);
-                }}
-              >
-                Add to Cart
-              </button>
-              <Link href={`/books/${quickViewBook.id}`} style={{ color: '#c5a059', textAlign: 'center', textDecoration: 'underline', fontSize: '0.9rem' }}>View Full Details</Link>
-            </div>
-          </div>
-        </div>
-      )}
 
       <Footer />
     </main>

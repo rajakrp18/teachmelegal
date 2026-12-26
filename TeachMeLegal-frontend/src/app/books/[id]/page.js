@@ -1,19 +1,25 @@
 "use client";
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import Navbar from '../../../components/Navbar';
 import Footer from '../../../components/Footer';
 import { useCart } from '../../../context/CartContext';
 import { IconShoppingBag } from '../../../components/Icons';
 import './book-detail.css';
 
-export default function BookDetailPage({ params }) {
-  const { id } = params;
+export default function BookDetailPage() {
+  const params = useParams();
+  const rawId = params?.id;
+  const id = Array.isArray(rawId) ? rawId[0] : rawId;
+
   const { addToCart } = useCart();
-  
+
   const [book, setBook] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+  const [added, setAdded] = useState(false);
+
   // Review form state
   const [userName, setUserName] = useState('');
   const [rating, setRating] = useState(5);
@@ -21,46 +27,70 @@ export default function BookDetailPage({ params }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    // Fetch book details from admin panel
-    fetch('/api/books')
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.books) {
-          const foundBook = data.books.find(b => b.id === id);
-          if (foundBook) setBook(foundBook);
-        }
-      })
-      .catch(err => console.error('Error fetching book', err));
+    if (!id) return;
+    let active = true;
 
-    // Fetch reviews for this book
-    fetch(`/api/books/${id}/reviews`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          setReviews(data.reviews);
+    async function loadDetail() {
+      try {
+        const [booksRes, reviewsRes] = await Promise.all([
+          fetch('/api/books', { cache: 'no-store' }),
+          fetch(`/api/books/${encodeURIComponent(id)}/reviews`, { cache: 'no-store' }),
+        ]);
+
+        const booksData = await booksRes.json().catch(() => null);
+        let foundBook = booksData?.success && Array.isArray(booksData.books)
+          ? booksData.books.find(b => b.id === id || b._id === id)
+          : null;
+
+        if (!foundBook) {
+          const coursesRes = await fetch('/api/courses', { cache: 'no-store' }).catch(() => null);
+          const coursesData = coursesRes ? await coursesRes.json().catch(() => null) : null;
+          if (coursesData?.success && Array.isArray(coursesData.courses)) {
+            foundBook = coursesData.courses.find(c => c.id === id || c._id === id) || null;
+          }
         }
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error('Error fetching reviews', err);
-        setLoading(false);
-      });
+
+        const reviewsData = await reviewsRes.json().catch(() => null);
+        if (!active) return;
+
+        setBook(foundBook);
+        if (reviewsData?.success && Array.isArray(reviewsData.reviews)) {
+          setReviews(reviewsData.reviews);
+        }
+      } catch (err) {
+        console.error('Error loading book details:', err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadDetail();
+    return () => {
+      active = false;
+    };
   }, [id]);
+
+  const handleAdd = () => {
+    if (!book) return;
+    addToCart(book);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1800);
+  };
 
   const handleSubmitReview = async (e) => {
     e.preventDefault();
-    if (!comment.trim()) return;
+    if (!comment.trim() || !id) return;
     setIsSubmitting(true);
-    
+
     try {
-      const res = await fetch(`/api/books/${id}/reviews`, {
+      const res = await fetch(`/api/books/${encodeURIComponent(id)}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userName, rating, comment })
       });
       const data = await res.json();
       if (data.success) {
-        setReviews([data.review, ...reviews]);
+        setReviews(prev => [data.review, ...prev]);
         setUserName('');
         setRating(5);
         setComment('');
@@ -76,7 +106,8 @@ export default function BookDetailPage({ params }) {
     return (
       <main className="book-detail-page">
         <Navbar />
-        <div className="container loading-state"><h2>Loading book details...</h2></div>
+        <div className="container loading-state"><h2>Loading study material details...</h2></div>
+        <Footer />
       </main>
     );
   }
@@ -85,19 +116,27 @@ export default function BookDetailPage({ params }) {
     return (
       <main className="book-detail-page">
         <Navbar />
-        <div className="container not-found-state"><h2>Book not found</h2></div>
+        <div className="container not-found-state">
+          <h2>Study material not found</h2>
+          <p style={{ marginTop: '12px' }}>
+            <Link href="/courses" style={{ color: 'var(--accent-gold)', textDecoration: 'underline' }}>
+              ← Back to Courses &amp; Books
+            </Link>
+          </p>
+        </div>
+        <Footer />
       </main>
     );
   }
 
-  const averageRating = reviews.length 
+  const averageRating = reviews.length
     ? (reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviews.length).toFixed(1)
     : '5.0';
 
   return (
     <main className="book-detail-page">
       <Navbar />
-      
+
       {/* Product Detail Section */}
       <section className="product-detail-hero">
         <div className="container product-detail-grid">
@@ -106,32 +145,34 @@ export default function BookDetailPage({ params }) {
               <img src={book.image} alt={book.title} className="detail-image" />
             </div>
           </div>
-          
+
           <div className="product-info-col">
             <span className="detail-category">{book.category}</span>
             <h1 className="detail-title">{book.title}</h1>
-            
+
             <div className="detail-rating-summary">
-              <span className="stars">{'★'.repeat(Math.round(averageRating))}</span>
+              <span className="stars">{'★'.repeat(Math.round(Number(averageRating)))}</span>
               <span className="rating-score">{averageRating}</span>
               <span className="review-count">({reviews.length} reviews)</span>
             </div>
-            
+
             <div className="detail-price-box">
               {book.originalPrice && <span className="detail-original-price">{book.originalPrice}</span>}
               <span className="detail-sale-price">{book.salePrice}</span>
             </div>
-            
-            <p className="detail-description">{book.description}</p>
-            
+
+            <p className="detail-description">
+              {book.description || 'Structured law notes, key case laws, and exam revision material by Advocate Prashant Jha.'}
+            </p>
+
             <div className="detail-actions">
-              <button className="btn-add-to-cart-large" onClick={() => addToCart(book)}>
-                <IconShoppingBag size={18} /> Add to Cart
+              <button className="btn-add-to-cart-large" onClick={handleAdd}>
+                <IconShoppingBag size={18} /> {added ? '✓ Added to Cart' : 'Add to Cart'}
               </button>
             </div>
-            
+
             <div className="detail-meta">
-              <p><strong>Author:</strong> {book.author}</p>
+              <p><strong>Author:</strong> {book.author || 'Adv. Prashant Jha'}</p>
               <p><strong>Format:</strong> Digital PDF</p>
               <p><strong>Access:</strong> Lifetime</p>
             </div>
@@ -143,7 +184,7 @@ export default function BookDetailPage({ params }) {
       <section className="reviews-section-container">
         <div className="container">
           <div className="reviews-layout">
-            
+
             {/* Write a review form */}
             <div className="review-form-col">
               <h2 className="reviews-heading">Write a Review</h2>
@@ -152,8 +193,8 @@ export default function BookDetailPage({ params }) {
                   <label>Your Rating</label>
                   <div className="rating-selector">
                     {[1, 2, 3, 4, 5].map((star) => (
-                      <span 
-                        key={star} 
+                      <span
+                        key={star}
                         className={`star-select ${rating >= star ? 'active' : ''}`}
                         onClick={() => setRating(star)}
                       >★</span>
@@ -162,22 +203,22 @@ export default function BookDetailPage({ params }) {
                 </div>
                 <div className="form-group">
                   <label>Your Name</label>
-                  <input 
-                    type="text" 
-                    placeholder="Enter your name" 
-                    value={userName} 
-                    onChange={(e) => setUserName(e.target.value)} 
-                    required 
+                  <input
+                    type="text"
+                    placeholder="Enter your name"
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                    required
                   />
                 </div>
                 <div className="form-group">
                   <label>Your Review</label>
-                  <textarea 
-                    placeholder="What did you think about this material?" 
-                    value={comment} 
-                    onChange={(e) => setComment(e.target.value)} 
-                    rows="5" 
-                    required 
+                  <textarea
+                    placeholder="What did you think about this material?"
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    rows="5"
+                    required
                   ></textarea>
                 </div>
                 <button type="submit" className="btn-submit-review" disabled={isSubmitting}>
@@ -217,7 +258,7 @@ export default function BookDetailPage({ params }) {
           </div>
         </div>
       </section>
-      
+
       <Footer />
     </main>
   );
