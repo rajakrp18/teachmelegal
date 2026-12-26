@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Navbar from '../../../components/Navbar';
 import Footer from '../../../components/Footer';
+import ChambersDeskNote from '../../../components/ChambersDeskNote';
 import { useCart } from '../../../context/CartContext';
 import { IconShoppingBag } from '../../../components/Icons';
 import './book-detail.css';
@@ -147,7 +148,7 @@ export default function BookDetailPage() {
           </div>
 
           <div className="product-info-col">
-            <span className="detail-category">{book.category}</span>
+            <span className="editorial-eyebrow" style={{ marginBottom: '12px' }}>{book.category || 'Legal Material'}</span>
             <h1 className="detail-title">{book.title}</h1>
 
             <div className="detail-rating-summary">
@@ -169,6 +170,12 @@ export default function BookDetailPage() {
               <button className="btn-add-to-cart-large" onClick={handleAdd}>
                 <IconShoppingBag size={18} /> {added ? '✓ Added to Cart' : 'Add to Cart'}
               </button>
+            </div>
+
+            <div style={{ marginBottom: '26px' }}>
+              <ChambersDeskNote
+                quote="“Prepared directly from statutory text, courtroom pleadings, and high-yield judiciary precedents.”"
+              />
             </div>
 
             <div className="detail-meta">

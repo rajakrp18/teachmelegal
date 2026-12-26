@@ -1,7 +1,6 @@
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import BlogList from '../../components/BlogList';
-import { IconScales } from '../../components/Icons';
 import { getAllPosts } from '../../lib/blogsStore';
 import './blog.css';
 
@@ -44,12 +43,11 @@ export default async function BlogPage() {
       <Navbar />
       <section className="blog-hero">
         <div className="container blog-hero-container">
-          <span className="capsule-badge-gold mb-3">
-            <span className="badge-icon"><IconScales size={14} /></span>
-            COURTROOM INSIGHTS & JURISPRUDENCE
+          <span className="editorial-eyebrow centered">
+            Courtroom Insights &amp; Jurisprudence
           </span>
           <h1 className="blog-hero-title">
-            Legal <span className="gold-text">Articles & Case Studies</span>
+            Legal <span className="gold-highlight">Articles &amp; Case Studies</span>
           </h1>
           <p className="blog-hero-subtitle">
             Statutory breakdowns, landmark Supreme Court judgment analyses, and practical exam notes written by Advocate Prashant Jha.

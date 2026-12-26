@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import ChambersDeskNote from '../../components/ChambersDeskNote';
 import { useCart } from '../../context/CartContext';
 import confetti from 'canvas-confetti';
 import { IconLock, IconShieldCheck, IconCheckCircle } from '../../components/Icons';
@@ -216,85 +218,114 @@ export default function CheckoutPage() {
   if (!mounted || cartItems.length === 0) return null;
 
   return (
-    <main>
+    <main className="checkout-page-wrapper">
       <Navbar />
-      
+
+      <section className="checkout-hero">
+        <div className="checkout-hero-inner">
+          <span className="editorial-eyebrow centered">Chambers Enrollment · Final Step</span>
+          <h1 className="checkout-hero-title">
+            Complete Your <span className="gold-highlight">Enrollment</span>
+          </h1>
+          <p className="checkout-hero-sub">
+            Instant lifetime access to Advocate Prashant Jha&apos;s verified PDF study guides, case-law briefs, and courses right after checkout.
+          </p>
+        </div>
+      </section>
+
       <div className="checkout-page">
         <div className="checkout-container">
-          
+
           {/* Billing Details */}
           <div className="checkout-section">
-            <h1 className="checkout-title">Billing & Scholar Information</h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>
-              Your purchased judicial notes and handbook PDFs will be unlocked directly under this account.
+            <span className="checkout-step-label">Step 01 · Scholar Details</span>
+            <h2 className="checkout-title">Billing &amp; Account Information</h2>
+            <p className="checkout-section-desc">
+              Your purchased judicial notes and handbook PDFs unlock directly under this scholar email.
             </p>
 
             <form onSubmit={handlePayment} className="checkout-form" id="checkout-form">
               <div className="form-group">
-                <label>Full Name <span style={{color: '#ef4444'}}>*</span></label>
-                <input 
-                  type="text" 
-                  name="name" 
-                  value={formData.name} 
-                  onChange={handleInputChange} 
-                  required 
-                  placeholder="Advocate / Scholar Name" 
+                <label>Full Name <span style={{ color: '#ef4444' }}>*</span></label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  required
+                  placeholder="Advocate / Scholar Name"
                 />
               </div>
 
               <div className="form-group">
-                <label>Email Address <span style={{color: '#ef4444'}}>*</span></label>
-                <input 
-                  type="email" 
-                  name="email" 
-                  value={formData.email} 
-                  onChange={handleInputChange} 
-                  required 
-                  placeholder="scholar@example.com" 
+                <label>Email Address <span style={{ color: '#ef4444' }}>*</span></label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  required
+                  placeholder="scholar@example.com"
                 />
               </div>
 
               <div className="form-group">
-                <label>Phone Number <span style={{color: '#ef4444'}}>*</span></label>
-                <input 
-                  type="tel" 
-                  name="phone" 
-                  value={formData.phone} 
-                  onChange={handleInputChange} 
-                  required 
-                  placeholder="+91 98765 43210" 
+                <label>Phone Number <span style={{ color: '#ef4444' }}>*</span></label>
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                  required
+                  placeholder="+91 98765 43210"
                 />
               </div>
 
               <div className="form-group">
-                <label>City & State / Jurisdiction <span style={{color: '#ef4444'}}>*</span></label>
-                <input 
-                  type="text" 
-                  name="address" 
-                  value={formData.address} 
-                  onChange={handleInputChange} 
-                  required 
-                  placeholder="e.g. New Delhi, Delhi NCR" 
+                <label>City &amp; State / Jurisdiction <span style={{ color: '#ef4444' }}>*</span></label>
+                <input
+                  type="text"
+                  name="address"
+                  value={formData.address}
+                  onChange={handleInputChange}
+                  required
+                  placeholder="e.g. New Delhi, Delhi NCR"
                 />
               </div>
             </form>
+
+            <div className="checkout-desk-note-wrap">
+              <ChambersDeskNote />
+            </div>
           </div>
 
           {/* Order Summary */}
           <div className="checkout-section">
-            <h2 className="checkout-title" style={{ fontSize: '1.45rem' }}>Order Summary</h2>
-            
+            <span className="checkout-step-label">Step 02 · Summary</span>
+            <h2 className="checkout-title">Order Summary</h2>
+
             <div className="order-items">
-              {cartItems.map((item, index) => (
-                <div key={index} className="summary-item">
-                  <div className="summary-title">
-                    {item.title} <span style={{ color: 'var(--text-muted)' }}>× {item.quantity}</span>
+              {cartItems.map((item, index) => {
+                const unitPrice = typeof item.numericPrice === 'number'
+                  ? item.numericPrice
+                  : parseFloat(String(item.salePrice || item.price).replace(/[^0-9.]/g, '') || 0);
+                return (
+                  <div key={item.id || index} className="summary-item">
+                    <img
+                      src={item.image || '/books/money-laundering-act-2002.png'}
+                      alt={item.title}
+                      className="summary-thumb"
+                    />
+                    <div className="summary-item-info">
+                      <div className="summary-title">{item.title}</div>
+                      <div className="summary-meta">{item.category || 'Study Material'} · Qty {item.quantity}</div>
+                    </div>
+                    <div className="summary-price">
+                      ₹{(unitPrice * item.quantity).toFixed(0)}
+                    </div>
                   </div>
-                  <div className="summary-price">
-                    ₹{(item.numericPrice || parseFloat(String(item.salePrice || item.price).replace(/[^0-9.]/g, '') || 0)) * item.quantity}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="summary-totals">
@@ -302,14 +333,14 @@ export default function CheckoutPage() {
                 <span>Subtotal</span>
                 <span>₹{rawSubtotal.toFixed(2)}</span>
               </div>
-              
+
               {hasDiscount && (
-                <div className="total-row" style={{ color: '#10b981' }}>
+                <div className="total-row" style={{ color: '#10b981', fontWeight: 700 }}>
                   <span>10% Scholar Bundle Discount</span>
-                  <span>-₹{discountAmount.toFixed(2)}</span>
+                  <span>−₹{discountAmount.toFixed(2)}</span>
                 </div>
               )}
-              
+
               <div className="total-row grand-total">
                 <span>Total Amount</span>
                 <span>₹{finalTotal.toFixed(2)}</span>
@@ -322,22 +353,25 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            <button 
-              type="submit" 
-              form="checkout-form" 
-              className="btn-pay-now" 
+            <button
+              type="submit"
+              form="checkout-form"
+              className="btn-pay-now"
               disabled={loading}
             >
               {loading ? 'Securing Access...' : (
                 <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                  Proceed to Secure Payment <IconLock size={16} />
+                  Proceed to Secure Payment · ₹{finalTotal.toFixed(0)} <IconLock size={16} />
                 </span>
               )}
             </button>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginTop: '16px', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+            <div className="checkout-trust-row">
               <IconShieldCheck size={16} style={{ color: 'var(--accent-gold)' }} />
-              <span>256-bit SSL Encrypted & Razorpay Verified</span>
+              <span>256-bit SSL Encrypted &amp; Razorpay Verified</span>
+            </div>
+            <div className="checkout-policy-links">
+              By completing checkout, you agree to our <Link href="/privacy">Privacy Policy</Link> and <Link href="/refund">Refund Policy</Link>.
             </div>
           </div>
 

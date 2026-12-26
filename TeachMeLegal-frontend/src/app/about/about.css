@@ -40,13 +40,6 @@
   letter-spacing: -0.02em;
 }
 
-.gold-text {
-  color: var(--accent-gold) !important;
-  background: linear-gradient(135deg, #cfa856 0%, #f3d789 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
 .about-hero-subtitle {
   color: var(--text-muted) !important;
   font-size: 1.1rem;

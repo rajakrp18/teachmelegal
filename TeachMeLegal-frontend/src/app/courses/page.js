@@ -3,8 +3,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import ChambersDeskNote from '../../components/ChambersDeskNote';
 import { useCart } from '../../context/CartContext';
-import { IconBookOpen, IconSearch } from '../../components/Icons';
+import { IconSearch } from '../../components/Icons';
 import './courses.css';
 
 const DEFAULT_COURSES = [
@@ -198,11 +199,11 @@ export default function CoursesPage() {
       {/* Top Hero Banner Section */}
       <section className="courses-hero-section">
         <div className="courses-hero-container">
-          <span className="capsule-badge-gold mb-3">
-            <IconBookOpen size={14} /> EXPLORE OUR LEGAL LIBRARY
+          <span className="editorial-eyebrow centered">
+            Chambers Library · Curated Editions
           </span>
           <h1 className="courses-hero-title">
-            Master Indian Law with <span className="gold-text">Structured Courses</span>
+            Master Indian Law with <span className="gold-highlight">Structured Courses</span>
           </h1>
           <p className="courses-hero-subtitle">
             Practical video lectures, exam revision charts, and courtroom case study guides created by practicing Advocate Prashant Jha.
@@ -287,6 +288,10 @@ export default function CoursesPage() {
                 ))}
               </ul>
             </div>
+
+            <ChambersDeskNote
+              quote="“Add any 3 study notes to your bag to unlock a 10% Scholar Bundle discount automatically.”"
+            />
 
           </aside>
 

@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import ChambersDeskNote from '../../components/ChambersDeskNote';
 import { useCart } from '../../context/CartContext';
 import { IconSearch } from '../../components/Icons';
 import './books.css';
@@ -199,7 +200,10 @@ export default function BooksPage() {
       <section className="books-hero-header">
         <div className="hero-overlay"></div>
         <div className="container hero-content">
-          <h1 className="hero-main-title">Courses</h1>
+          <span className="editorial-eyebrow centered">Chambers Library · Digital Editions</span>
+          <h1 className="hero-main-title" style={{ marginTop: '12px' }}>
+            Legal Books &amp; <span className="gold-highlight">Study Notes</span>
+          </h1>
         </div>
       </section>
 
@@ -354,16 +358,12 @@ export default function BooksPage() {
         </div>
       </section>
 
-      {/* Sub-Hero Section ("Learn Law with Adv. Prashant") */}
+          {/* Sub-Hero Section ("Learn Law with Adv. Prashant") */}
       <section className="teacher-feature-section">
         <div className="container teacher-feature-container">
-          <span className="feature-small-label">Courses</span>
-          <div className="dots-divider">
-            <span></span><span></span><span></span>
-          </div>
-          <span className="feature-sub-title">Enroll Now & Master Law</span>
-          <h2 className="teacher-main-heading">
-            Learn Law with <span className="highlight-blue">Adv. Prashant</span>
+          <span className="editorial-eyebrow centered">Chambers of Adv. Prashant Jha</span>
+          <h2 className="teacher-main-heading" style={{ marginTop: '14px' }}>
+            Learn Law with <span className="gold-highlight">Adv. Prashant</span>
           </h2>
           <p className="teacher-description">
             At <strong>Teach Me Legal</strong>, Advocate Prashant Jha, have carefully designed a range of <strong>comprehensive law courses</strong> to help students and aspiring legal professionals build strong conceptual clarity and practical understanding.

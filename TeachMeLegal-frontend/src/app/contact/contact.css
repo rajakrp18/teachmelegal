@@ -45,13 +45,6 @@
   font-family: var(--font-heading);
 }
 
-.contact-hero-title .gold-text {
-  color: var(--accent-gold);
-  background: linear-gradient(135deg, #cfa856 0%, #f3d789 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
 .contact-hero-subtitle {
   color: var(--text-muted) !important;
   font-size: 1.12rem;

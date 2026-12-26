@@ -129,7 +129,8 @@ export default function AccountPage() {
             <div className="gate-icon-bubble">
               <IconLock size={38} style={{ color: 'var(--accent-gold)' }} />
             </div>
-            <h1 className="gate-title">Sign In to Access Your Scholar Account</h1>
+            <span className="editorial-eyebrow centered" style={{ marginBottom: '12px' }}>Chambers Scholar Desk</span>
+            <h1 className="gate-title">Sign In to Access Your <span className="gold-highlight">Scholar Account</span></h1>
             <p className="gate-subtitle">
               You need to sign in to access your enrolled legal masterclasses, bare act notes, and order receipts.
             </p>

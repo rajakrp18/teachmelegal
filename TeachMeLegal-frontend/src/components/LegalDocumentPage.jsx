@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import {
-  IconScales,
   IconClock,
   IconMail,
   IconPhone,
@@ -31,11 +30,11 @@ export default function LegalDocumentPage({
 
       <section className="legal-doc-hero">
         <div className="legal-doc-hero-inner">
-          <span className="capsule-badge-gold">
-            <IconScales size={14} /> {badge}
+          <span className="editorial-eyebrow centered">
+            {badge}
           </span>
           <h1 className="legal-doc-title">
-            {title} <span className="legal-doc-title-accent">{accentTitle}</span>
+            {title} <span className="gold-highlight">{accentTitle}</span>
           </h1>
           <p className="legal-doc-subtitle">{subtitle}</p>
           <div className="legal-doc-meta-row">

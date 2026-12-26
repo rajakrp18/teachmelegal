@@ -1,8 +1,9 @@
 "use client";
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
-import { IconShoppingBag, IconSparkles, IconTrash } from './Icons';
+import { IconShoppingBag, IconSparkles, IconTrash, IconShieldCheck, IconArrowUpRight } from './Icons';
 import './CartDrawer.css';
 
 export default function CartDrawer() {
@@ -15,6 +16,7 @@ export default function CartDrawer() {
     updateQuantity,
     totalCount,
     rawSubtotal,
+    notesCount,
     hasDiscount,
     discountAmount,
     finalTotal,
@@ -32,33 +34,60 @@ export default function CartDrawer() {
     setLoading(false);
   };
 
+  const notesRemaining = Math.max(0, 3 - notesCount);
+  const progressPct = Math.min(100, Math.round((notesCount / 3) * 100));
+
   return (
     <div className="cart-overlay" onClick={() => setIsCartOpen(false)}>
-      <div className="cart-drawer" onClick={(e) => e.stopPropagation()}>
+      <div className="cart-drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Study Bag">
         <div className="cart-header">
-          <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <IconShoppingBag size={20} style={{ color: 'var(--accent-gold)' }} />
-            Shopping Cart ({totalCount})
-          </h3>
+          <div>
+            <span className="cart-header-eyebrow">TeachMeLegal Library</span>
+            <h3>
+              <IconShoppingBag size={19} style={{ color: 'var(--accent-gold)' }} />
+              <span>Your Study <span className="gold-highlight" style={{ fontSize: '1.1em' }}>Bag</span></span>
+              {totalCount > 0 && <span className="cart-count-pill">{totalCount}</span>}
+            </h3>
+          </div>
           <button className="cart-close-btn" onClick={() => setIsCartOpen(false)} aria-label="Close cart">
             ✕
           </button>
         </div>
 
-        {hasDiscount && (
+        {hasDiscount ? (
           <div className="cart-discount-banner" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <IconSparkles size={16} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} />
-            <span><strong>10% Discount Applied!</strong> You added 3+ study notes to cart.</span>
+            <IconSparkles size={16} style={{ flexShrink: 0 }} />
+            <span>
+              <strong>10% Scholar Bundle Unlocked!</strong> Saving ₹{discountAmount.toFixed(0)} across {notesCount} study notes.
+            </span>
           </div>
-        )}
+        ) : notesCount > 0 ? (
+          <div className="cart-progress-banner">
+            <div className="cart-progress-text">
+              <span>Add <strong>{notesRemaining}</strong> more study note{notesRemaining > 1 ? 's' : ''} for <strong>10% off</strong></span>
+              <span>{notesCount}/3 notes</span>
+            </div>
+            <div className="cart-progress-track">
+              <div className="cart-progress-fill" style={{ width: `${progressPct}%` }} />
+            </div>
+          </div>
+        ) : null}
 
         <div className="cart-items-list">
           {cartItems.length === 0 ? (
             <div className="cart-empty">
-              <span className="cart-empty-icon" style={{ display: 'inline-flex', color: 'var(--accent-gold)', marginBottom: '12px' }}>
-                <IconShoppingBag size={48} />
-              </span>
-              <p>Your cart is empty.</p>
+              <div className="cart-empty-icon">
+                <IconShoppingBag size={30} />
+              </div>
+              <h4>Your study bag is empty</h4>
+              <p>Explore bare act guides, question banks, and revision charts authored by Adv. Prashant Jha.</p>
+              <Link
+                href="/courses"
+                className="btn btn-gold"
+                onClick={() => setIsCartOpen(false)}
+              >
+                Explore Library <IconArrowUpRight size={15} />
+              </Link>
             </div>
           ) : (
             cartItems.map((item, idx) => {
@@ -66,28 +95,65 @@ export default function CartDrawer() {
               const priceVal = typeof item.numericPrice === 'number'
                 ? item.numericPrice
                 : parseFloat(String(item.salePrice || item.price).replace(/[^0-9.]/g, '') || 0);
+              const detailHref = item.id ? `/books/${encodeURIComponent(item.id)}` : '/courses';
 
               return (
                 <div key={itemId} className="cart-item">
-                  <div className="cart-item-info">
-                    <h4 className="cart-item-title">{item.title}</h4>
-                    <span className="cart-item-cat">{item.category}</span>
-                    <div className="cart-item-price">₹{priceVal}</div>
-                  </div>
+                  <Link
+                    href={detailHref}
+                    onClick={() => setIsCartOpen(false)}
+                    className="cart-item-thumb-link"
+                  >
+                    <img
+                      src={item.image || '/books/money-laundering-act-2002.png'}
+                      alt={item.title}
+                      className="cart-item-thumb"
+                    />
+                  </Link>
 
-                  <div className="cart-item-controls">
-                    <button onClick={() => updateQuantity(itemId, -1)} className="cart-qty-btn">-</button>
-                    <span className="cart-qty">{item.quantity}</span>
-                    <button onClick={() => updateQuantity(itemId, 1)} className="cart-qty-btn">+</button>
-                    <button
-                      onClick={() => removeFromCart(itemId)}
-                      className="cart-remove-btn"
-                      title="Remove"
-                      aria-label={`Remove ${item.title}`}
-                      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                  <div className="cart-item-info">
+                    <span className="cart-item-cat">{item.category || 'Legal Material'}</span>
+                    <Link
+                      href={detailHref}
+                      onClick={() => setIsCartOpen(false)}
+                      className="cart-item-title-link"
                     >
-                      <IconTrash size={16} />
-                    </button>
+                      <h4 className="cart-item-title">{item.title}</h4>
+                    </Link>
+
+                    <div className="cart-item-bottom">
+                      <div className="cart-item-price">₹{(priceVal * item.quantity).toFixed(0)}</div>
+                      <div className="cart-item-controls">
+                        <div className="cart-qty-pill">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(itemId, -1)}
+                            className="cart-qty-btn"
+                            aria-label="Decrease quantity"
+                          >
+                            −
+                          </button>
+                          <span className="cart-qty">{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(itemId, 1)}
+                            className="cart-qty-btn"
+                            aria-label="Increase quantity"
+                          >
+                            +
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFromCart(itemId)}
+                          className="cart-remove-btn"
+                          title="Remove item"
+                          aria-label={`Remove ${item.title}`}
+                        >
+                          <IconTrash size={15} />
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               );
@@ -104,23 +170,34 @@ export default function CartDrawer() {
 
             {hasDiscount && (
               <div className="cart-summary-line discount">
-                <span>10% Discount (3+ Notes Offer)</span>
-                <span>-₹{discountAmount.toFixed(2)}</span>
+                <span>10% Scholar Bundle Discount</span>
+                <span>−₹{discountAmount.toFixed(2)}</span>
               </div>
             )}
 
             <div className="cart-summary-line total">
-              <span>Total Amount</span>
+              <span>Total Payable</span>
               <span>₹{finalTotal.toFixed(2)}</span>
             </div>
 
             <button
+              type="button"
               onClick={handleCheckout}
               disabled={loading}
-              className="btn btn-primary cart-checkout-btn"
+              className="btn btn-gold cart-checkout-btn"
             >
-              {loading ? 'Processing...' : 'Proceed to Checkout →'}
+              {loading ? 'Preparing Checkout...' : (
+                <>
+                  <span>Proceed to Checkout</span>
+                  <IconArrowUpRight size={16} />
+                </>
+              )}
             </button>
+
+            <div className="cart-chambers-note">
+              <IconShieldCheck size={14} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} />
+              <span>Instant PDF unlock · Authored by Adv. Prashant Jha</span>
+            </div>
           </div>
         )}
       </div>

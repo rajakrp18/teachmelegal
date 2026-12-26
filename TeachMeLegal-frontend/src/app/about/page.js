@@ -28,11 +28,11 @@ export default function AboutPage() {
       <section className="about-hero">
         <div className="about-hero-bg" aria-hidden="true" />
         <div className="container about-hero-container">
-          <span className="capsule-badge-gold">
-            <IconScales size={14} /> Advocate-Led Legal Education
+          <span className="editorial-eyebrow centered">
+            Advocate-Led Legal Education
           </span>
           <h1 className="about-hero-title">
-            Demystifying Law With <span className="gold-text">Courtroom Precision</span>
+            Demystifying Law With <span className="gold-highlight">Courtroom Precision</span>
           </h1>
           <p className="about-hero-subtitle">
             Founded by practicing Supreme Court Advocate Prashant Jha to bridge the gap between academic law textbooks and real-world judicial practice.
