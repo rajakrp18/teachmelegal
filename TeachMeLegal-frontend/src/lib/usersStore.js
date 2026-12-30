@@ -25,7 +25,10 @@ export function verifyPassword(password, storedPasswordHash) {
 export function sanitizeUser(user) {
   if (!user) return null;
   const { passwordHash, ...safeUser } = user;
-  return safeUser;
+  return {
+    ...safeUser,
+    hasPassword: Boolean(passwordHash),
+  };
 }
 
 function initUsersStore() {
@@ -181,6 +184,40 @@ export function updateUserProfile(email, updates) {
   return sanitizeUser(global[STORE_KEY][index]);
 }
 
+export function changeUserPassword(email, currentPassword, newPassword) {
+  initUsersStore();
+  const normalizedEmail = email.trim().toLowerCase();
+  const index = global[STORE_KEY].findIndex(u => u.email.toLowerCase() === normalizedEmail);
+
+  if (index === -1) {
+    const err = new Error('User not found.');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const user = global[STORE_KEY][index];
+  if (user.passwordHash) {
+    if (!currentPassword || !verifyPassword(currentPassword, user.passwordHash)) {
+      const err = new Error('Current password is incorrect.');
+      err.statusCode = 401;
+      throw err;
+    }
+  }
+
+  if (!newPassword || String(newPassword).length < 6) {
+    const err = new Error('New password must be at least 6 characters.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  global[STORE_KEY][index].passwordHash = hashPassword(String(newPassword));
+  if (global[STORE_KEY][index].authProvider === 'google') {
+    global[STORE_KEY][index].authProvider = 'email+google';
+  }
+  saveUsersToDisk();
+  return sanitizeUser(global[STORE_KEY][index]);
+}
+
 export function addOrderAndEnrollUser(email, order, items = []) {
   initUsersStore();
   const normalizedEmail = email.trim().toLowerCase();
@@ -211,6 +248,7 @@ export function addOrderAndEnrollUser(email, order, items = []) {
         id: item.id || `item-${Date.now()}`,
         title: item.title,
         category: item.category || 'Study Material',
+        image: item.image || '',
         pdfUrl: item.pdfUrl || item.driveUrl || '/books/sample.pdf',
         driveUrl: item.driveUrl || '',
         enrolledDate: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })

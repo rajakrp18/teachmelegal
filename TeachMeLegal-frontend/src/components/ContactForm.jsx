@@ -15,14 +15,40 @@ import './ContactForm.css';
 const ContactForm = () => {
   const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setErrorMsg('');
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 4000);
-    setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+    setSubmitting(true);
+    setErrorMsg('');
+    setSubmitted(false);
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setErrorMsg(data.error || 'Unable to submit enquiry. Please check your details and retry.');
+        return;
+      }
+
+      setSubmitted(true);
+      setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+      setTimeout(() => setSubmitted(false), 6000);
+    } catch {
+      setErrorMsg('Network error. Unable to send message right now.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -104,7 +130,24 @@ const ContactForm = () => {
             {submitted && (
               <div className="form-success-banner" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <IconCheckCircle size={18} style={{ flexShrink: 0 }} />
-                <span>Message sent! Advocate Prashant Jha's team will contact you shortly.</span>
+                <span>Message sent! Advocate Prashant Jha&apos;s chambers received your enquiry and will respond shortly.</span>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div
+                style={{
+                  background: 'rgba(239, 68, 68, 0.12)',
+                  border: '1px solid rgba(239, 68, 68, 0.35)',
+                  color: '#f87171',
+                  padding: '12px 16px',
+                  borderRadius: '10px',
+                  fontSize: '0.88rem',
+                  fontWeight: 600,
+                  marginBottom: '16px',
+                }}
+              >
+                {errorMsg}
               </div>
             )}
 
@@ -157,8 +200,8 @@ const ContactForm = () => {
                 rows={5}
                 className="form-input form-textarea"
               />
-              <button type="submit" className="btn btn-gold form-submit-btn">
-                <span>Send Message</span>
+              <button type="submit" className="btn btn-gold form-submit-btn" disabled={submitting}>
+                <span>{submitting ? 'Sending...' : 'Send Message'}</span>
                 <span className="btn-arrow-icon">
                   <IconArrowUpRight size={13} />
                 </span>

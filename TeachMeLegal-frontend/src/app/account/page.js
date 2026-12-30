@@ -19,6 +19,7 @@ import {
   IconSparkles,
   IconArrowUpRight
 } from '../../components/Icons';
+import { mergeCoursesAndBooks } from '../../lib/catalogMerge';
 import './account.css';
 
 export default function AccountPage() {
@@ -28,6 +29,11 @@ export default function AccountPage() {
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [catalogMap, setCatalogMap] = useState({});
+  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwSuccess, setPwSuccess] = useState('');
+  const [pwError, setPwError] = useState('');
 
   const [profileForm, setProfileForm] = useState({
     name: '',
@@ -57,6 +63,77 @@ export default function AccountPage() {
       });
     }
   }, [user]);
+
+  // Enrich enrolled courses with live catalog cover images and attached PDF URLs
+  useEffect(() => {
+    if (!user) return undefined;
+    let active = true;
+    async function loadCatalogLookup() {
+      try {
+        const [coursesRes, booksRes] = await Promise.all([
+          fetch('/api/courses', { cache: 'no-store' }),
+          fetch('/api/books', { cache: 'no-store' }),
+        ]);
+        const cData = coursesRes.ok ? await coursesRes.json().catch(() => null) : null;
+        const bData = booksRes.ok ? await booksRes.json().catch(() => null) : null;
+        const merged = mergeCoursesAndBooks(cData?.courses || [], bData?.books || []);
+        if (!active) return;
+        const lookup = {};
+        for (const item of merged) {
+          if (item.id) lookup[item.id] = item;
+          if (item.title) lookup[item.title.toLowerCase().trim()] = item;
+        }
+        setCatalogMap(lookup);
+      } catch {
+        // Optional enrichment only
+      }
+    }
+    loadCatalogLookup();
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const handlePasswordChangeSubmit = async (e) => {
+    e.preventDefault();
+    setPwError('');
+    setPwSuccess('');
+
+    if (pwForm.newPassword.length < 6) {
+      setPwError('New password must be at least 6 characters long.');
+      return;
+    }
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+      setPwError('New passwords do not match.');
+      return;
+    }
+
+    setPwSaving(true);
+    try {
+      const res = await fetch('/api/auth/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: pwForm.currentPassword,
+          newPassword: pwForm.newPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setPwError(data.error || 'Failed to update password.');
+        return;
+      }
+      if (data.user) {
+        loginUser(data.user, enrolledCourses, orderHistory, data.session || sessionInfo || null);
+      }
+      setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setPwSuccess('Password updated and active session credentials rotated.');
+    } catch {
+      setPwError('Network error while updating password.');
+    } finally {
+      setPwSaving(false);
+    }
+  };
 
   const handleProfileChange = (e) => {
     setProfileForm({ ...profileForm, [e.target.name]: e.target.value });
@@ -98,9 +175,7 @@ export default function AccountPage() {
       setTimeout(() => setSavedSuccess(false), 4000);
     } catch (err) {
       console.error('Error saving profile:', err);
-      updateUserProfile(profileForm);
-      setSavedSuccess(true);
-      setTimeout(() => setSavedSuccess(false), 4000);
+      setSaveError('Network error. Unable to save your profile right now.');
     } finally {
       setSaving(false);
     }
@@ -202,6 +277,53 @@ export default function AccountPage() {
           </div>
         </div>
 
+        {/* Quick Scholar Metrics Strip */}
+        <div className="account-kpi-strip">
+          <div className="account-kpi-card">
+            <div>
+              <span className="account-kpi-label">Unlocked Materials</span>
+              <span className="account-kpi-val">{enrolledCourses.length}</span>
+            </div>
+            <div className="account-kpi-icon">
+              <IconBookOpen size={20} />
+            </div>
+          </div>
+
+          <div className="account-kpi-card">
+            <div>
+              <span className="account-kpi-label">Completed Orders</span>
+              <span className="account-kpi-val">{orderHistory.length}</span>
+            </div>
+            <div className="account-kpi-icon">
+              <IconDocument size={20} />
+            </div>
+          </div>
+
+          <div className="account-kpi-card">
+            <div>
+              <span className="account-kpi-label">Target Track</span>
+              <span className="account-kpi-val" style={{ fontSize: '0.96rem' }}>
+                {user.targetExam ? user.targetExam.split('(')[0].trim() : 'Judiciary'}
+              </span>
+            </div>
+            <div className="account-kpi-icon">
+              <IconGraduationCap size={20} />
+            </div>
+          </div>
+
+          <div className="account-kpi-card">
+            <div>
+              <span className="account-kpi-label">Session Security</span>
+              <span className="account-kpi-val" style={{ fontSize: '0.96rem', color: '#22c55e' }}>
+                {sessionInfo ? 'Single Lock · 30m' : 'Verified'}
+              </span>
+            </div>
+            <div className="account-kpi-icon">
+              <IconLock size={19} />
+            </div>
+          </div>
+        </div>
+
         {/* Account Tabs Navigation */}
         <div className="account-tabs-bar">
           <button
@@ -235,13 +357,29 @@ export default function AccountPage() {
           <div>
             {enrolledCourses.length > 0 ? (
               <div className="enrolled-grid">
-                {enrolledCourses.map((item, idx) => (
+                {enrolledCourses.map((item, idx) => {
+                  const catalogMatch =
+                    catalogMap[item.id] ||
+                    catalogMap[String(item.title || '').toLowerCase().trim()] ||
+                    null;
+                  const coverImg = item.image || catalogMatch?.image || '';
+                  const materialUrl =
+                    (item.pdfUrl && item.pdfUrl !== '/books/sample.pdf' ? item.pdfUrl : '') ||
+                    item.driveUrl ||
+                    catalogMatch?.driveUrl ||
+                    catalogMatch?.pdfUrl ||
+                    '/books/sample.pdf';
+                  return (
                   <div key={item.id || idx} className="enrolled-card">
                     <div>
                       <div className="enrolled-card-header">
-                        <span className="enrolled-book-icon" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <IconBookOpen size={20} />
-                        </span>
+                        <div className="enrolled-thumb-wrap">
+                          {coverImg ? (
+                            <img src={coverImg} alt={item.title} />
+                          ) : (
+                            <IconBookOpen size={20} />
+                          )}
+                        </div>
                         <div>
                           <span className="enrolled-card-tag">{item.category || 'Study Material'}</span>
                           <h3 className="enrolled-card-title">{item.title}</h3>
@@ -256,28 +394,29 @@ export default function AccountPage() {
 
                     <div style={{ display: 'flex', gap: '8px', width: '100%' }}>
                       <button
-                        onClick={() => setPreviewPdf({ title: item.title, file: item.pdfUrl || item.driveUrl || '/books/sample.pdf' })}
+                        onClick={() => setPreviewPdf({ title: item.title, file: materialUrl })}
                         className="btn-open-material"
                         style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flex: 1 }}
                       >
                         <IconBookOpen size={16} />
                         <span>Open & Read Notes PDF</span>
                       </button>
-                      {item.driveUrl && (
+                      {(item.driveUrl || catalogMatch?.driveUrl) && (
                         <a
-                          href={item.driveUrl}
+                          href={item.driveUrl || catalogMatch?.driveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn-open-material"
                           style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px', width: 'auto', padding: '0 12px', background: 'rgba(207, 168, 86, 0.15)', color: 'var(--accent-gold)', borderColor: 'var(--border-gold)' }}
-                          title="Open Direct Google Drive Link"
+                          title="Open Direct Google Drive / PDF Link"
                         >
-                          <span>Drive ↗</span>
+                          <span>Open ↗</span>
                         </a>
                       )}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="account-empty-state">
@@ -286,8 +425,8 @@ export default function AccountPage() {
                 </div>
                 <h3>No Enrolled Courses or Notes Yet</h3>
                 <p>Unlock comprehensive judicial notes, landmark case breakdowns, and video masterclasses with instant PDF access.</p>
-                <Link href="/books" className="btn btn-gold" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                  <span>Browse Judicial Study Notes</span>
+                <Link href="/courses" className="btn btn-gold" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <span>Browse Courses &amp; Judicial Notes</span>
                   <IconArrowUpRight size={14} />
                 </Link>
               </div>
@@ -343,26 +482,27 @@ export default function AccountPage() {
 
         {/* TAB 3: Profile Settings & Legal Bio */}
         {activeTab === 'settings' && (
-          <div className="settings-card">
-            <div className="settings-header">
-              <h2>Legal Scholar Profile</h2>
-              <p>Personalize your judicial target examination, academic credentials, and law chambers background.</p>
-            </div>
-
-            {savedSuccess && (
-              <div className="form-success-banner">
-                <IconCheckCircle size={16} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '8px' }} />
-                Profile details saved successfully! Your scholar record has been updated.
+          <div className="settings-workspace">
+            <div className="settings-card">
+              <div className="settings-header">
+                <h2>Legal Scholar Profile</h2>
+                <p>Personalize your judicial target examination, academic credentials, and law chambers background.</p>
               </div>
-            )}
 
-            {saveError && (
-              <div className="form-error-banner">
-                {saveError}
-              </div>
-            )}
+              {savedSuccess && (
+                <div className="form-success-banner">
+                  <IconCheckCircle size={16} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '8px' }} />
+                  Profile details saved successfully! Your scholar record has been updated.
+                </div>
+              )}
 
-            <form onSubmit={handleProfileSave} className="settings-form">
+              {saveError && (
+                <div className="form-error-banner">
+                  {saveError}
+                </div>
+              )}
+
+              <form onSubmit={handleProfileSave} className="settings-form">
               <div className="form-grid-2">
                 <div className="auth-field">
                   <label className="auth-label">Full Name</label>
@@ -500,88 +640,164 @@ export default function AccountPage() {
                 />
               </div>
 
-              <button 
-                type="submit" 
-                className="btn btn-gold mt-2" 
-                disabled={saving}
-                style={{ width: 'max-content', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-              >
-                <span>{saving ? 'Saving...' : 'Save Profile Changes'}</span>
-                <IconCheckCircle size={16} />
-              </button>
-            </form>
+                <button 
+                  type="submit" 
+                  className="btn btn-gold mt-2" 
+                  disabled={saving}
+                  style={{ width: 'max-content', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                >
+                  <span>{saving ? 'Saving...' : 'Save Profile Changes'}</span>
+                  <IconCheckCircle size={16} />
+                </button>
+              </form>
+            </div>
 
-            <div className="session-security-divider" />
+            <div className="settings-side-stack">
+              <div className="settings-card">
+                <div className="session-security-panel">
+                  <div className="session-security-top">
+                    <div>
+                      <h3 className="session-security-title">Session &amp; Token Security</h3>
+                      <p className="session-security-sub">
+                        Active session lock is enforced: only one browser may stay signed in at a time, and inactive sessions auto-logout after 30 minutes.
+                      </p>
+                    </div>
+                    <span className="session-status-badge">
+                      {sessionInfo ? 'Single-Session Active' : 'Synchronizing'}
+                    </span>
+                  </div>
 
-            <div className="session-security-panel">
-              <div className="session-security-top">
-                <div>
-                  <h3 className="session-security-title">Session & Token Security</h3>
-                  <p className="session-security-sub">
-                    Active session lock is enforced: only one browser may stay signed in at a time, and inactive sessions auto-logout after 30 minutes.
+                  <div className="session-security-grid">
+                    <div className="session-meta-box">
+                      <span className="session-meta-label">Tracked Session ID</span>
+                      <span className="session-meta-value mono">
+                        {sessionInfo?.sid ? `${sessionInfo.sid.slice(0, 14)}…` : 'Verified Cookie Session'}
+                      </span>
+                    </div>
+                    <div className="session-meta-box">
+                      <span className="session-meta-label">Access / Refresh Policy</span>
+                      <span className="session-meta-value">
+                        10m Access · 30m Idle Refresh
+                      </span>
+                    </div>
+                    <div className="session-meta-box">
+                      <span className="session-meta-label">Last Active</span>
+                      <span className="session-meta-value">
+                        {sessionInfo?.lastActivityAt
+                          ? new Date(sessionInfo.lastActivityAt).toLocaleString('en-IN', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              day: '2-digit',
+                              month: 'short',
+                            })
+                          : 'Just now'}
+                      </span>
+                    </div>
+                    <div className="session-meta-box">
+                      <span className="session-meta-label">Auto-Logout Deadline</span>
+                      <span className="session-meta-value">
+                        {sessionInfo?.expiresAt
+                          ? new Date(sessionInfo.expiresAt).toLocaleString('en-IN', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              day: '2-digit',
+                              month: 'short',
+                            })
+                          : '30 mins from last activity'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="session-security-actions">
+                    <button
+                      type="button"
+                      className="btn-session-secondary"
+                      onClick={() => refreshUserSession?.()}
+                    >
+                      Rotate Access &amp; Refresh Token
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-session-danger"
+                      onClick={() => logoutUser?.()}
+                    >
+                      Sign Out &amp; Release Session Lock
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="settings-card">
+                <div className="settings-header" style={{ marginBottom: '18px', paddingBottom: '12px' }}>
+                  <h2 style={{ fontSize: '1.15rem' }}>
+                    {user?.hasPassword === false ? 'Set Account Password' : 'Update Account Password'}
+                  </h2>
+                  <p style={{ fontSize: '0.84rem' }}>
+                    {user?.hasPassword === false
+                      ? 'Add a local password in addition to Google Sign-In.'
+                      : 'Updating your password rotates session credentials immediately.'}
                   </p>
                 </div>
-                <span className="session-status-badge">
-                  {sessionInfo ? 'Single-Session Active' : 'Synchronizing'}
-                </span>
-              </div>
 
-              <div className="session-security-grid">
-                <div className="session-meta-box">
-                  <span className="session-meta-label">Tracked Session ID</span>
-                  <span className="session-meta-value mono">
-                    {sessionInfo?.sid ? `${sessionInfo.sid.slice(0, 14)}…` : 'Verified Cookie Session'}
-                  </span>
-                </div>
-                <div className="session-meta-box">
-                  <span className="session-meta-label">Access / Refresh Policy</span>
-                  <span className="session-meta-value">
-                    10m Access · 30m Idle Refresh
-                  </span>
-                </div>
-                <div className="session-meta-box">
-                  <span className="session-meta-label">Last Active</span>
-                  <span className="session-meta-value">
-                    {sessionInfo?.lastActivityAt
-                      ? new Date(sessionInfo.lastActivityAt).toLocaleString('en-IN', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          day: '2-digit',
-                          month: 'short',
-                        })
-                      : 'Just now'}
-                  </span>
-                </div>
-                <div className="session-meta-box">
-                  <span className="session-meta-label">Auto-Logout Deadline</span>
-                  <span className="session-meta-value">
-                    {sessionInfo?.expiresAt
-                      ? new Date(sessionInfo.expiresAt).toLocaleString('en-IN', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          day: '2-digit',
-                          month: 'short',
-                        })
-                      : '30 mins from last activity'}
-                  </span>
-                </div>
-              </div>
+                {pwSuccess && (
+                  <div className="form-success-banner" style={{ marginBottom: '14px' }}>
+                    {pwSuccess}
+                  </div>
+                )}
+                {pwError && (
+                  <div className="form-error-banner" style={{ marginBottom: '14px' }}>
+                    {pwError}
+                  </div>
+                )}
 
-              <div className="session-security-actions">
-                <button
-                  type="button"
-                  className="btn-session-secondary"
-                  onClick={() => refreshUserSession?.()}
-                >
-                  Rotate Access &amp; Refresh Token
-                </button>
-                <button
-                  type="button"
-                  className="btn-session-danger"
-                  onClick={() => logoutUser?.()}
-                >
-                  Sign Out &amp; Release Session Lock
-                </button>
+                <form onSubmit={handlePasswordChangeSubmit} className="settings-form" style={{ gap: '14px' }}>
+                  {user?.hasPassword !== false && (
+                    <div className="auth-field">
+                      <label className="auth-label">Current Password</label>
+                      <input
+                        type="password"
+                        value={pwForm.currentPassword}
+                        onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                        placeholder="Enter current password"
+                        className="auth-input"
+                        required
+                      />
+                    </div>
+                  )}
+
+                  <div className="auth-field">
+                    <label className="auth-label">New Password</label>
+                    <input
+                      type="password"
+                      value={pwForm.newPassword}
+                      onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                      placeholder="Minimum 6 characters"
+                      className="auth-input"
+                      required
+                    />
+                  </div>
+
+                  <div className="auth-field">
+                    <label className="auth-label">Confirm New Password</label>
+                    <input
+                      type="password"
+                      value={pwForm.confirmPassword}
+                      onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })}
+                      placeholder="Re-enter new password"
+                      className="auth-input"
+                      required
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="btn-session-secondary"
+                    disabled={pwSaving}
+                    style={{ width: 'max-content' }}
+                  >
+                    {pwSaving ? 'Updating...' : 'Save Security Password'}
+                  </button>
+                </form>
               </div>
             </div>
           </div>

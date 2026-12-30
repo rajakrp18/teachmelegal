@@ -7,6 +7,18 @@ import { requireAdminSession, unauthorizedAdminResponse } from '../../../../lib/
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+const ALLOWED_UPLOAD_EXTENSIONS = new Set([
+  '.pdf',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.gif',
+  '.doc',
+  '.docx',
+]);
+
 export async function POST(request) {
   const admin = await requireAdminSession();
   if (!admin) return unauthorizedAdminResponse();
@@ -24,12 +36,29 @@ export async function POST(request) {
       return NextResponse.json({ success: false, error: 'No valid file provided' }, { status: 400 });
     }
 
+    if (typeof file.size === 'number' && file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { success: false, error: 'Uploaded file exceeds the 50 MB size limit.' },
+        { status: 413 }
+      );
+    }
+
+    // Sanitize filename and enforce safe extension allowlist
+    const originalName = file.name || 'file';
+    const ext = path.extname(originalName).toLowerCase();
+    if (!ext || !ALLOWED_UPLOAD_EXTENSIONS.has(ext)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Unsupported file type. Allowed formats: PDF, DOC/DOCX, PNG, JPG, JPEG, WEBP, GIF.',
+        },
+        { status: 400 }
+      );
+    }
+
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Sanitize filename
-    const originalName = file.name || 'file';
-    const ext = path.extname(originalName).toLowerCase() || '.bin';
     const baseName = path.basename(originalName, ext)
       .toLowerCase()
       .replace(/[^a-z0-9_-]/g, '-')

@@ -82,9 +82,9 @@ export default function AdminDashboardPage() {
         <div className="admin-stats-grid">
           <div className="admin-stat-card">
             <div>
-              <div className="admin-stat-val">{stats?.totalViews || 1420}</div>
+              <div className="admin-stat-val">{loading ? '...' : (stats?.totalViews ?? 0).toLocaleString()}</div>
               <div className="admin-stat-label">Total Legal Article Views</div>
-              <div className="admin-stat-trend">↑ 18% this month</div>
+              <div className="admin-stat-trend">Verified Readership Count</div>
             </div>
             <div className="admin-stat-icon-wrap blue">
               <IconEye size={22} />
@@ -93,7 +93,7 @@ export default function AdminDashboardPage() {
 
           <div className="admin-stat-card">
             <div>
-              <div className="admin-stat-val">{blogs.length || 6}</div>
+              <div className="admin-stat-val">{loading ? '...' : blogs.length}</div>
               <div className="admin-stat-label">Published Legal Articles</div>
               <div className="admin-stat-trend">Live on teachmelegal.com</div>
             </div>

@@ -3,34 +3,41 @@ import { loadJsonArray, saveJsonArray } from './persistentJson';
 const STORE_KEY = '__analyticsEventsStore';
 const FILENAME = 'analytics.json';
 
-const INITIAL_EVENTS = [
-  { id: 'evt-1', path: '/', referrer: 'https://www.google.com', createdAt: '2026-11-18T09:00:00.000Z' },
-  { id: 'evt-2', path: '/blog', referrer: 'https://www.google.com', createdAt: '2026-11-18T09:15:00.000Z' },
-  { id: 'evt-3', path: '/blog/state-bank-of-india-act-1955', referrer: 'https://law.du.ac.in', createdAt: '2026-11-19T11:30:00.000Z' },
-  { id: 'evt-4', path: '/courses', referrer: 'https://youtube.com', createdAt: '2026-11-20T14:20:00.000Z' },
-  { id: 'evt-5', path: '/books', referrer: 'https://www.google.com', createdAt: '2026-11-20T16:10:00.000Z' }
-];
-
 function initEventsStore() {
-  return loadJsonArray(STORE_KEY, FILENAME, INITIAL_EVENTS);
+  return loadJsonArray(STORE_KEY, FILENAME, []);
 }
 
-export function trackPageVisit({ path = '/', referrer = null, userAgent = null }) {
+export function trackPageVisit({ path = '/', referrer = null, visitorId = null, userAgent = null }) {
   const events = initEventsStore();
   const evt = {
     id: `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    path,
-    referrer,
-    userAgent,
+    path: String(path || '/').slice(0, 200),
+    referrer: referrer ? String(referrer).slice(0, 300) : null,
+    visitorId: visitorId ? String(visitorId).slice(0, 64) : null,
+    durationSec: 0,
+    userAgent: userAgent ? String(userAgent).slice(0, 180) : null,
     createdAt: new Date().toISOString()
   };
   events.unshift(evt);
-  // Cap retained raw events to keep JSON lean
-  if (events.length > 2000) {
-    events.length = 2000;
+  if (events.length > 5000) {
+    events.length = 5000;
   }
   saveJsonArray(STORE_KEY, FILENAME, events);
   return evt;
+}
+
+export function recordVisitDwell({ eventId, durationSec }) {
+  if (!eventId) return false;
+  const events = initEventsStore();
+  const target = events.find((e) => e.id === eventId);
+  if (!target) return false;
+
+  const clampedSec = Math.max(0, Math.min(1800, Math.round(Number(durationSec) || 0)));
+  if (clampedSec > (Number(target.durationSec) || 0)) {
+    target.durationSec = clampedSec;
+    saveJsonArray(STORE_KEY, FILENAME, events);
+  }
+  return true;
 }
 
 export function getRecordedEvents() {

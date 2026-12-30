@@ -18,7 +18,7 @@ export function CartProvider({ children }) {
   const [orderHistory, setOrderHistory] = useState([]);
 
   // Authentication & State Handlers
-  const loginUser = useCallback((userData, courses = [], orders = [], sessionData = undefined) => {
+  const loginUser = useCallback((userData, courses = undefined, orders = undefined, sessionData = undefined) => {
     setUser(userData);
     if (sessionData !== undefined) {
       setSessionInfo(sessionData);
@@ -26,9 +26,9 @@ export function CartProvider({ children }) {
     try {
       localStorage.setItem('tml_user', JSON.stringify(userData));
 
-      // Resolve courses: argument -> localStorage -> userData.enrolledCourses -> []
+      // Resolve courses: authoritative array argument -> localStorage -> userData.enrolledCourses -> []
       const userCoursesKey = `tml_enrolled_${userData.email}`;
-      let finalCourses = Array.isArray(courses) && courses.length > 0 ? courses : null;
+      let finalCourses = Array.isArray(courses) ? courses : null;
       if (!finalCourses) {
         const stored = localStorage.getItem(userCoursesKey);
         if (stored) finalCourses = JSON.parse(stored);
@@ -40,9 +40,9 @@ export function CartProvider({ children }) {
       setEnrolledCourses(finalCourses);
       localStorage.setItem(userCoursesKey, JSON.stringify(finalCourses));
 
-      // Resolve orders: argument -> localStorage -> userData.orderHistory -> []
+      // Resolve orders: authoritative array argument -> localStorage -> userData.orderHistory -> []
       const userOrdersKey = `tml_orders_${userData.email}`;
-      let finalOrders = Array.isArray(orders) && orders.length > 0 ? orders : null;
+      let finalOrders = Array.isArray(orders) ? orders : null;
       if (!finalOrders) {
         const stored = localStorage.getItem(userOrdersKey);
         if (stored) finalOrders = JSON.parse(stored);
@@ -276,6 +276,7 @@ export function CartProvider({ children }) {
           id: item.id || `item-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
           title: item.title,
           category: item.category || 'Study Material',
+          image: item.image || '',
           pdfUrl: item.pdfUrl || item.driveUrl || '/books/sample.pdf',
           driveUrl: item.driveUrl || '',
           enrolledDate: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })

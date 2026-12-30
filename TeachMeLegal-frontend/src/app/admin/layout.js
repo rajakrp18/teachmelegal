@@ -19,7 +19,8 @@ import {
   IconMoon,
   IconChevronDown,
   IconArrowUpRight,
-  IconLogout
+  IconLogout,
+  IconMail
 } from '@/components/Icons';
 import './admin.css';
 
@@ -195,6 +196,7 @@ export default function AdminLayout({ children }) {
     { label: 'Write New Blog', href: '/admin/blogs/new', icon: <IconEdit size={19} /> },
     { label: 'Manage Courses', href: '/admin/courses', icon: <IconGraduationCap size={19} /> },
     { label: 'Manage Books & Notes', href: '/admin/books', icon: <IconBookOpen size={19} /> },
+    { label: 'Enquiries', href: '/admin/enquiries', icon: <IconMail size={19} /> },
     { label: 'Analytics & Traffic', href: '/admin/analytics', icon: <IconAnalytics size={19} /> }
   ];
 

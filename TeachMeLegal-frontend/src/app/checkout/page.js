@@ -84,6 +84,7 @@ export default function CheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           amount: finalTotal,
+          items: cartItems.map((i) => ({ id: i.id || i._id, title: i.title, quantity: i.quantity || 1 })),
           currency: 'INR',
           email: formData.email
         })
@@ -98,6 +99,7 @@ export default function CheckoutPage() {
       }
 
       const orderId = orderData.order_id || orderData.order?.id;
+      const orderQuoteToken = orderData.orderQuoteToken || null;
       const orderAmount = orderData.amount || orderData.order?.amount;
       const orderCurrency = orderData.currency || orderData.order?.currency || 'INR';
 
@@ -116,14 +118,15 @@ export default function CheckoutPage() {
             razorpay_signature: 'simulation_verified',
             email: formData.email,
             items: cartItems,
-            amount: finalTotal
+            amount: finalTotal,
+            orderQuoteToken,
           })
         });
 
         const verifyData = await verifyRes.json();
 
         if (verifyRes.ok && verifyData.success) {
-          addOrderAndEnroll(verifyData.order, cartItems);
+          addOrderAndEnroll(verifyData.order, verifyData.enrolledItems?.length ? verifyData.enrolledItems : cartItems);
           confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
           router.push('/account');
           return;
@@ -162,7 +165,8 @@ export default function CheckoutPage() {
                 razorpay_signature: response.razorpay_signature,
                 email: formData.email,
                 items: cartItems,
-                amount: finalTotal
+                amount: finalTotal,
+                orderQuoteToken,
               })
             });
 
@@ -170,7 +174,7 @@ export default function CheckoutPage() {
 
             if (verifyRes.ok && verifyData.success) {
               verified = true;
-              addOrderAndEnroll(verifyData.order, cartItems);
+              addOrderAndEnroll(verifyData.order, verifyData.enrolledItems?.length ? verifyData.enrolledItems : cartItems);
               confetti({ particleCount: 160, spread: 80, origin: { y: 0.6 } });
               router.push('/account');
             } else {

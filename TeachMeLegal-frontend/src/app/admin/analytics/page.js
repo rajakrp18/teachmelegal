@@ -15,17 +15,19 @@ export default function AdminAnalyticsPage() {
   const [stats, setStats] = useState(null);
   const [popularBlogs, setPopularBlogs] = useState([]);
   const [trafficSources, setTrafficSources] = useState([]);
+  const [topPages, setTopPages] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadAnalytics() {
       try {
-        const res = await fetch('/api/admin/analytics');
+        const res = await fetch('/api/admin/analytics', { cache: 'no-store' });
         const data = await res.json();
         if (data.success) {
           setStats(data.stats);
           setPopularBlogs(data.popularBlogs || []);
           setTrafficSources(data.trafficSources || []);
+          setTopPages(data.topPages || []);
         }
       } catch (err) {
         console.error('Failed to load analytics stats:', err);
@@ -36,7 +38,9 @@ export default function AdminAnalyticsPage() {
     loadAnalytics();
   }, []);
 
-  const totalTrackedViews = stats?.totalViews || popularBlogs.reduce((acc, p) => acc + (p.views || 0), 0);
+  const totalTrackedViews = stats
+    ? Number(stats.totalCombinedViews ?? (stats.totalViews || 0))
+    : popularBlogs.reduce((acc, p) => acc + (p.views || 0), 0);
 
   return (
     <>
@@ -55,10 +59,14 @@ export default function AdminAnalyticsPage() {
           <div className="admin-stat-card">
             <div>
               <div className="admin-stat-val">
-                {loading ? '...' : (totalTrackedViews > 0 ? totalTrackedViews.toLocaleString() : '9,450')}
+                {loading ? '...' : totalTrackedViews.toLocaleString()}
               </div>
-              <div className="admin-stat-label">Total Monthly Page Views</div>
-              <div className="admin-stat-trend">Live Verified Impressions</div>
+              <div className="admin-stat-label">Verified Reads &amp; Visits</div>
+              <div className="admin-stat-trend">
+                {loading
+                  ? 'Reading live telemetry...'
+                  : `${(stats?.totalViews || 0).toLocaleString()} blog reads · ${(stats?.totalSiteVisits || 0).toLocaleString()} page hits`}
+              </div>
             </div>
             <div className="admin-stat-icon-wrap gold">
               <IconEye size={22} />
@@ -67,9 +75,9 @@ export default function AdminAnalyticsPage() {
 
           <div className="admin-stat-card">
             <div>
-              <div className="admin-stat-val">{stats?.avgDuration || '4m 12s'}</div>
+              <div className="admin-stat-val">{loading ? '...' : (stats?.avgDuration || '0s')}</div>
               <div className="admin-stat-label">Avg. Reading Duration</div>
-              <div className="admin-stat-trend">Deep Statutory Study</div>
+              <div className="admin-stat-trend">Measured Page Dwell</div>
             </div>
             <div className="admin-stat-icon-wrap blue">
               <IconClock size={22} />
@@ -78,9 +86,9 @@ export default function AdminAnalyticsPage() {
 
           <div className="admin-stat-card">
             <div>
-              <div className="admin-stat-val">{stats?.returningReaders || '68.4%'}</div>
-              <div className="admin-stat-label">Returning Legal Scholars</div>
-              <div className="admin-stat-trend">High Platform Retention</div>
+              <div className="admin-stat-val">{loading ? '...' : (stats?.returningReaders || '0.0%')}</div>
+              <div className="admin-stat-label">Returning Scholars</div>
+              <div className="admin-stat-trend">{stats?.uniqueVisitors || 0} tracked visitors</div>
             </div>
             <div className="admin-stat-icon-wrap green">
               <IconUsers size={22} />
@@ -89,9 +97,9 @@ export default function AdminAnalyticsPage() {
 
           <div className="admin-stat-card">
             <div>
-              <div className="admin-stat-val">{stats?.organicTraffic || '94.2%'}</div>
-              <div className="admin-stat-label">Organic Search Traffic</div>
-              <div className="admin-stat-trend">Google Legal SEO Authority</div>
+              <div className="admin-stat-val">{loading ? '...' : (stats?.organicTraffic || '0.0%')}</div>
+              <div className="admin-stat-label">Organic Search Share</div>
+              <div className="admin-stat-trend">Actual Referrer Breakdown</div>
             </div>
             <div className="admin-stat-icon-wrap purple">
               <IconSearch size={22} />
@@ -239,10 +247,28 @@ export default function AdminAnalyticsPage() {
               )}
             </div>
 
-            <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--admin-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.78rem', color: 'var(--admin-text-sub)' }}>Tracked Readers:</span>
+            <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--admin-border)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--admin-text-main)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                Most Visited Pages
+              </div>
+              {topPages.length === 0 ? (
+                <div style={{ fontSize: '0.8rem', color: 'var(--admin-text-sub)' }}>
+                  Collecting real-time route telemetry...
+                </div>
+              ) : (
+                topPages.map((pg) => (
+                  <div key={pg.path} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem' }}>
+                    <span style={{ fontFamily: 'monospace', color: 'var(--admin-text-main)' }}>{pg.path}</span>
+                    <span className="badge badge-published">{pg.hits} hits</span>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div style={{ marginTop: '18px', paddingTop: '14px', borderTop: '1px solid var(--admin-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.78rem', color: 'var(--admin-text-sub)' }}>Telemetry Status:</span>
               <span className="badge badge-published" style={{ fontSize: '0.76rem' }}>
-                Active Real-Time Telemetry
+                {stats?.trackedEvents || 0} Tracked Events
               </span>
             </div>
           </div>

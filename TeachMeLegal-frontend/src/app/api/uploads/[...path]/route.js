@@ -45,13 +45,16 @@ export async function GET(request, { params }) {
         const buffer = fs.readFileSync(candidate);
         const ext = path.extname(candidate).toLowerCase();
         const contentType = MIME_MAP[ext] || 'application/octet-stream';
+        const isSafeInline = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(ext);
 
         return new NextResponse(buffer, {
           status: 200,
           headers: {
             'Content-Type': contentType,
             'Cache-Control': 'public, max-age=86400',
-            'Content-Disposition': ext === '.pdf' ? 'inline' : 'inline'
+            'X-Content-Type-Options': 'nosniff',
+            'Content-Disposition': isSafeInline ? 'inline' : 'attachment',
+            ...(!isSafeInline ? { 'Content-Security-Policy': "default-src 'none'" } : {}),
           }
         });
       }

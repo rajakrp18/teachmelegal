@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
+import { calculateServerOrderQuote } from '../../../lib/catalogPricing';
+import { signHmacPayload } from '../../../lib/sessionToken';
 
 export async function POST(request) {
   try {
@@ -8,13 +10,42 @@ export async function POST(request) {
     const {
       amount,
       amountInPaise: explicitPaise,
+      items,
       currency = 'INR',
       receipt = `rcpt_${Date.now()}`
     } = body || {};
 
-    const amountPaise = explicitPaise !== undefined && explicitPaise !== null
+    let clientPaise = explicitPaise !== undefined && explicitPaise !== null
       ? Math.round(Number(explicitPaise))
-      : Math.round(Number(amount) * 100);
+      : Math.round(Number(amount || 0) * 100);
+
+    let amountPaise = clientPaise;
+    let orderQuoteToken = null;
+
+    if (Array.isArray(items) && items.length > 0) {
+      const quote = calculateServerOrderQuote(items);
+      if (!quote.valid) {
+        return NextResponse.json(
+          { success: false, error: quote.error || 'Invalid cart items.' },
+          { status: 400 }
+        );
+      }
+
+      if (Number.isFinite(clientPaise) && clientPaise > 0 && clientPaise < quote.amountPaise - 100) {
+        return NextResponse.json(
+          { success: false, error: 'Order amount mismatch with catalog pricing.' },
+          { status: 400 }
+        );
+      }
+
+      amountPaise = quote.amountPaise;
+      orderQuoteToken = await signHmacPayload({
+        role: 'ORDER_QUOTE',
+        amountPaise,
+        items: quote.enrichedItems.map(({ id, quantity }) => ({ id, quantity })),
+        exp: Date.now() + 30 * 60 * 1000,
+      });
+    }
 
     if (!Number.isFinite(amountPaise) || amountPaise < 100) {
       return NextResponse.json(
@@ -43,6 +74,7 @@ export async function POST(request) {
         currency: order.currency,
         order,
         keyId: key_id,
+        ...(orderQuoteToken ? { orderQuoteToken } : {}),
       });
     }
 
@@ -68,6 +100,7 @@ export async function POST(request) {
       currency: order.currency,
       order,
       isSimulation: true,
+      ...(orderQuoteToken ? { orderQuoteToken } : {}),
     });
   } catch (error) {
     console.error('Error creating razorpay order:', error);
