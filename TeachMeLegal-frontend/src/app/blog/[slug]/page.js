@@ -2,7 +2,8 @@ import Navbar from '../../../components/Navbar';
 import Footer from '../../../components/Footer';
 import Link from 'next/link';
 import { getPostBySlug, getAllPosts } from '../../../lib/blogsStore';
-import { IconUser, IconCalendar, IconClock, IconEye, IconScales, IconBookOpen, IconDocument } from '../../../components/Icons';
+import { getPublicCommentsBySlug } from '../../../lib/commentsStore';
+import { IconUser, IconCalendar, IconClock, IconEye, IconMessageCircle, IconScales, IconBookOpen, IconDocument } from '../../../components/Icons';
 import BlogComments from '@/components/BlogComments';
 import ViewTracker from '@/components/ViewTracker';
 import './post.css';
@@ -72,6 +73,8 @@ export default async function BlogPost({ params }) {
     );
   }
 
+  const commentCount = getPublicCommentsBySlug(post.slug).length;
+
   return (
     <main>
       <Navbar />
@@ -98,6 +101,19 @@ export default async function BlogPost({ params }) {
               <IconEye size={14} style={{ color: 'var(--accent-gold)' }} />
               {post.views || 0} Views
             </span>
+            <a
+              href="#comments"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                color: 'var(--accent-gold)',
+                textDecoration: 'none',
+              }}
+            >
+              <IconMessageCircle size={14} />
+              <span>{commentCount} {commentCount === 1 ? 'Comment' : 'Comments'}</span>
+            </a>
           </div>
         </div>
       </section>

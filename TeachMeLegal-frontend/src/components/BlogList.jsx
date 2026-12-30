@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import LegalGlossary from './LegalGlossary';
-import { IconScales, IconCalendar, IconClock, IconArrowUpRight, IconSearch, IconLightbulb, IconBookOpen } from './Icons';
+import { IconScales, IconCalendar, IconClock, IconEye, IconMessageCircle, IconArrowUpRight, IconSearch, IconLightbulb, IconBookOpen } from './Icons';
 import './BlogList.css';
 
 const DEFAULT_POSTS = [
@@ -13,6 +13,7 @@ const DEFAULT_POSTS = [
     title: "State Bank of India Act, 1955 — Governance & Regulatory Framework",
     author: "Adv. Prashant Jha",
     date: "November 1, 2025",
+    views: 0,
     comments: 0,
     excerpt: "Comprehensive analysis of the State Bank of India Act 1955, examining statutory provisions, Imperial Bank transition, and banking governance rules.",
     readTime: "8 min read"
@@ -24,6 +25,7 @@ const DEFAULT_POSTS = [
     title: "Right of Set-Off in Banking Law: Statutory & Common Law Principles",
     author: "Adv. Prashant Jha",
     date: "October 25, 2025",
+    views: 0,
     comments: 0,
     excerpt: "Detailed guide on the banker's right of set-off under Indian banking jurisprudence, mutuality of debt, and notice requirements.",
     readTime: "6 min read"
@@ -35,6 +37,7 @@ const DEFAULT_POSTS = [
     title: "Garnishee Orders in Banking: Court Procedure & Bank Duties",
     author: "Adv. Prashant Jha",
     date: "October 23, 2025",
+    views: 0,
     comments: 0,
     excerpt: "Understanding Garnishee Orders Order 21 Rule 46 CPC, attachment of bank accounts, judgment debtor obligations, and banker liabilities.",
     readTime: "5 min read"
@@ -46,6 +49,7 @@ const DEFAULT_POSTS = [
     title: "Mareva Injunction: Freezing Orders in Indian Commercial Litigation",
     author: "Adv. Prashant Jha",
     date: "October 22, 2025",
+    views: 0,
     comments: 0,
     excerpt: "Examine Mareva injunctions, asset freezing orders under Order 39 CPC, preventing asset dissipation, and high court precedents.",
     readTime: "7 min read"
@@ -57,6 +61,7 @@ const DEFAULT_POSTS = [
     title: "Introduction to Indian Banking Law & RBI Regulatory Powers",
     author: "Adv. Prashant Jha",
     date: "September 21, 2025",
+    views: 0,
     comments: 0,
     excerpt: "Essential introduction to Banking Regulation Act 1949, RBI Act 1934, licensing, capital requirements, and banker-customer relationship.",
     readTime: "9 min read"
@@ -68,6 +73,7 @@ const DEFAULT_POSTS = [
     title: "Why Teachmelegal? – The Journey Of Making Law Simple",
     author: "Prashant Jha",
     date: "September 21, 2025",
+    views: 0,
     comments: 0,
     excerpt: "Advocate Prashant Jha shares the story behind TeachMeLegal — bridging courtroom practice and student education with simplified visual guides.",
     readTime: "5 min read"
@@ -151,14 +157,36 @@ const BlogList = ({ initialPosts = [] }) => {
                     <IconClock size={14} className="meta-svg" />
                     {post.readTime || '5 min read'}
                   </span>
+                  <span className="meta-item">
+                    <IconEye size={14} className="meta-svg" />
+                    {post.views || 0} Views
+                  </span>
+                  <Link
+                    href={`/blog/${post.slug}#comments`}
+                    className="meta-item"
+                    style={{ textDecoration: 'none', color: 'var(--accent-gold)' }}
+                  >
+                    <IconMessageCircle size={14} className="meta-svg" />
+                    {post.comments || 0} {Number(post.comments) === 1 ? 'Comment' : 'Comments'}
+                  </Link>
                 </div>
                 <p className="blog-card-excerpt">{post.excerpt}</p>
-                <Link href={`/blog/${post.slug}`} className="btn btn-gold btn-sm">
-                  <span>Read Full Article</span>
-                  <span className="btn-arrow-icon">
-                    <IconArrowUpRight size={12} />
-                  </span>
-                </Link>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+                  <Link href={`/blog/${post.slug}`} className="btn btn-gold btn-sm">
+                    <span>Read Full Article</span>
+                    <span className="btn-arrow-icon">
+                      <IconArrowUpRight size={12} />
+                    </span>
+                  </Link>
+                  <Link
+                    href={`/blog/${post.slug}#comments`}
+                    className="btn btn-outline-dark btn-sm"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                  >
+                    <IconMessageCircle size={14} />
+                    <span>Discuss ({post.comments || 0})</span>
+                  </Link>
+                </div>
               </div>
             </article>
           ))}

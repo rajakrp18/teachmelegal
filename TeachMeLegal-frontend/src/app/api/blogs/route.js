@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAllPosts } from '../../../lib/blogsStore';
+import { getApprovedCommentCountMap } from '../../../lib/commentsStore';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -7,6 +8,7 @@ export const revalidate = 0;
 export async function GET() {
   try {
     let posts = getAllPosts(false);
+    const commentCounts = getApprovedCommentCountMap();
 
     // Optional external admin sync only when explicitly configured
     const adminUrl = process.env.ADMIN_BACKEND_URL;
@@ -32,8 +34,17 @@ export async function GET() {
       } catch (err) {}
     }
 
+    const enrichedPosts = posts.map((p) => {
+      const slugKey = String(p.slug || '').trim().toLowerCase();
+      return {
+        ...p,
+        views: Number(p.views) || 0,
+        comments: commentCounts[slugKey] ?? (Number(p.comments) || 0),
+      };
+    });
+
     return NextResponse.json(
-      { success: true, posts },
+      { success: true, posts: enrichedPosts },
       {
         headers: {
           'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',

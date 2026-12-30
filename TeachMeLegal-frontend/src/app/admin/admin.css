@@ -1,6 +1,6 @@
-/* ── TeachMeLegal Luxury Admin Theme ── */
+/* ── TeachMeLegal Luxury Admin Theme (strictly scoped to .admin-layout) ── */
 
-:root {
+.admin-layout {
   --admin-sidebar-bg: #060e17;
   --admin-sidebar-hover: rgba(207, 168, 86, 0.1);
   --admin-sidebar-active: #cfa856;
@@ -20,11 +20,28 @@
   --admin-body-bg: #f8fafc;
   --admin-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
   --admin-shadow-hover: 0 20px 30px -10px rgba(0, 0, 0, 0.1);
-  --radius-pill: 6px;
-  --radius-card: 12px;
+  --admin-radius-pill: 6px;
+  --admin-radius-card: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--admin-text-main);
+  transition: background-color 0.25s ease, color 0.25s ease;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--admin-body-bg);
+  background-image: 
+    radial-gradient(ellipse 60% 45% at 8% 0%, rgba(207, 168, 86, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 96% 12%, rgba(30, 58, 95, 0.06) 0%, transparent 55%),
+    radial-gradient(circle at 85% 90%, rgba(207, 168, 86, 0.05) 0%, transparent 45%);
 }
 
-[data-theme='dark'] {
+.admin-layout *,
+.admin-layout *::before,
+.admin-layout *::after {
+  box-sizing: border-box;
+}
+
+.admin-layout[data-theme='dark'] {
   --admin-sidebar-bg: #040911;
   --admin-sidebar-hover: rgba(207, 168, 86, 0.12);
   --admin-sidebar-active: #cfa856;
@@ -41,33 +58,6 @@
   --admin-body-bg: #060e17;
   --admin-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.3);
   --admin-shadow-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  background-color: var(--admin-body-bg);
-  color: var(--admin-text-main);
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-.admin-layout {
-  display: flex;
-  height: 100vh;
-  overflow: hidden;
-  background-color: var(--admin-body-bg);
-  background-image: 
-    radial-gradient(ellipse 60% 45% at 8% 0%, rgba(207, 168, 86, 0.08) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 50% at 96% 12%, rgba(30, 58, 95, 0.06) 0%, transparent 55%),
-    radial-gradient(circle at 85% 90%, rgba(207, 168, 86, 0.05) 0%, transparent 45%);
-}
-
-[data-theme='dark'] .admin-layout {
   background-image:
     radial-gradient(ellipse 60% 45% at 10% 0%, rgba(207, 168, 86, 0.09) 0%, transparent 60%),
     radial-gradient(ellipse 55% 50% at 94% 14%, rgba(30, 64, 175, 0.09) 0%, transparent 60%);
@@ -220,7 +210,7 @@ body {
   align-items: center;
   gap: 14px;
   padding: 12px 18px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--admin-radius-pill);
   color: #94a3b8;
   text-decoration: none;
   font-size: 0.92rem;
@@ -298,7 +288,7 @@ body {
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--admin-radius-pill);
   cursor: pointer;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -565,7 +555,7 @@ body {
 
 .admin-search-input {
   padding: 9px 16px 9px 38px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--admin-radius-pill);
   border: 1px solid var(--admin-border);
   background: var(--admin-body-bg);
   color: var(--admin-text-main);
@@ -643,7 +633,7 @@ body {
 /* ── Buttons ── */
 .admin-btn {
   padding: 9px 20px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--admin-radius-pill);
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
@@ -1040,7 +1030,7 @@ body {
 }
 
 /* ── Badges ── */
-.badge {
+.admin-layout .badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1052,25 +1042,25 @@ body {
   white-space: nowrap;
 }
 
-.badge-published {
+.admin-layout .badge-published {
   background: rgba(34, 197, 94, 0.12);
   color: #16a34a;
   border: 1px solid rgba(34, 197, 94, 0.25);
 }
 
-.badge-draft {
+.admin-layout .badge-draft {
   background: rgba(239, 68, 68, 0.12);
   color: #dc2626;
   border: 1px solid rgba(239, 68, 68, 0.25);
 }
 
-.badge-exam {
+.admin-layout .badge-exam {
   background: rgba(207, 168, 86, 0.14);
   color: var(--admin-gold);
   border: 1px solid var(--admin-gold-border);
 }
 
-.badge-orders {
+.admin-layout .badge-orders {
   background: rgba(99, 102, 241, 0.12);
   color: #6366f1;
   border: 1px solid rgba(99, 102, 241, 0.25);
@@ -1251,7 +1241,7 @@ body {
   border: 1px solid var(--admin-gold-border);
   color: var(--admin-gold);
   padding: 6px 14px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--admin-radius-pill);
   font-size: 0.82rem;
   font-weight: 700;
   text-decoration: none;
@@ -1443,9 +1433,9 @@ body {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Ensure wide statutory tables never get cut off */
-.post-content .table-responsive,
-.article-full-body .table-responsive {
+/* Ensure wide statutory tables never get cut off inside Admin preview */
+.admin-layout .post-content .table-responsive,
+.admin-layout .article-full-body .table-responsive {
   width: 100% !important;
   overflow-x: auto !important;
   margin: 24px 0 !important;
@@ -1453,8 +1443,8 @@ body {
   -webkit-overflow-scrolling: touch !important;
 }
 
-.post-content table,
-.article-full-body table {
+.admin-layout .post-content table,
+.admin-layout .article-full-body table {
   width: 100% !important;
   min-width: 620px;
   border-collapse: collapse !important;

@@ -134,7 +134,7 @@ export default function BlogComments({ post }) {
   };
 
   return (
-    <div className="blog-footer-interactions">
+    <div id="comments" className="blog-footer-interactions">
       {/* 1. Tags and Social Share Bar */}
       <div className="blog-meta-footer-bar">
         {/* Tags */}
@@ -245,12 +245,16 @@ export default function BlogComments({ post }) {
 
       <hr className="blog-footer-divider" />
 
-      {/* 2. Existing Comments */}
-      {comments.length > 0 && (
-        <div className="blog-existing-comments">
-          <h3 className="comments-heading">
-            Discussion & Insights <span className="comment-count-badge">({comments.length})</span>
-          </h3>
+      {/* 2. Existing Comments Section */}
+      <div className="blog-existing-comments">
+        <h3 className="comments-heading">
+          Reader Discussion &amp; Comments <span className="comment-count-badge">({comments.length})</span>
+        </h3>
+        {comments.length === 0 ? (
+          <div className="comment-empty-note">
+            No comments yet. Share a legal question, case note, or perspective below.
+          </div>
+        ) : (
           <div className="comments-list">
             {comments.map((c) => (
               <div key={c.id} className="comment-item">
@@ -265,8 +269,8 @@ export default function BlogComments({ post }) {
               </div>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* 3. Leave a Reply Section */}
       <div className="blog-reply-card">

@@ -164,6 +164,7 @@ export default function AdminDashboardPage() {
                   <th>Author</th>
                   <th>Date</th>
                   <th>Views</th>
+                  <th>Comments</th>
                   <th>Status</th>
                   <th style={{ textAlign: 'center' }}>Actions</th>
                 </tr>
@@ -171,14 +172,14 @@ export default function AdminDashboardPage() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="8" style={{ textAlign: 'center', padding: '40px' }}>
+                    <td colSpan="9" style={{ textAlign: 'center', padding: '40px' }}>
                       <div className="admin-loading-spinner" style={{ margin: '0 auto 12px' }} />
                       Loading articles...
                     </td>
                   </tr>
                 ) : filteredBlogs.length === 0 ? (
                   <tr>
-                    <td colSpan="8" style={{ textAlign: 'center', padding: '40px', color: 'var(--admin-text-sub)' }}>
+                    <td colSpan="9" style={{ textAlign: 'center', padding: '40px', color: 'var(--admin-text-sub)' }}>
                       No legal blog posts found.
                     </td>
                   </tr>
@@ -206,6 +207,21 @@ export default function AdminDashboardPage() {
                         </span>
                       </td>
                       <td><strong>{post.views || 0}</strong></td>
+                      <td>
+                        <Link
+                          href="/admin/blogs?comments=1"
+                          className="badge"
+                          style={{
+                            background: 'rgba(207, 168, 86, 0.1)',
+                            color: 'var(--admin-gold)',
+                            border: '1px solid rgba(207, 168, 86, 0.25)',
+                            textDecoration: 'none',
+                          }}
+                          title="Moderate reader comments"
+                        >
+                          {post.comments || 0}
+                        </Link>
+                      </td>
                       <td>
                         <span className={`badge ${post.published !== false ? 'badge-published' : 'badge-draft'}`}>
                           {post.published !== false ? 'Published' : 'Draft'}

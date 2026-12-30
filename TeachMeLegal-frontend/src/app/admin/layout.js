@@ -31,7 +31,7 @@ export default function AdminLayout({ children }) {
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
   const [isDark, setIsDark] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [adminUser, setAdminUser] = useState({ name: 'Adv. Prashant Jha', email: 'admin@teachmelegal.com' });
+  const [adminUser, setAdminUser] = useState({ name: 'Adv. Prashant Jha', email: '' });
   const [adminSession, setAdminSession] = useState(null);
   const [unreadEnquiries, setUnreadEnquiries] = useState(0);
   const profileRef = useRef(null);
@@ -324,18 +324,24 @@ export default function AdminLayout({ children }) {
 
                 <div style={{
                   padding: '8px 12px',
-                  fontSize: '0.73rem',
-                  color: 'var(--admin-text-sub)',
+                  fontSize: '0.74rem',
+                  color: '#94a3b8',
                   lineHeight: 1.4,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '7px',
                 }}>
-                  <div style={{ fontWeight: 700, color: 'var(--admin-text-main)' }}>
-                    Single-Session Lock · 30m Idle
-                  </div>
-                  {adminSession?.sid && (
-                    <div style={{ fontFamily: 'monospace', opacity: 0.85 }}>
-                      ID: {adminSession.sid.slice(0, 10)}…
-                    </div>
-                  )}
+                  <span style={{
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '50%',
+                    background: '#10b981',
+                    boxShadow: '0 0 8px rgba(16, 185, 129, 0.65)',
+                    flexShrink: 0,
+                  }} />
+                  <span style={{ fontWeight: 600, color: '#cbd5e1' }}>
+                    Session Lock · 30m Idle
+                  </span>
                 </div>
 
                 <div className="admin-profile-divider" />

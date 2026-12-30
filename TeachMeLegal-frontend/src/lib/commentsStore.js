@@ -61,6 +61,18 @@ export function getAllCommentsAdmin() {
   return initCommentsStore();
 }
 
+export function getApprovedCommentCountMap() {
+  const list = initCommentsStore();
+  const counts = {};
+  for (const c of list) {
+    if (c.status === 'HIDDEN') continue;
+    const key = String(c.slug || '').trim().toLowerCase();
+    if (!key) continue;
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  return counts;
+}
+
 export function createBlogComment({ slug, postTitle = '', name, email, website = '', comment }) {
   const list = initCommentsStore();
   const now = new Date();

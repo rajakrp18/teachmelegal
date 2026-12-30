@@ -2,6 +2,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import BlogList from '../../components/BlogList';
 import { getAllPosts } from '../../lib/blogsStore';
+import { getApprovedCommentCountMap } from '../../lib/commentsStore';
 import './blog.css';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,7 @@ export const metadata = {
 
 export default async function BlogPage() {
   let posts = getAllPosts(false);
+  const commentCounts = getApprovedCommentCountMap();
 
   const adminUrl = process.env.ADMIN_BACKEND_URL;
   if (adminUrl && !adminUrl.includes('localhost')) {
@@ -37,6 +39,15 @@ export default async function BlogPage() {
       }
     } catch (e) {}
   }
+
+  posts = posts.map((p) => {
+    const slugKey = String(p.slug || '').trim().toLowerCase();
+    return {
+      ...p,
+      views: Number(p.views) || 0,
+      comments: commentCounts[slugKey] ?? (Number(p.comments) || 0),
+    };
+  });
 
   return (
     <main className="blog-page-wrapper">

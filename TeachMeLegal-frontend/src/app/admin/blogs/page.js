@@ -8,6 +8,7 @@ import { useAdminFeedback } from '@/components/AdminFeedbackProvider';
 export default function AdminBlogsPage() {
   const { notify, confirmAction } = useAdminFeedback();
   const [blogs, setBlogs] = useState([]);
+  const [totalCommentsCount, setTotalCommentsCount] = useState(0);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [sortOrder, setSortOrder] = useState('NEWEST');
@@ -25,6 +26,7 @@ export default function AdminBlogsPage() {
       const data = await res.json();
       if (data.success) {
         setBlogs(data.posts || []);
+        setTotalCommentsCount(Number(data.totalComments || 0));
       }
     } catch (err) {
       console.error('Failed to load blogs:', err);
@@ -35,6 +37,13 @@ export default function AdminBlogsPage() {
 
   useEffect(() => {
     fetchBlogs();
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('comments') === '1') {
+        setCommentsModalOpen(true);
+        loadComments();
+      }
+    }
   }, []);
 
   const handleDelete = async (id, title) => {
@@ -164,7 +173,7 @@ export default function AdminBlogsPage() {
             className="admin-btn admin-btn-secondary"
           >
             <IconMessageCircle size={15} />
-            <span>Reader Comments</span>
+            <span>Reader Comments ({totalCommentsCount})</span>
           </button>
           <Link href="/admin/blogs/new" className="admin-btn admin-btn-primary">
             Write New Blog
@@ -223,6 +232,7 @@ export default function AdminBlogsPage() {
                   <th>Category</th>
                   <th>Published Date</th>
                   <th>Views</th>
+                  <th>Comments</th>
                   <th>Status</th>
                   <th style={{ textAlign: 'center' }}>Actions</th>
                 </tr>
@@ -230,14 +240,14 @@ export default function AdminBlogsPage() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="7" style={{ textAlign: 'center', padding: '40px' }}>
+                    <td colSpan="8" style={{ textAlign: 'center', padding: '40px' }}>
                       <div className="admin-loading-spinner" style={{ margin: '0 auto 12px' }} />
                       Loading articles...
                     </td>
                   </tr>
                 ) : filteredBlogs.length === 0 ? (
                   <tr>
-                    <td colSpan="7" style={{ textAlign: 'center', padding: '40px', color: 'var(--admin-text-sub)' }}>
+                    <td colSpan="8" style={{ textAlign: 'center', padding: '40px', color: 'var(--admin-text-sub)' }}>
                       No blog posts match your current search and filters.
                     </td>
                   </tr>
@@ -262,6 +272,22 @@ export default function AdminBlogsPage() {
                         {post.date}
                       </td>
                       <td><strong>{post.views || 0}</strong></td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={openCommentsModal}
+                          className="badge"
+                          style={{
+                            background: 'rgba(207, 168, 86, 0.1)',
+                            color: 'var(--admin-gold)',
+                            border: '1px solid rgba(207, 168, 86, 0.25)',
+                            cursor: 'pointer',
+                          }}
+                          title="Inspect & moderate reader comments"
+                        >
+                          {post.comments || 0}
+                        </button>
+                      </td>
                       <td>
                         <button
                           onClick={() => handleTogglePublish(post)}

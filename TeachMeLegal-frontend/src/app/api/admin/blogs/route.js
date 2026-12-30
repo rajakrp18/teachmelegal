@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAllPosts, createPost } from '../../../../lib/blogsStore';
+import { getApprovedCommentCountMap, getAllCommentsAdmin } from '../../../../lib/commentsStore';
 import { requireAdminSession, unauthorizedAdminResponse } from '../../../../lib/adminRouteGuard';
 
 export const dynamic = 'force-dynamic';
@@ -10,9 +11,18 @@ export async function GET() {
   if (!admin) return unauthorizedAdminResponse();
 
   try {
-    const posts = getAllPosts(true);
+    const commentCounts = getApprovedCommentCountMap();
+    const totalComments = getAllCommentsAdmin().length;
+    const posts = getAllPosts(true).map((p) => {
+      const slugKey = String(p.slug || '').trim().toLowerCase();
+      return {
+        ...p,
+        views: Number(p.views) || 0,
+        comments: commentCounts[slugKey] ?? (Number(p.comments) || 0),
+      };
+    });
     return NextResponse.json(
-      { success: true, posts },
+      { success: true, posts, totalComments },
       {
         headers: {
           'Cache-Control': 'no-store, no-cache, must-revalidate'
