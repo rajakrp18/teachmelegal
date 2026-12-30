@@ -1,8 +1,17 @@
 "use client";
 import { useEffect, useState } from 'react';
-import { IconSearch, IconGraduationCap, IconCalendar } from '@/components/Icons';
+import {
+  IconSearch,
+  IconGraduationCap,
+  IconCalendar,
+  IconCheckCircle,
+  IconDocument,
+  IconSparkles,
+} from '@/components/Icons';
 import { uploadAdminAsset } from '@/lib/adminUploadClient';
 import AdminRowActions from '@/components/AdminRowActions';
+import AdminMediaThumb from '@/components/AdminMediaThumb';
+import AdminCatalogPreviewModal from '@/components/AdminCatalogPreviewModal';
 
 export default function AdminCoursesPage() {
   const [courses, setCourses] = useState([]);
@@ -31,6 +40,7 @@ export default function AdminCoursesPage() {
 
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [previewCourse, setPreviewCourse] = useState(null);
 
   const handleFileUpload = async (e, type) => {
     const file = e.target.files?.[0];
@@ -117,6 +127,22 @@ export default function AdminCoursesPage() {
       }
     } catch (err) {
       alert('Error deleting course');
+    }
+  };
+
+  const handleToggleActive = async (course) => {
+    try {
+      const res = await fetch(`/api/admin/courses/${course.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !course.active }),
+      });
+      const data = await res.json();
+      if (data.success && data.course) {
+        setCourses((prev) => prev.map((c) => (c.id === course.id ? data.course : c)));
+      }
+    } catch (err) {
+      alert('Error updating course status');
     }
   };
 
@@ -226,6 +252,54 @@ export default function AdminCoursesPage() {
       </header>
 
       <main className="admin-content">
+        <div className="admin-stats-grid">
+          <div className="admin-stat-card">
+            <div>
+              <div className="admin-stat-val">{courses.length}</div>
+              <div className="admin-stat-label">Total Courses</div>
+              <div className="admin-stat-trend">Curriculum Library</div>
+            </div>
+            <div className="admin-stat-icon-wrap gold">
+              <IconGraduationCap size={22} />
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <div>
+              <div className="admin-stat-val">{courses.filter(c => c.active !== false).length}</div>
+              <div className="admin-stat-label">Active Courses</div>
+              <div className="admin-stat-trend">Published on Website</div>
+            </div>
+            <div className="admin-stat-icon-wrap green">
+              <IconCheckCircle size={22} />
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <div>
+              <div className="admin-stat-val">{courses.filter(c => Boolean(c.driveUrl || c.pdfUrl)).length}</div>
+              <div className="admin-stat-label">PDF Syllabus Attached</div>
+              <div className="admin-stat-trend">Previewable in Catalog</div>
+            </div>
+            <div className="admin-stat-icon-wrap blue">
+              <IconDocument size={22} />
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <div>
+              <div className="admin-stat-val">
+                {new Set(courses.map(c => c.category).filter(Boolean)).size || 0}
+              </div>
+              <div className="admin-stat-label">Course Tracks</div>
+              <div className="admin-stat-trend">Statutory &amp; Judiciary</div>
+            </div>
+            <div className="admin-stat-icon-wrap purple">
+              <IconSparkles size={22} />
+            </div>
+          </div>
+        </div>
+
         <div className="admin-card">
           <div className="admin-card-header">
             <div className="admin-filter-bar">
@@ -313,7 +387,7 @@ export default function AdminCoursesPage() {
                   <th style={{ minWidth: '100px' }}>Students</th>
                   <th style={{ minWidth: '70px' }}>Rating</th>
                   <th style={{ minWidth: '85px' }}>Status</th>
-                  <th style={{ width: '104px', textAlign: 'center' }}>Actions</th>
+                  <th style={{ width: '132px', textAlign: 'center' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -337,11 +411,12 @@ export default function AdminCoursesPage() {
                         #{idx + 1}
                       </td>
                       <td style={{ fontWeight: 700, color: 'var(--admin-text-main)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <img 
-                            src={course.image} 
-                            alt={course.title}
-                            style={{ width: '34px', height: '34px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }} 
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                          <AdminMediaThumb
+                            src={course.image}
+                            title={course.title}
+                            variant="course"
+                            onClick={() => setPreviewCourse(course)}
                           />
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
@@ -377,12 +452,21 @@ export default function AdminCoursesPage() {
                       <td style={{ fontSize: '0.82rem' }}>{course.students} students</td>
                       <td style={{ fontSize: '0.82rem' }}>★ {course.rating}</td>
                       <td>
-                        <span className={`badge ${course.active ? 'badge-published' : 'badge-draft'}`} style={{ fontSize: '0.74rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleActive(course)}
+                          className={`badge ${course.active ? 'badge-published' : 'badge-draft'}`}
+                          style={{ fontSize: '0.74rem', cursor: 'pointer', border: 'none' }}
+                          title="Click to toggle storefront visibility"
+                        >
                           {course.active ? '● Active' : '○ Hidden'}
-                        </span>
+                        </button>
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         <AdminRowActions
+                          onView={() => setPreviewCourse(course)}
+                          viewLabel=""
+                          showViewIcon
                           onEdit={() => openEditModal(course)}
                           onDelete={() => handleDelete(course.id, course.title)}
                           itemTitle={course.title || 'course'}
@@ -528,7 +612,7 @@ export default function AdminCoursesPage() {
                             border: '1px solid rgba(207, 168, 86, 0.3)'
                           }}
                         >
-                          {uploadingPdf ? '⏳ Uploading...' : '📄 Upload PDF'}
+                          {uploadingPdf ? 'Uploading...' : 'Upload PDF'}
                           <input 
                             type="file" 
                             accept=".pdf,.doc,.docx" 
@@ -588,7 +672,7 @@ export default function AdminCoursesPage() {
                             border: '1px solid rgba(207, 168, 86, 0.3)'
                           }}
                         >
-                          {uploadingImage ? '⏳ Uploading...' : '📁 Upload Image'}
+                          {uploadingImage ? 'Uploading...' : 'Upload Cover'}
                           <input 
                             type="file" 
                             accept="image/*" 
@@ -679,6 +763,13 @@ export default function AdminCoursesPage() {
             </div>
           </div>
         )}
+
+        <AdminCatalogPreviewModal
+          item={previewCourse}
+          type="course"
+          onClose={() => setPreviewCourse(null)}
+          onEdit={openEditModal}
+        />
       </main>
     </>
   );

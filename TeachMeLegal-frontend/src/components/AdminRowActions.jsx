@@ -26,23 +26,23 @@ export default function AdminRowActions({
           href={viewHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="admin-action-view-link"
+          className={viewLabel ? 'admin-action-view-link' : 'admin-icon-action view'}
           title={viewAriaLabel}
           aria-label={viewAriaLabel}
         >
-          {showViewIcon && <IconEye size={14} />}
-          <span>{viewLabel}</span>
+          {(showViewIcon || !viewLabel) && <IconEye size={viewLabel ? 14 : 15} />}
+          {viewLabel && <span>{viewLabel}</span>}
         </Link>
       ) : onView ? (
         <button
           type="button"
           onClick={onView}
-          className="admin-action-view-link"
+          className={viewLabel ? 'admin-action-view-link' : 'admin-icon-action view'}
           title={viewAriaLabel}
           aria-label={viewAriaLabel}
         >
-          {showViewIcon && <IconEye size={14} />}
-          <span>{viewLabel}</span>
+          {(showViewIcon || !viewLabel) && <IconEye size={viewLabel ? 14 : 15} />}
+          {viewLabel && <span>{viewLabel}</span>}
         </button>
       ) : null}
 

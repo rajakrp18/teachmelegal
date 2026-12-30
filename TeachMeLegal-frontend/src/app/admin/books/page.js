@@ -1,8 +1,17 @@
 "use client";
 import { useEffect, useState } from 'react';
-import { IconSearch, IconBookOpen, IconCalendar } from '@/components/Icons';
+import {
+  IconSearch,
+  IconBookOpen,
+  IconCalendar,
+  IconCheckCircle,
+  IconDocument,
+  IconCreditCard,
+} from '@/components/Icons';
 import { uploadAdminAsset } from '@/lib/adminUploadClient';
 import AdminRowActions from '@/components/AdminRowActions';
+import AdminMediaThumb from '@/components/AdminMediaThumb';
+import AdminCatalogPreviewModal from '@/components/AdminCatalogPreviewModal';
 
 export default function AdminBooksPage() {
   const [books, setBooks] = useState([]);
@@ -34,6 +43,7 @@ export default function AdminBooksPage() {
 
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [previewBook, setPreviewBook] = useState(null);
 
   const handleFileUpload = async (e, type) => {
     const file = e.target.files?.[0];
@@ -91,7 +101,7 @@ export default function AdminBooksPage() {
       badge: 'Sale!',
       badgeColor: '#22c55e',
       coverColor: '#1e3a5f',
-      icon: '📘',
+      icon: '',
       driveUrl: '',
       image: '',
       author: 'Adv. Prashant Jha',
@@ -125,6 +135,22 @@ export default function AdminBooksPage() {
       }
     } catch (err) {
       alert('Error deleting book');
+    }
+  };
+
+  const handleToggleActive = async (book) => {
+    try {
+      const res = await fetch(`/api/admin/books/${book.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !book.active }),
+      });
+      const data = await res.json();
+      if (data.success && data.book) {
+        setBooks((prev) => prev.map((b) => (b.id === book.id ? data.book : b)));
+      }
+    } catch (err) {
+      alert('Error updating publication status');
     }
   };
 
@@ -235,6 +261,54 @@ export default function AdminBooksPage() {
       </header>
 
       <main className="admin-content">
+        <div className="admin-stats-grid">
+          <div className="admin-stat-card">
+            <div>
+              <div className="admin-stat-val">{books.length}</div>
+              <div className="admin-stat-label">Total Publications</div>
+              <div className="admin-stat-trend">Legal Storefront Catalog</div>
+            </div>
+            <div className="admin-stat-icon-wrap gold">
+              <IconBookOpen size={22} />
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <div>
+              <div className="admin-stat-val">{books.filter(b => b.active !== false).length}</div>
+              <div className="admin-stat-label">Published &amp; Active</div>
+              <div className="admin-stat-trend">Visible to Students</div>
+            </div>
+            <div className="admin-stat-icon-wrap green">
+              <IconCheckCircle size={22} />
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <div>
+              <div className="admin-stat-val">{books.filter(b => Boolean(b.driveUrl || b.pdfUrl)).length}</div>
+              <div className="admin-stat-label">PDF / Drive Attached</div>
+              <div className="admin-stat-trend">Ready for Instant Preview</div>
+            </div>
+            <div className="admin-stat-icon-wrap blue">
+              <IconDocument size={22} />
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <div>
+              <div className="admin-stat-val">
+                {new Set(books.map(b => b.category).filter(Boolean)).size || 0}
+              </div>
+              <div className="admin-stat-label">Study Categories</div>
+              <div className="admin-stat-trend">Exam &amp; Revision Tracks</div>
+            </div>
+            <div className="admin-stat-icon-wrap purple">
+              <IconCreditCard size={22} />
+            </div>
+          </div>
+        </div>
+
         <div className="admin-card">
           <div className="admin-card-header">
             <div className="admin-filter-bar">
@@ -323,7 +397,7 @@ export default function AdminBooksPage() {
                   <th style={{ minWidth: '85px' }}>Sale Price</th>
                   <th style={{ minWidth: '80px' }}>Badge</th>
                   <th style={{ minWidth: '85px' }}>Status</th>
-                  <th style={{ width: '104px', textAlign: 'center' }}>Actions</th>
+                  <th style={{ width: '132px', textAlign: 'center' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -347,8 +421,13 @@ export default function AdminBooksPage() {
                         #{idx + 1}
                       </td>
                       <td style={{ fontWeight: 700, color: 'var(--admin-text-main)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontSize: '1.05rem', flexShrink: 0 }}>{book.icon || '📘'}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                          <AdminMediaThumb
+                            src={book.image}
+                            title={book.title}
+                            variant="book"
+                            onClick={() => setPreviewBook(book)}
+                          />
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                               <span>{book.title}</span>
@@ -387,12 +466,21 @@ export default function AdminBooksPage() {
                         </span>
                       </td>
                       <td>
-                        <span className={`badge ${book.active ? 'badge-published' : 'badge-draft'}`} style={{ fontSize: '0.74rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleActive(book)}
+                          className={`badge ${book.active ? 'badge-published' : 'badge-draft'}`}
+                          style={{ fontSize: '0.74rem', cursor: 'pointer', border: 'none' }}
+                          title="Click to toggle storefront visibility"
+                        >
                           {book.active ? '● Active' : '○ Hidden'}
-                        </span>
+                        </button>
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         <AdminRowActions
+                          onView={() => setPreviewBook(book)}
+                          viewLabel=""
+                          showViewIcon
                           onEdit={() => openEditModal(book)}
                           onDelete={() => handleDelete(book.id, book.title)}
                           itemTitle={book.title || 'book'}
@@ -539,7 +627,7 @@ export default function AdminBooksPage() {
                             border: '1px solid rgba(207, 168, 86, 0.3)'
                           }}
                         >
-                          {uploadingPdf ? '⏳ Uploading...' : '📄 Upload PDF'}
+                          {uploadingPdf ? 'Uploading...' : 'Upload PDF'}
                           <input 
                             type="file" 
                             accept=".pdf,.doc,.docx" 
@@ -583,12 +671,12 @@ export default function AdminBooksPage() {
                   <div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '10px' }}>
                       <div className="admin-form-group" style={{ margin: 0 }}>
-                        <label className="admin-label" style={{ fontSize: '0.74rem', marginBottom: '3px' }}>Icon Emoji</label>
+                        <label className="admin-label" style={{ fontSize: '0.74rem', marginBottom: '3px' }}>Edition Code (Optional)</label>
                         <input
                           type="text"
                           value={form.icon}
                           onChange={(e) => setForm({ ...form, icon: e.target.value })}
-                          placeholder="📘"
+                          placeholder="e.g. Vol. 1"
                           className="admin-input"
                           style={{ padding: '7px 11px', fontSize: '0.85rem', borderRadius: '8px' }}
                         />
@@ -635,7 +723,7 @@ export default function AdminBooksPage() {
                             border: '1px solid rgba(207, 168, 86, 0.3)'
                           }}
                         >
-                          {uploadingImage ? '⏳ Uploading...' : '📁 Upload Image'}
+                          {uploadingImage ? 'Uploading...' : 'Upload Cover'}
                           <input 
                             type="file" 
                             accept="image/*" 
@@ -691,6 +779,13 @@ export default function AdminBooksPage() {
             </div>
           </div>
         )}
+
+        <AdminCatalogPreviewModal
+          item={previewBook}
+          type="book"
+          onClose={() => setPreviewBook(null)}
+          onEdit={openEditModal}
+        />
       </main>
     </>
   );

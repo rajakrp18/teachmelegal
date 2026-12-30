@@ -8,7 +8,8 @@ import {
   IconCheckCircle,
   IconSearch,
   IconArrowUpRight,
-  IconSparkles
+  IconSparkles,
+  IconCalendar
 } from '@/components/Icons';
 import AdminRowActions from '@/components/AdminRowActions';
 
@@ -199,7 +200,10 @@ export default function AdminDashboardPage() {
                       </td>
                       <td style={{ fontWeight: 500 }}>{post.author || 'Adv. Prashant Jha'}</td>
                       <td style={{ color: 'var(--admin-text-sub)', whiteSpace: 'nowrap' }}>
-                        📅 {post.date || 'Recently'}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          <IconCalendar size={13} />
+                          <span>{post.date || 'Recently'}</span>
+                        </span>
                       </td>
                       <td><strong>{post.views || 0}</strong></td>
                       <td>
