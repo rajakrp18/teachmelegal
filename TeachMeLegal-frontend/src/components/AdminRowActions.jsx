@@ -1,13 +1,15 @@
 "use client";
 import Link from 'next/link';
-import { IconPen, IconBin } from './Icons';
+import { IconPen, IconBin, IconEye } from './Icons';
 
 /**
- * Uniform editorial table row actions using hairline Pen (edit) and Bin (delete) icon buttons.
+ * Uniform editorial table row actions using hairline View, Pen (edit), and Bin (delete) icon buttons.
  */
 export default function AdminRowActions({
   viewHref = '',
+  onView = null,
   viewLabel = 'View ↗',
+  showViewIcon = false,
   editHref = '',
   onEdit = null,
   onDelete = null,
@@ -15,20 +17,34 @@ export default function AdminRowActions({
 }) {
   const editAriaLabel = `Edit ${itemTitle}`;
   const deleteAriaLabel = `Delete ${itemTitle}`;
+  const viewAriaLabel = `View ${itemTitle}`;
 
   return (
     <div className="admin-action-group">
-      {viewHref && (
+      {viewHref ? (
         <Link
           href={viewHref}
           target="_blank"
           rel="noopener noreferrer"
           className="admin-action-view-link"
-          title={`Open ${itemTitle} live`}
+          title={viewAriaLabel}
+          aria-label={viewAriaLabel}
         >
-          {viewLabel}
+          {showViewIcon && <IconEye size={14} />}
+          <span>{viewLabel}</span>
         </Link>
-      )}
+      ) : onView ? (
+        <button
+          type="button"
+          onClick={onView}
+          className="admin-action-view-link"
+          title={viewAriaLabel}
+          aria-label={viewAriaLabel}
+        >
+          {showViewIcon && <IconEye size={14} />}
+          <span>{viewLabel}</span>
+        </button>
+      ) : null}
 
       {editHref ? (
         <Link

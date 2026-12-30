@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import {
+  IconUsers,
+  IconGraduationCap,
+  IconCreditCard,
+  IconShieldCheck,
+  IconSearch,
+  IconX,
+} from '@/components/Icons';
+import AdminRowActions from '@/components/AdminRowActions';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
@@ -43,25 +51,23 @@ export default function AdminUsersPage() {
     <>
       <header className="admin-header">
         <div>
-          <h1 className="admin-header-title">Enrolled Scholars & User Accounts</h1>
-          <p style={{ color: '#64748b', fontSize: '0.9rem', marginTop: '4px' }}>
+          <h1 className="admin-header-title">Enrolled Scholars &amp; User Accounts</h1>
+          <p className="admin-header-subtitle">
             Inspect student profiles, target judicial exams, enrolled study notes, and transaction histories.
           </p>
         </div>
         <div className="admin-header-actions">
-          <input
-            type="text"
-            placeholder="Search scholars by name, email, or exam..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{
-              padding: '8px 14px',
-              borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-              fontSize: '0.88rem',
-              width: '320px'
-            }}
-          />
+          <div className="admin-search-wrapper">
+            <span className="search-icon"><IconSearch size={15} /></span>
+            <input
+              type="text"
+              placeholder="Search scholars by name, email, or exam..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="admin-search-input"
+              style={{ width: '320px' }}
+            />
+          </div>
         </div>
       </header>
 
@@ -72,32 +78,44 @@ export default function AdminUsersPage() {
             <div>
               <div className="admin-stat-val">{users.length}</div>
               <div className="admin-stat-label">Registered Scholars</div>
+              <div className="admin-stat-trend">Verified Scholar Accounts</div>
             </div>
-            <div className="admin-stat-icon" style={{ background: '#eff6ff', color: '#3b82f6' }}>👥</div>
+            <div className="admin-stat-icon-wrap blue">
+              <IconUsers size={22} />
+            </div>
           </div>
 
           <div className="admin-stat-card">
             <div>
               <div className="admin-stat-val">{totalEnrollments}</div>
               <div className="admin-stat-label">Active Course Enrollments</div>
+              <div className="admin-stat-trend">Lifetime Material Access</div>
             </div>
-            <div className="admin-stat-icon" style={{ background: '#f0fdf4', color: '#10b981' }}>🎓</div>
+            <div className="admin-stat-icon-wrap green">
+              <IconGraduationCap size={22} />
+            </div>
           </div>
 
           <div className="admin-stat-card">
             <div>
               <div className="admin-stat-val">{totalOrders}</div>
               <div className="admin-stat-label">Completed Orders</div>
+              <div className="admin-stat-trend">Verified Transactions</div>
             </div>
-            <div className="admin-stat-icon" style={{ background: '#fefce8', color: '#eab308' }}>📑</div>
+            <div className="admin-stat-icon-wrap gold">
+              <IconCreditCard size={22} />
+            </div>
           </div>
 
           <div className="admin-stat-card">
             <div>
               <div className="admin-stat-val">100%</div>
               <div className="admin-stat-label">Security Encryption (PBKDF2)</div>
+              <div className="admin-stat-trend">Single-Session Protected</div>
             </div>
-            <div className="admin-stat-icon" style={{ background: '#faf5ff', color: '#a855f7' }}>🛡️</div>
+            <div className="admin-stat-icon-wrap purple">
+              <IconShieldCheck size={22} />
+            </div>
           </div>
         </div>
 
@@ -117,7 +135,7 @@ export default function AdminUsersPage() {
                   <th>University / State</th>
                   <th>Courses</th>
                   <th>Orders</th>
-                  <th>Actions</th>
+                  <th style={{ textAlign: 'center', width: '132px' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -148,41 +166,40 @@ export default function AdminUsersPage() {
                             {(u.name || u.email || 'S').charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <div style={{ fontWeight: 700, color: '#0f172a' }}>{u.name}</div>
-                            <div style={{ fontSize: '0.78rem', color: '#64748b' }}>ID: {u.id}</div>
+                            <div style={{ fontWeight: 700, color: 'var(--admin-text-main)' }}>{u.name}</div>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--admin-text-sub)' }}>ID: {u.id}</div>
                           </div>
                         </div>
                       </td>
                       <td>
                         <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>{u.email}</div>
-                        <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{u.phone || 'No phone provided'}</div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--admin-text-sub)' }}>{u.phone || 'No phone provided'}</div>
                       </td>
                       <td>
-                        <div style={{ fontWeight: 600, color: '#1e293b' }}>{u.targetExam || 'Judiciary Aspirant'}</div>
-                        <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{u.profession || 'Law Student'}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--admin-text-main)' }}>{u.targetExam || 'Judiciary Aspirant'}</div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--admin-text-sub)' }}>{u.profession || 'Law Student'}</div>
                       </td>
                       <td>
                         <div style={{ fontSize: '0.88rem' }}>{u.university || 'Not specified'}</div>
-                        <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{u.state || 'India'}</div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--admin-text-sub)' }}>{u.state || 'India'}</div>
                       </td>
                       <td>
-                        <span className="badge" style={{ background: '#f0fdf4', color: '#15803d', fontWeight: 700 }}>
+                        <span className="badge badge-published" style={{ fontWeight: 700 }}>
                           {u.enrolledCourses?.length || 0} enrolled
                         </span>
                       </td>
                       <td>
-                        <span className="badge" style={{ background: '#fefce8', color: '#a16207', fontWeight: 700 }}>
+                        <span className="badge badge-exam" style={{ fontWeight: 700 }}>
                           {u.orderHistory?.length || 0} orders
                         </span>
                       </td>
-                      <td>
-                        <button
-                          onClick={() => setSelectedUser(u)}
-                          className="admin-btn admin-btn-secondary"
-                          style={{ padding: '5px 12px', fontSize: '0.8rem' }}
-                        >
-                          View Details 👁️
-                        </button>
+                      <td style={{ textAlign: 'center' }}>
+                        <AdminRowActions
+                          onView={() => setSelectedUser(u)}
+                          viewLabel="View Details"
+                          showViewIcon
+                          itemTitle={u.name || u.email || 'scholar'}
+                        />
                       </td>
                     </tr>
                   ))
@@ -206,36 +223,33 @@ export default function AdminUsersPage() {
           padding: '20px'
         }}>
           <div style={{
-            background: '#ffffff',
+            background: 'var(--admin-card-bg)',
+            border: '1px solid var(--admin-border)',
+            color: 'var(--admin-text-main)',
             borderRadius: '20px',
             maxWidth: '1160px',
             width: '94%',
             maxHeight: '92vh',
             overflowY: 'hidden',
             padding: '24px 32px',
-            boxShadow: '0 25px 70px rgba(0,0,0,0.25)',
+            boxShadow: '0 25px 70px rgba(0,0,0,0.35)',
             display: 'flex',
             flexDirection: 'column',
             gap: '18px'
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '16px', flexWrap: 'wrap', gap: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--admin-border)', paddingBottom: '16px', flexWrap: 'wrap', gap: '14px' }}>
               <div>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>{selectedUser.name}</h2>
-                <p style={{ color: '#64748b', fontSize: '0.82rem', margin: '3px 0 0' }}>{selectedUser.email} • Member since {selectedUser.memberSince} • ID: {selectedUser.id}</p>
+                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--admin-text-main)', margin: 0 }}>{selectedUser.name}</h2>
+                <p style={{ color: 'var(--admin-text-sub)', fontSize: '0.82rem', margin: '3px 0 0' }}>{selectedUser.email} • Member since {selectedUser.memberSince} • ID: {selectedUser.id}</p>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedUser(null)}
-                style={{
-                  background: '#f1f5f9',
-                  border: 'none',
-                  borderRadius: '50%',
-                  width: '32px',
-                  height: '32px',
-                  cursor: 'pointer',
-                  fontWeight: 700
-                }}
+                className="admin-icon-action"
+                aria-label="Close scholar profile"
+                title="Close"
               >
-                ✕
+                <IconX size={15} />
               </button>
             </div>
 
@@ -243,7 +257,7 @@ export default function AdminUsersPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
                   <h3 style={{ fontSize: '0.78rem', fontWeight: 800, color: '#c5a059', marginBottom: '8px', textTransform: 'uppercase' }}>Academic & Exam Profile</h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', background: '#f8fafc', padding: '12px 14px', borderRadius: '10px', fontSize: '0.83rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', background: 'var(--admin-body-bg)', border: '1px solid var(--admin-border)', padding: '12px 14px', borderRadius: '10px', fontSize: '0.83rem' }}>
                     <div><strong>Phone:</strong> {selectedUser.phone || 'N/A'}</div>
                     <div><strong>Target Exam:</strong> <span style={{ color: '#c5a059', fontWeight: 700 }}>{selectedUser.targetExam || 'N/A'}</span></div>
                     <div><strong>Profession:</strong> {selectedUser.profession || 'N/A'}</div>
@@ -253,8 +267,8 @@ export default function AdminUsersPage() {
                   </div>
                 </div>
                 {selectedUser.bio && (
-                  <div style={{ fontSize: '0.83rem', color: '#475569', background: '#f8fafc', padding: '12px 14px', borderRadius: '10px', borderLeft: '3px solid #c5a059' }}>
-                    <strong style={{ display: 'block', color: '#0f172a', marginBottom: '4px' }}>Scholar Bio:</strong>
+                  <div style={{ fontSize: '0.83rem', color: 'var(--admin-text-sub)', background: 'var(--admin-body-bg)', padding: '12px 14px', borderRadius: '10px', borderLeft: '3px solid var(--admin-gold)' }}>
+                    <strong style={{ display: 'block', color: 'var(--admin-text-main)', marginBottom: '4px' }}>Scholar Bio:</strong>
                     {selectedUser.bio}
                   </div>
                 )}
