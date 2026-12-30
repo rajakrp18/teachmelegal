@@ -11,6 +11,7 @@ import {
   IconPhone,
 } from '@/components/Icons';
 import AdminRowActions from '@/components/AdminRowActions';
+import { useAdminFeedback } from '@/components/AdminFeedbackProvider';
 
 const STATUS_META = {
   NEW: { label: 'New', badgeClass: 'badge-exam' },
@@ -25,6 +26,7 @@ const STATUS_CYCLE = {
 };
 
 export default function AdminEnquiriesPage() {
+  const { notify, confirmAction } = useAdminFeedback();
   const [enquiries, setEnquiries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -41,6 +43,7 @@ export default function AdminEnquiriesPage() {
       const data = await res.json();
       if (data.success) {
         setEnquiries(data.enquiries || []);
+        window.dispatchEvent(new Event('admin:enquiries-updated'));
       }
     } catch (err) {
       console.error('Failed to load enquiries:', err);
@@ -70,13 +73,15 @@ export default function AdminEnquiriesPage() {
       const data = await res.json();
       if (data.success && data.enquiry) {
         setEnquiries((prev) => prev.map((e) => (e.id === enquiry.id ? data.enquiry : e)));
+        window.dispatchEvent(new Event('admin:enquiries-updated'));
+        notify(`Status changed to ${data.enquiry.status.replace('_', ' ')}.`, 'success');
         if (selectedEnquiry?.id === enquiry.id) {
           setSelectedEnquiry(data.enquiry);
           setStatusDraft(data.enquiry.status);
         }
       }
     } catch (err) {
-      alert('Failed to update enquiry status.');
+      notify('Failed to update enquiry status.', 'error');
     }
   };
 
@@ -93,30 +98,39 @@ export default function AdminEnquiriesPage() {
       const data = await res.json();
       if (data.success && data.enquiry) {
         setEnquiries((prev) => prev.map((item) => (item.id === selectedEnquiry.id ? data.enquiry : item)));
+        window.dispatchEvent(new Event('admin:enquiries-updated'));
+        notify('Enquiry status & chamber notes saved.', 'success');
         setSelectedEnquiry(null);
       } else {
-        alert(data.error || 'Failed to update enquiry.');
+        notify(data.error || 'Failed to update enquiry.', 'error');
       }
     } catch {
-      alert('Network error updating enquiry.');
+      notify('Network error updating enquiry.', 'error');
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id, label) => {
-    if (!confirm(`Delete enquiry from "${label}"?`)) return;
+    const ok = await confirmAction({
+      title: 'Delete Enquiry',
+      message: `Remove enquiry from "${label}" permanently?`,
+      confirmLabel: 'Delete Enquiry',
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/admin/enquiries/${encodeURIComponent(id)}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         setEnquiries((prev) => prev.filter((item) => item.id !== id));
         if (selectedEnquiry?.id === id) setSelectedEnquiry(null);
+        window.dispatchEvent(new Event('admin:enquiries-updated'));
+        notify(`Deleted enquiry from ${label}.`, 'success');
       } else {
-        alert(data.error || 'Failed to delete enquiry.');
+        notify(data.error || 'Failed to delete enquiry.', 'error');
       }
     } catch {
-      alert('Error deleting enquiry.');
+      notify('Error deleting enquiry.', 'error');
     }
   };
 

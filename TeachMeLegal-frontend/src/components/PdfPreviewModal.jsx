@@ -145,7 +145,7 @@ export default function PdfPreviewModal({ isOpen, pdfUrl, title, onClose, book, 
             )}
 
             <div className="pdf-action-controls">
-              {book && onAddToCart ? (
+              {book && onAddToCart && !book.isUnlocked ? (
                 <button 
                   className="btn btn-primary"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}

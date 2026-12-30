@@ -142,7 +142,7 @@ function getBookNumericPrice(book) {
 }
 
 export default function BooksPage() {
-  const { addToCart } = useCart();
+  const { addToCart, user } = useCart();
   const [booksList, setBooksList] = useState(DEFAULT_BOOKS);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -170,7 +170,7 @@ export default function BooksPage() {
       }
     }
     loadBooks();
-  }, []);
+  }, [user?.email]);
 
   const categoriesList = useMemo(() => {
     const counts = new Map();
@@ -365,7 +365,7 @@ export default function BooksPage() {
                               }}
                             >
                               <IconEye size={14} />
-                              <span>Preview Material PDF</span>
+                              <span>{book.isUnlocked ? 'Open Full PDF' : 'Sample Preview'}</span>
                             </button>
                           )}
 

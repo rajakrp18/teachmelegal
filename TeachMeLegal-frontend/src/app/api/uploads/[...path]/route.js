@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { getUploadPaths } from '../../../../lib/persistentJson';
+import { getAdminSession } from '../../../../lib/adminRouteGuard';
+import { verifyAuthenticatedStudentRequest } from '../../../../lib/userAuth';
+import { getAllCourses } from '../../../../lib/coursesStore';
+import { getAllBooks } from '../../../../lib/booksStore';
+import { parseNumericPrice } from '../../../../lib/catalogMerge';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -18,6 +23,26 @@ const MIME_MAP = {
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 };
 
+const DOCUMENT_EXTENSIONS = new Set(['.pdf', '.doc', '.docx']);
+
+function isProtectedDocumentPath(relPath, ext) {
+  const normalized = String(relPath || '').replace(/\\/g, '/').toLowerCase();
+  if (normalized.startsWith('courses/documents/') || normalized.startsWith('books/documents/')) {
+    return true;
+  }
+  return DOCUMENT_EXTENSIONS.has(ext);
+}
+
+function findMatchingCatalogItems(publicUploadUrl) {
+  const all = [
+    ...getAllCourses().map((c) => ({ ...c, _unitPrice: parseNumericPrice(c.price, c.numericPrice) })),
+    ...getAllBooks().map((b) => ({ ...b, _unitPrice: parseNumericPrice(b.salePrice || b.originalPrice, b.numericPrice) })),
+  ];
+  return all.filter(
+    (item) => item && (item.driveUrl === publicUploadUrl || item.pdfUrl === publicUploadUrl)
+  );
+}
+
 export async function GET(request, { params }) {
   try {
     const resolvedParams = await params;
@@ -32,8 +57,55 @@ export async function GET(request, { params }) {
     }
 
     const relPath = segments.join('/');
-    const baseDirs = getUploadPaths('');
+    const ext = path.extname(relPath).toLowerCase();
+    const publicUploadUrl = `/api/uploads/${relPath}`;
 
+    if (isProtectedDocumentPath(relPath, ext)) {
+      const admin = await getAdminSession({ touch: false }).catch(() => null);
+      if (!admin) {
+        const linkedCatalog = findMatchingCatalogItems(publicUploadUrl);
+        const isFreeCatalogDoc = linkedCatalog.some((item) => item.active !== false && item._unitPrice <= 0);
+
+        if (!isFreeCatalogDoc) {
+          const student = await verifyAuthenticatedStudentRequest(request, { touch: false }).catch(() => null);
+          if (!student) {
+            return NextResponse.json(
+              {
+                success: false,
+                code: 'PURCHASE_REQUIRED',
+                error: 'Sign in and purchase this course/study guide to unlock the full PDF.',
+              },
+              { status: 403 }
+            );
+          }
+
+          const enrolled = Array.isArray(student.user?.enrolledCourses) ? student.user.enrolledCourses : [];
+          const linkedIds = new Set(linkedCatalog.map((item) => String(item.id)));
+          const linkedTitles = new Set(linkedCatalog.map((item) => String(item.title || '').toLowerCase().trim()));
+
+          const hasAccess = enrolled.some(
+            (e) =>
+              e?.pdfUrl === publicUploadUrl ||
+              e?.driveUrl === publicUploadUrl ||
+              (e?.id && linkedIds.has(String(e.id))) ||
+              (e?.title && linkedTitles.has(String(e.title).toLowerCase().trim()))
+          );
+
+          if (!hasAccess) {
+            return NextResponse.json(
+              {
+                success: false,
+                code: 'PURCHASE_REQUIRED',
+                error: 'Full study PDF access is unlocked once this material is enrolled in your account.',
+              },
+              { status: 403 }
+            );
+          }
+        }
+      }
+    }
+
+    const baseDirs = getUploadPaths('');
     for (const baseDir of baseDirs) {
       const candidate = path.resolve(baseDir, relPath);
       const resolvedBase = path.resolve(baseDir);
@@ -43,15 +115,15 @@ export async function GET(request, { params }) {
 
       if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
         const buffer = fs.readFileSync(candidate);
-        const ext = path.extname(candidate).toLowerCase();
         const contentType = MIME_MAP[ext] || 'application/octet-stream';
         const isSafeInline = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(ext);
+        const isDoc = isProtectedDocumentPath(relPath, ext);
 
         return new NextResponse(buffer, {
           status: 200,
           headers: {
             'Content-Type': contentType,
-            'Cache-Control': 'public, max-age=86400',
+            'Cache-Control': isDoc ? 'private, no-store' : 'public, max-age=86400',
             'X-Content-Type-Options': 'nosniff',
             'Content-Disposition': isSafeInline ? 'inline' : 'attachment',
             ...(!isSafeInline ? { 'Content-Security-Policy': "default-src 'none'" } : {}),

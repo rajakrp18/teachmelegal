@@ -1,12 +1,24 @@
 import { NextResponse } from 'next/server';
 import { getAllBooks } from '../../../lib/booksStore';
+import { getAdminSession } from '../../../lib/adminRouteGuard';
+import { verifyAuthenticatedStudentRequest } from '../../../lib/userAuth';
+import { sanitizePublicCatalogItems } from '../../../lib/catalogMerge';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-export async function GET() {
+export async function GET(request) {
   try {
-    const books = getAllBooks().filter(b => b.active !== false);
+    const [admin, student] = await Promise.all([
+      getAdminSession({ touch: false }).catch(() => null),
+      verifyAuthenticatedStudentRequest(request, { touch: false }).catch(() => null),
+    ]);
+
+    const books = sanitizePublicCatalogItems(getAllBooks(), 'book', {
+      isAdmin: Boolean(admin),
+      enrolledCourses: student?.user?.enrolledCourses || [],
+    });
+
     return NextResponse.json(
       { success: true, books },
       {

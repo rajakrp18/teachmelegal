@@ -22,6 +22,7 @@ import {
   IconLogout,
   IconMail
 } from '@/components/Icons';
+import AdminFeedbackProvider from '@/components/AdminFeedbackProvider';
 import './admin.css';
 
 export default function AdminLayout({ children }) {
@@ -32,6 +33,7 @@ export default function AdminLayout({ children }) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [adminUser, setAdminUser] = useState({ name: 'Adv. Prashant Jha', email: 'admin@teachmelegal.com' });
   const [adminSession, setAdminSession] = useState(null);
+  const [unreadEnquiries, setUnreadEnquiries] = useState(0);
   const profileRef = useRef(null);
   const isLoginPage = pathname === '/admin/login' || pathname === '/admin/login/';
 
@@ -90,6 +92,32 @@ export default function AdminLayout({ children }) {
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
   }, [pathname, router]);
+
+  useEffect(() => {
+    if (isLoginPage || !adminSession?.sid) return undefined;
+    let active = true;
+
+    const loadUnreadCount = async () => {
+      try {
+        const res = await fetch('/api/admin/enquiries', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json().catch(() => null);
+        if (active && data?.success) {
+          setUnreadEnquiries(Number(data.newCount || 0));
+        }
+      } catch {
+        // Ignore transient network errors
+      }
+    };
+
+    loadUnreadCount();
+    const handleRefreshEvent = () => loadUnreadCount();
+    window.addEventListener('admin:enquiries-updated', handleRefreshEvent);
+    return () => {
+      active = false;
+      window.removeEventListener('admin:enquiries-updated', handleRefreshEvent);
+    };
+  }, [isLoginPage, adminSession?.sid, pathname]);
 
   useEffect(() => {
     setProfileMenuOpen(false);
@@ -196,7 +224,7 @@ export default function AdminLayout({ children }) {
     { label: 'Write New Blog', href: '/admin/blogs/new', icon: <IconEdit size={19} /> },
     { label: 'Manage Courses', href: '/admin/courses', icon: <IconGraduationCap size={19} /> },
     { label: 'Manage Books & Notes', href: '/admin/books', icon: <IconBookOpen size={19} /> },
-    { label: 'Enquiries', href: '/admin/enquiries', icon: <IconMail size={19} /> },
+    { label: 'Enquiries', href: '/admin/enquiries', icon: <IconMail size={19} />, badge: unreadEnquiries },
     { label: 'Analytics & Traffic', href: '/admin/analytics', icon: <IconAnalytics size={19} /> }
   ];
 
@@ -256,7 +284,14 @@ export default function AdminLayout({ children }) {
                 title={!isSidebarExpanded ? item.label : ''}
               >
                 <span className="admin-nav-icon">{item.icon}</span>
-                {isSidebarExpanded && <span className="admin-nav-label">{item.label}</span>}
+                {isSidebarExpanded && (
+                  <>
+                    <span className="admin-nav-label">{item.label}</span>
+                    {Number(item.badge) > 0 && (
+                      <span className="admin-nav-badge">{item.badge}</span>
+                    )}
+                  </>
+                )}
               </Link>
             );
           })}
@@ -346,7 +381,9 @@ export default function AdminLayout({ children }) {
 
       {/* Main Content Area — clicking outside sidebar collapses it */}
       <div className="admin-main" onClick={handleMainCanvasClick}>
-        {children}
+        <AdminFeedbackProvider>
+          {children}
+        </AdminFeedbackProvider>
       </div>
     </div>
   );

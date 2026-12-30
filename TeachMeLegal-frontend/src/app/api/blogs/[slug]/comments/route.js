@@ -1,0 +1,67 @@
+import { NextResponse } from 'next/server';
+import { createBlogComment, getPublicCommentsBySlug } from '../../../../../lib/commentsStore';
+import { getPostBySlug } from '../../../../../lib/blogsStore';
+import { checkRateLimit, getClientIp, recordRateLimitHit } from '../../../../../lib/rateLimit';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export async function GET(request, { params }) {
+  try {
+    const { slug } = await params;
+    const comments = getPublicCommentsBySlug(slug);
+    return NextResponse.json({ success: true, comments });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(request, { params }) {
+  try {
+    const ip = getClientIp(request);
+    const rateKey = `comment:${ip}`;
+    const rateStatus = checkRateLimit(rateKey, 10, 15 * 60 * 1000);
+    if (!rateStatus.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Too many comments posted recently. Please wait ${rateStatus.retryAfterSeconds}s.`,
+        },
+        { status: 429 }
+      );
+    }
+
+    const { slug } = await params;
+    const body = await request.json().catch(() => null);
+    const name = String(body?.name || '').trim();
+    const email = String(body?.email || '').trim().toLowerCase();
+    const website = String(body?.website || '').trim();
+    const comment = String(body?.comment || '').trim();
+
+    if (!name || !email || !comment) {
+      return NextResponse.json(
+        { success: false, error: 'Name, email, and comment are required.' },
+        { status: 400 }
+      );
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ success: false, error: 'Please provide a valid email address.' }, { status: 400 });
+    }
+
+    const post = getPostBySlug(slug);
+    recordRateLimitHit(rateKey);
+    const created = createBlogComment({
+      slug,
+      postTitle: post?.title || body?.postTitle || slug,
+      name,
+      email,
+      website,
+      comment,
+    });
+
+    return NextResponse.json({ success: true, comment: created }, { status: 201 });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: error.message || 'Unable to post comment.' }, { status: 500 });
+  }
+}

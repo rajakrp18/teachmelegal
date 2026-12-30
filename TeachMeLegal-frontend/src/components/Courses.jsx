@@ -79,7 +79,7 @@ const REAL_BOOKS = [
 const Courses = () => {
   const [courses, setCourses] = useState(REAL_BOOKS);
   const [selectedBookForPreview, setSelectedBookForPreview] = useState(null);
-  const { addToCart, setIsCartOpen } = useCart();
+  const { addToCart, setIsCartOpen, user } = useCart();
 
   React.useEffect(() => {
     let active = true;
@@ -113,7 +113,7 @@ const Courses = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.email]);
 
   const handleAddToCart = (course) => {
     addToCart(course);
@@ -171,7 +171,7 @@ const Courses = () => {
                       }}
                     >
                       <span className="sample-icon-wrap"><IconEye size={12} /></span>
-                      <span>{item.hasPdf ? 'View PDF' : 'Sample PDF'}</span>
+                      <span>{item.isUnlocked && item.hasPdf ? 'Read Full PDF' : 'Sample PDF'}</span>
                     </button>
                   </div>
 

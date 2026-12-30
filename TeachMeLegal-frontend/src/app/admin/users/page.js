@@ -16,6 +16,8 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedUser, setSelectedUser] = useState(null);
+  const [resetLinkInfo, setResetLinkInfo] = useState(null);
+  const [issuingReset, setIssuingReset] = useState(false);
 
   useEffect(() => {
     async function fetchUsers() {
@@ -43,6 +45,31 @@ export default function AdminUsersPage() {
       (u.phone && u.phone.includes(q))
     );
   });
+
+  const handleOpenUser = (u) => {
+    setResetLinkInfo(null);
+    setSelectedUser(u);
+  };
+
+  const handleIssueResetLink = async (userId) => {
+    setIssuingReset(true);
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}/reset-link`, {
+        method: 'POST',
+      });
+      const data = await res.json();
+      if (data.success && data.resetUrl) {
+        setResetLinkInfo(data);
+        try {
+          await navigator.clipboard?.writeText(data.resetUrl);
+        } catch {}
+      }
+    } catch {
+      // ignore transient error
+    } finally {
+      setIssuingReset(false);
+    }
+  };
 
   const totalEnrollments = users.reduce((acc, u) => acc + (u.enrolledCourses?.length || 0), 0);
   const totalOrders = users.reduce((acc, u) => acc + (u.orderHistory?.length || 0), 0);
@@ -195,7 +222,7 @@ export default function AdminUsersPage() {
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         <AdminRowActions
-                          onView={() => setSelectedUser(u)}
+                          onView={() => handleOpenUser(u)}
                           viewLabel="View Details"
                           showViewIcon
                           itemTitle={u.name || u.email || 'scholar'}
@@ -319,15 +346,42 @@ export default function AdminUsersPage() {
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e2e8f0', paddingTop: '12px' }}>
+            {resetLinkInfo?.resetUrl && (
+              <div style={{
+                padding: '10px 14px',
+                borderRadius: '10px',
+                background: 'rgba(207, 168, 86, 0.12)',
+                border: '1px solid var(--admin-gold-border)',
+                fontSize: '0.8rem',
+                wordBreak: 'break-all',
+              }}>
+                <strong style={{ color: 'var(--admin-gold)', display: 'block', marginBottom: '4px' }}>
+                  One-Time 15m Recovery Link (Copied to Clipboard):
+                </strong>
+                <span>{resetLinkInfo.resetUrl}</span>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e2e8f0', paddingTop: '12px', flexWrap: 'wrap', gap: '10px' }}>
               <span style={{ fontSize: '0.78rem', color: '#64748b' }}>Targeting Status: <strong style={{ color: '#10b981' }}>100% Ready</strong></span>
-              <button
-                onClick={() => setSelectedUser(null)}
-                className="admin-btn admin-btn-primary"
-                style={{ padding: '6px 18px', fontSize: '0.82rem' }}
-              >
-                Close Window
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => handleIssueResetLink(selectedUser.id)}
+                  className="admin-btn admin-btn-secondary"
+                  disabled={issuingReset}
+                  style={{ padding: '6px 14px', fontSize: '0.8rem' }}
+                >
+                  {issuingReset ? 'Issuing...' : 'Issue 15m Reset Link'}
+                </button>
+                <button
+                  onClick={() => setSelectedUser(null)}
+                  className="admin-btn admin-btn-primary"
+                  style={{ padding: '6px 18px', fontSize: '0.82rem' }}
+                >
+                  Close Window
+                </button>
+              </div>
             </div>
           </div>
         </div>

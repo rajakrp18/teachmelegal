@@ -282,3 +282,25 @@ export function revokeTrackedSession(sid, reason = 'logout') {
   if (dirty) writeSessionsToDisk(sessions);
   return false;
 }
+
+export function revokeAllSessionsForPrincipal(scope, email, reason = 'password_reset') {
+  if (!scope || !email) return 0;
+  const targetKey = normalizePrincipalKey(scope, email);
+  const now = Date.now();
+  const rawList = readSessionsFromDisk();
+  const { sessions, dirty } = pruneSessionsList(rawList, now);
+
+  let revokedCount = 0;
+  for (const s of sessions) {
+    if (s.principalKey === targetKey && !s.revokedAt) {
+      s.revokedAt = now;
+      s.revokeReason = reason;
+      revokedCount += 1;
+    }
+  }
+
+  if (revokedCount > 0 || dirty) {
+    writeSessionsToDisk(sessions);
+  }
+  return revokedCount;
+}

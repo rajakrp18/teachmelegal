@@ -12,8 +12,10 @@ import { uploadAdminAsset } from '@/lib/adminUploadClient';
 import AdminRowActions from '@/components/AdminRowActions';
 import AdminMediaThumb from '@/components/AdminMediaThumb';
 import AdminCatalogPreviewModal from '@/components/AdminCatalogPreviewModal';
+import { useAdminFeedback } from '@/components/AdminFeedbackProvider';
 
 export default function AdminCoursesPage() {
+  const { notify, confirmAction } = useAdminFeedback();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -60,7 +62,7 @@ export default function AdminCoursesPage() {
       }
     } catch (err) {
       console.error('File upload error:', err);
-      alert(err?.message || 'An error occurred during file upload.');
+      notify(err?.message || 'An error occurred during file upload.', 'error');
     } finally {
       if (isPdf) setUploadingPdf(false);
       else setUploadingImage(false);
@@ -116,17 +118,23 @@ export default function AdminCoursesPage() {
   };
 
   const handleDelete = async (id, title) => {
-    if (!confirm(`Are you sure you want to delete course "${title}"?`)) return;
+    const ok = await confirmAction({
+      title: 'Delete Course',
+      message: `Remove "${title}" permanently from Courses?`,
+      confirmLabel: 'Delete Course',
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/admin/courses/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         setCourses(courses.filter(c => c.id !== id));
+        notify(`Removed "${title}".`, 'success');
       } else {
-        alert(data.error || 'Failed to delete course');
+        notify(data.error || 'Failed to delete course', 'error');
       }
     } catch (err) {
-      alert('Error deleting course');
+      notify('Error deleting course', 'error');
     }
   };
 
@@ -140,9 +148,10 @@ export default function AdminCoursesPage() {
       const data = await res.json();
       if (data.success && data.course) {
         setCourses((prev) => prev.map((c) => (c.id === course.id ? data.course : c)));
+        notify(`"${course.title}" is now ${data.course.active ? 'Active' : 'Hidden'}.`, 'success');
       }
     } catch (err) {
-      alert('Error updating course status');
+      notify('Error updating course status', 'error');
     }
   };
 
@@ -161,11 +170,12 @@ export default function AdminCoursesPage() {
       if (data.success) {
         setShowModal(false);
         fetchCourses();
+        notify(editingCourse ? 'Course updated cleanly.' : 'New course created cleanly.', 'success');
       } else {
-        alert(data.error || 'Failed to save course');
+        notify(data.error || 'Failed to save course', 'error');
       }
     } catch (err) {
-      alert('Error saving course');
+      notify('Error saving course', 'error');
     }
   };
 

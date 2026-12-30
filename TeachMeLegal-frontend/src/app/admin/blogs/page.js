@@ -1,15 +1,20 @@
 "use client";
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { IconSearch, IconBlog, IconCalendar } from '@/components/Icons';
+import { IconSearch, IconBlog, IconCalendar, IconMessageCircle, IconX, IconBin } from '@/components/Icons';
 import AdminRowActions from '@/components/AdminRowActions';
+import { useAdminFeedback } from '@/components/AdminFeedbackProvider';
 
 export default function AdminBlogsPage() {
+  const { notify, confirmAction } = useAdminFeedback();
   const [blogs, setBlogs] = useState([]);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [sortOrder, setSortOrder] = useState('NEWEST');
   const [loading, setLoading] = useState(true);
+  const [commentsModalOpen, setCommentsModalOpen] = useState(false);
+  const [commentsList, setCommentsList] = useState([]);
+  const [commentsLoading, setCommentsLoading] = useState(false);
 
   const API_URL = '/api/admin';
 
@@ -33,17 +38,23 @@ export default function AdminBlogsPage() {
   }, []);
 
   const handleDelete = async (id, title) => {
-    if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
+    const ok = await confirmAction({
+      title: 'Delete Blog Article',
+      message: `Remove "${title}" permanently from the website?`,
+      confirmLabel: 'Delete Article',
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`${API_URL}/blogs/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         setBlogs(blogs.filter(b => b.id !== id));
+        notify(`Deleted "${title}".`, 'success');
       } else {
-        alert(data.error || 'Failed to delete blog.');
+        notify(data.error || 'Failed to delete blog.', 'error');
       }
     } catch (err) {
-      alert('Error deleting blog post');
+      notify('Error deleting blog post.', 'error');
     }
   };
 
@@ -57,9 +68,67 @@ export default function AdminBlogsPage() {
       const data = await res.json();
       if (data.success) {
         setBlogs(blogs.map(b => b.id === post.id ? { ...b, published: !b.published } : b));
+        notify(`"${post.title}" marked as ${!post.published ? 'Published' : 'Draft'}.`, 'success');
       }
     } catch (err) {
-      alert('Failed to update status');
+      notify('Failed to update article status.', 'error');
+    }
+  };
+
+  const loadComments = async () => {
+    setCommentsLoading(true);
+    try {
+      const res = await fetch('/api/admin/comments', { cache: 'no-store' });
+      const data = await res.json();
+      if (data.success) {
+        setCommentsList(data.comments || []);
+      }
+    } catch {
+      notify('Failed to load reader comments.', 'error');
+    } finally {
+      setCommentsLoading(false);
+    }
+  };
+
+  const openCommentsModal = () => {
+    setCommentsModalOpen(true);
+    loadComments();
+  };
+
+  const handleToggleCommentStatus = async (cmt) => {
+    const nextStatus = cmt.status === 'HIDDEN' ? 'APPROVED' : 'HIDDEN';
+    try {
+      const res = await fetch(`/api/admin/comments/${encodeURIComponent(cmt.id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const data = await res.json();
+      if (data.success && data.comment) {
+        setCommentsList((prev) => prev.map((c) => (c.id === cmt.id ? data.comment : c)));
+        notify(`Comment marked ${nextStatus.toLowerCase()}.`, 'success');
+      }
+    } catch {
+      notify('Unable to update comment status.', 'error');
+    }
+  };
+
+  const handleDeleteComment = async (cmt) => {
+    const ok = await confirmAction({
+      title: 'Delete Reader Comment',
+      message: `Delete comment by "${cmt.name}"?`,
+      confirmLabel: 'Delete Comment',
+    });
+    if (!ok) return;
+    try {
+      const res = await fetch(`/api/admin/comments/${encodeURIComponent(cmt.id)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        setCommentsList((prev) => prev.filter((c) => c.id !== cmt.id));
+        notify('Comment removed.', 'success');
+      }
+    } catch {
+      notify('Failed to delete comment.', 'error');
     }
   };
 
@@ -89,6 +158,14 @@ export default function AdminBlogsPage() {
           </p>
         </div>
         <div className="admin-header-actions">
+          <button
+            type="button"
+            onClick={openCommentsModal}
+            className="admin-btn admin-btn-secondary"
+          >
+            <IconMessageCircle size={15} />
+            <span>Reader Comments</span>
+          </button>
           <Link href="/admin/blogs/new" className="admin-btn admin-btn-primary">
             Write New Blog
           </Link>
@@ -212,6 +289,92 @@ export default function AdminBlogsPage() {
           </div>
         </div>
       </main>
+
+      {commentsModalOpen && (
+        <div className="admin-modal-backdrop" onClick={() => setCommentsModalOpen(false)}>
+          <div
+            className="admin-preview-modal-card"
+            style={{ maxWidth: '820px' }}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Reader Comments Moderation"
+          >
+            <div className="admin-preview-modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <IconMessageCircle size={18} style={{ color: 'var(--admin-gold)' }} />
+                <h2 className="admin-preview-modal-title">Reader Comments Moderation</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCommentsModalOpen(false)}
+                className="admin-icon-action"
+                aria-label="Close moderation modal"
+              >
+                <IconX size={15} />
+              </button>
+            </div>
+
+            <div style={{ padding: '20px 24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {commentsLoading ? (
+                <div style={{ textAlign: 'center', padding: '32px' }}>Loading reader comments...</div>
+              ) : commentsList.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '36px', color: 'var(--admin-text-sub)' }}>
+                  No persisted reader comments submitted yet.
+                </div>
+              ) : (
+                commentsList.map((cmt) => (
+                  <div
+                    key={cmt.id}
+                    style={{
+                      padding: '14px 16px',
+                      borderRadius: '12px',
+                      background: 'var(--admin-body-bg)',
+                      border: '1px solid var(--admin-border)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      gap: '14px',
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+                        <strong style={{ color: 'var(--admin-text-main)' }}>{cmt.name}</strong>
+                        <span style={{ fontSize: '0.78rem', color: 'var(--admin-text-sub)' }}>{cmt.email}</span>
+                        <span className="badge badge-exam" style={{ fontSize: '0.68rem' }}>/{cmt.slug}</span>
+                        <span style={{ fontSize: '0.74rem', color: 'var(--admin-text-sub)' }}>{cmt.date}</span>
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--admin-text-main)', lineHeight: 1.5 }}>
+                        {cmt.comment}
+                      </p>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleCommentStatus(cmt)}
+                        className={`badge ${cmt.status !== 'HIDDEN' ? 'badge-published' : 'badge-draft'}`}
+                        style={{ cursor: 'pointer', border: 'none' }}
+                      >
+                        {cmt.status !== 'HIDDEN' ? 'Approved' : 'Hidden'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteComment(cmt)}
+                        className="admin-icon-action delete"
+                        title="Delete comment"
+                        aria-label="Delete comment"
+                      >
+                        <IconBin size={15} />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

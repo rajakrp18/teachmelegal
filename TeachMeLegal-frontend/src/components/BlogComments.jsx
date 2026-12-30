@@ -40,7 +40,7 @@ export default function BlogComments({ post }) {
     }
   };
 
-  // Comments state with localStorage persistence
+  // Comments state backed by server API (/api/blogs/[slug]/comments)
   const [comments, setComments] = useState([]);
   const [form, setForm] = useState({
     name: '',
@@ -51,66 +51,69 @@ export default function BlogComments({ post }) {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
-    // Load existing comments from localStorage
-    try {
-      const storageKey = `tml_comments_${slug}`;
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        setComments(JSON.parse(saved));
-      } else {
-        // Initial sample comments for realism
-        const initialComments = [
-          {
-            id: 'c1',
-            name: 'Aarav Mehta',
-            initials: 'AM',
-            date: '2 days ago',
-            comment: 'Extremely detailed explanation of the statutory provisions! The chapter-wise breakdown and comparison tables make this topic so much easier to revise for the Judiciary exam.',
-          },
-          {
-            id: 'c2',
-            name: 'Pooja Deshmukh',
-            initials: 'PD',
-            date: 'Yesterday',
-            comment: 'Thank you Advocate Prashant Jha Sir. This is by far the most structured legal note available online for Indian Banking Law.',
-          }
-        ];
-        setComments(initialComments);
+    let active = true;
+    async function loadComments() {
+      try {
+        const res = await fetch(`/api/blogs/${encodeURIComponent(slug)}/comments`, {
+          cache: 'no-store',
+        });
+        const data = await res.json().catch(() => null);
+        if (active && res.ok && data?.success && Array.isArray(data.comments)) {
+          setComments(data.comments);
+        }
+      } catch {
+        // Ignore transient network failures
       }
+    }
+    loadComments();
 
-      // Load saved user info
+    try {
       const savedUser = localStorage.getItem('tml_user_info');
       if (savedUser) {
         const u = JSON.parse(savedUser);
         setForm(prev => ({ ...prev, name: u.name || '', email: u.email || '', website: u.website || '' }));
       }
     } catch {
-      // localStorage may fail in some environments
+      // ignore localStorage errors
     }
+
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.comment.trim()) return;
 
     setIsSubmitting(true);
+    setSubmitError('');
+    setSubmitSuccess(false);
 
-    setTimeout(() => {
-      const newComment = {
-        id: 'c_' + Date.now(),
-        name: form.name.trim(),
-        initials: form.name.trim().split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U',
-        date: 'Just now',
-        comment: form.comment.trim(),
-      };
+    try {
+      const res = await fetch(`/api/blogs/${encodeURIComponent(slug)}/comments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          website: form.website.trim(),
+          comment: form.comment.trim(),
+          postTitle,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success || !data.comment) {
+        setSubmitError(data?.error || 'Unable to post your comment right now.');
+        return;
+      }
 
-      const updated = [newComment, ...comments];
-      setComments(updated);
+      setComments((prev) => [data.comment, ...prev]);
 
       try {
-        localStorage.setItem(`tml_comments_${slug}`, JSON.stringify(updated));
         if (form.saveInfo) {
           localStorage.setItem('tml_user_info', JSON.stringify({
             name: form.name,
@@ -121,10 +124,13 @@ export default function BlogComments({ post }) {
       } catch {}
 
       setForm(prev => ({ ...prev, comment: '' }));
-      setIsSubmitting(false);
       setSubmitSuccess(true);
-      setTimeout(() => setSubmitSuccess(false), 4000);
-    }, 600);
+      setTimeout(() => setSubmitSuccess(false), 5000);
+    } catch {
+      setSubmitError('Network error while posting comment.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -271,7 +277,22 @@ export default function BlogComments({ post }) {
 
         {submitSuccess && (
           <div className="reply-success-alert">
-            ✓ Thank you! Your comment has been posted and will appear in the discussion.
+            ✓ Thank you! Your comment has been posted and saved to the discussion.
+          </div>
+        )}
+
+        {submitError && (
+          <div style={{
+            background: 'rgba(239, 68, 68, 0.12)',
+            border: '1px solid rgba(239, 68, 68, 0.35)',
+            color: '#f87171',
+            padding: '12px 14px',
+            borderRadius: '10px',
+            fontSize: '0.88rem',
+            fontWeight: 600,
+            marginBottom: '14px',
+          }}>
+            {submitError}
           </div>
         )}
 

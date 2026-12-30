@@ -16,7 +16,7 @@ export default function BookDetailPage() {
   const rawId = params?.id;
   const id = Array.isArray(rawId) ? rawId[0] : rawId;
 
-  const { addToCart } = useCart();
+  const { addToCart, user } = useCart();
 
   const [book, setBook] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -74,7 +74,7 @@ export default function BookDetailPage() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, user?.email]);
 
   const handleAdd = () => {
     if (!book) return;
@@ -194,7 +194,7 @@ export default function BookDetailPage() {
                   }}
                 >
                   <IconEye size={18} />
-                  <span>Preview Material PDF</span>
+                  <span>{book.isUnlocked ? 'Open Full Material PDF' : 'Sample PDF Preview'}</span>
                 </button>
               )}
             </div>
@@ -207,7 +207,12 @@ export default function BookDetailPage() {
 
             <div className="detail-meta">
               <p><strong>Author:</strong> {book.author || 'Adv. Prashant Jha'}</p>
-              <p><strong>Format:</strong> {book.hasPdf ? 'Digital PDF (Attached)' : 'Digital PDF'}</p>
+              <p>
+                <strong>Format:</strong>{' '}
+                {book.hasPdf
+                  ? (book.isUnlocked ? 'Digital PDF (Unlocked)' : 'Digital PDF (Unlocks Upon Purchase)')
+                  : 'Digital PDF'}
+              </p>
               <p><strong>Access:</strong> Lifetime</p>
             </div>
           </div>

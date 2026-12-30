@@ -72,3 +72,40 @@ export function resolvePdfViewUrl(rawUrl) {
 
   return url;
 }
+
+/**
+ * Strip raw private PDF/Drive links from unpaid public catalog responses
+ * unless requester is an authenticated Admin or enrolled buyer of that item.
+ */
+export function sanitizePublicCatalogItems(
+  items = [],
+  sourceType = 'book',
+  { isAdmin = false, enrolledCourses = [] } = {}
+) {
+  const enrolledIds = new Set(
+    (enrolledCourses || []).map((c) => String(c?.id || '')).filter(Boolean)
+  );
+  const enrolledTitles = new Set(
+    (enrolledCourses || []).map((c) => String(c?.title || '').toLowerCase().trim()).filter(Boolean)
+  );
+
+  return items
+    .filter((item) => item && item.active !== false)
+    .map((item) => {
+      const normalized = normalizeCatalogItem(item, sourceType);
+      const isFree = normalized.numericPrice <= 0;
+      const isEnrolled =
+        isAdmin ||
+        isFree ||
+        enrolledIds.has(normalized.id) ||
+        enrolledTitles.has(normalized.title.toLowerCase().trim());
+
+      return {
+        ...normalized,
+        isFree,
+        isUnlocked: isEnrolled,
+        driveUrl: isEnrolled ? normalized.driveUrl : '',
+        pdfUrl: isEnrolled ? normalized.pdfUrl : '',
+      };
+    });
+}

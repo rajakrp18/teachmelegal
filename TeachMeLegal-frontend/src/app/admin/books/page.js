@@ -12,8 +12,10 @@ import { uploadAdminAsset } from '@/lib/adminUploadClient';
 import AdminRowActions from '@/components/AdminRowActions';
 import AdminMediaThumb from '@/components/AdminMediaThumb';
 import AdminCatalogPreviewModal from '@/components/AdminCatalogPreviewModal';
+import { useAdminFeedback } from '@/components/AdminFeedbackProvider';
 
 export default function AdminBooksPage() {
+  const { notify, confirmAction } = useAdminFeedback();
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -63,7 +65,7 @@ export default function AdminBooksPage() {
       }
     } catch (err) {
       console.error('File upload error:', err);
-      alert(err?.message || 'An error occurred during file upload.');
+      notify(err?.message || 'An error occurred during file upload.', 'error');
     } finally {
       if (isPdf) setUploadingPdf(false);
       else setUploadingImage(false);
@@ -124,17 +126,23 @@ export default function AdminBooksPage() {
   };
 
   const handleDelete = async (id, title) => {
-    if (!confirm(`Are you sure you want to delete book/notes "${title}"?`)) return;
+    const ok = await confirmAction({
+      title: 'Delete Study Material',
+      message: `Remove "${title}" permanently from Books & Notes?`,
+      confirmLabel: 'Delete Publication',
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/admin/books/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
         setBooks(books.filter(b => b.id !== id));
+        notify(`Removed "${title}".`, 'success');
       } else {
-        alert(data.error || 'Failed to delete book');
+        notify(data.error || 'Failed to delete book', 'error');
       }
     } catch (err) {
-      alert('Error deleting book');
+      notify('Error deleting book', 'error');
     }
   };
 
@@ -148,9 +156,10 @@ export default function AdminBooksPage() {
       const data = await res.json();
       if (data.success && data.book) {
         setBooks((prev) => prev.map((b) => (b.id === book.id ? data.book : b)));
+        notify(`"${book.title}" is now ${data.book.active ? 'Active' : 'Hidden'}.`, 'success');
       }
     } catch (err) {
-      alert('Error updating publication status');
+      notify('Error updating publication status', 'error');
     }
   };
 
@@ -169,11 +178,12 @@ export default function AdminBooksPage() {
       if (data.success) {
         setShowModal(false);
         fetchBooks();
+        notify(editingBook ? 'Publication updated cleanly.' : 'New publication created cleanly.', 'success');
       } else {
-        alert(data.error || 'Failed to save book');
+        notify(data.error || 'Failed to save book', 'error');
       }
     } catch (err) {
-      alert('Error saving book');
+      notify('Error saving book', 'error');
     }
   };
 

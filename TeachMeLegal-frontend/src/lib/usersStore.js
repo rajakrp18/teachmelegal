@@ -184,9 +184,24 @@ export function updateUserProfile(email, updates) {
   return sanitizeUser(global[STORE_KEY][index]);
 }
 
+function applyNewPassword(index, newPassword) {
+  if (!newPassword || String(newPassword).length < 6) {
+    const err = new Error('New password must be at least 6 characters.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  global[STORE_KEY][index].passwordHash = hashPassword(String(newPassword));
+  if (global[STORE_KEY][index].authProvider === 'google') {
+    global[STORE_KEY][index].authProvider = 'email+google';
+  }
+  saveUsersToDisk();
+  return sanitizeUser(global[STORE_KEY][index]);
+}
+
 export function changeUserPassword(email, currentPassword, newPassword) {
   initUsersStore();
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = String(email || '').trim().toLowerCase();
   const index = global[STORE_KEY].findIndex(u => u.email.toLowerCase() === normalizedEmail);
 
   if (index === -1) {
@@ -204,18 +219,21 @@ export function changeUserPassword(email, currentPassword, newPassword) {
     }
   }
 
-  if (!newPassword || String(newPassword).length < 6) {
-    const err = new Error('New password must be at least 6 characters.');
-    err.statusCode = 400;
+  return applyNewPassword(index, newPassword);
+}
+
+export function resetUserPasswordByEmail(email, newPassword) {
+  initUsersStore();
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const index = global[STORE_KEY].findIndex(u => u.email.toLowerCase() === normalizedEmail);
+
+  if (index === -1) {
+    const err = new Error('User not found.');
+    err.statusCode = 404;
     throw err;
   }
 
-  global[STORE_KEY][index].passwordHash = hashPassword(String(newPassword));
-  if (global[STORE_KEY][index].authProvider === 'google') {
-    global[STORE_KEY][index].authProvider = 'email+google';
-  }
-  saveUsersToDisk();
-  return sanitizeUser(global[STORE_KEY][index]);
+  return applyNewPassword(index, newPassword);
 }
 
 export function addOrderAndEnrollUser(email, order, items = []) {

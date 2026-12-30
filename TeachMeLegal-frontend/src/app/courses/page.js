@@ -142,7 +142,7 @@ function getItemPrice(item) {
 }
 
 export default function CoursesPage() {
-  const { addToCart } = useCart();
+  const { addToCart, user } = useCart();
   const [coursesList, setCoursesList] = useState(DEFAULT_COURSES);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -179,7 +179,7 @@ export default function CoursesPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.email]);
 
   const categoriesList = useMemo(() => {
     const counts = new Map();
@@ -380,7 +380,7 @@ export default function CoursesPage() {
                             }}
                           >
                             <IconEye size={14} />
-                            <span>Preview Material PDF</span>
+                            <span>{course.isUnlocked ? 'Open Full PDF' : 'Sample Preview'}</span>
                           </button>
                         )}
 

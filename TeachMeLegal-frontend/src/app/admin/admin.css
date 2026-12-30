@@ -1763,4 +1763,128 @@ body {
   }
 }
 
+/* ── Sidebar Unread Counter Pill ── */
+.admin-nav-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(207, 168, 86, 0.22);
+  border: 1px solid rgba(207, 168, 86, 0.45);
+  color: #f7e199;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.admin-nav-item.active .admin-nav-badge {
+  background: #060e17;
+  color: #f7e199;
+  border-color: rgba(6, 14, 23, 0.3);
+}
+
+/* ── Admin Toast Stack & Confirm Modal ── */
+.admin-toast-stack {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 380px;
+  width: calc(100vw - 48px);
+  pointer-events: none;
+}
+
+.admin-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(9, 19, 30, 0.94);
+  color: #f8fafc;
+  border: 1px solid rgba(207, 168, 86, 0.35);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.admin-toast.is-success {
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #86efac;
+}
+
+.admin-toast.is-error {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.admin-toast-msg {
+  flex: 1;
+  color: #f8fafc;
+}
+
+.admin-toast-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.admin-toast-close:hover {
+  color: #ffffff;
+}
+
+.admin-confirm-modal-card {
+  background: var(--admin-card-bg);
+  border: 1px solid var(--admin-border);
+  border-radius: 18px;
+  max-width: 440px;
+  width: 92%;
+  padding: 24px 26px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.admin-confirm-title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--admin-text-main);
+}
+
+.admin-confirm-msg {
+  margin: 0 0 20px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--admin-text-sub);
+}
+
+.admin-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.admin-btn-danger-solid {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+}
+
+.admin-btn-danger-solid:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.45);
+}
+
 
