@@ -1,9 +1,10 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { useCart } from '../context/CartContext';
 import './BlogComments.css';
 
 export default function BlogComments({ post }) {
+  const { user } = useCart();
   const slug = post?.slug || 'general';
   const postTitle = post?.title || 'TeachMeLegal Article';
   
@@ -45,7 +46,6 @@ export default function BlogComments({ post }) {
   const [form, setForm] = useState({
     name: '',
     email: '',
-    website: '',
     comment: '',
     saveInfo: true
   });
@@ -70,20 +70,35 @@ export default function BlogComments({ post }) {
     }
     loadComments();
 
-    try {
-      const savedUser = localStorage.getItem('tml_user_info');
-      if (savedUser) {
-        const u = JSON.parse(savedUser);
-        setForm(prev => ({ ...prev, name: u.name || '', email: u.email || '', website: u.website || '' }));
-      }
-    } catch {
-      // ignore localStorage errors
-    }
-
     return () => {
       active = false;
     };
   }, [slug]);
+
+  useEffect(() => {
+    if (user?.name || user?.email) {
+      setForm((prev) => ({
+        ...prev,
+        name: prev.name || user.name || '',
+        email: prev.email || user.email || '',
+      }));
+      return;
+    }
+
+    try {
+      const savedUser = localStorage.getItem('tml_user_info');
+      if (savedUser) {
+        const u = JSON.parse(savedUser);
+        setForm((prev) => ({
+          ...prev,
+          name: prev.name || u.name || '',
+          email: prev.email || u.email || '',
+        }));
+      }
+    } catch {
+      // ignore localStorage errors
+    }
+  }, [user]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -100,7 +115,6 @@ export default function BlogComments({ post }) {
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
-          website: form.website.trim(),
           comment: form.comment.trim(),
           postTitle,
         }),
@@ -118,7 +132,6 @@ export default function BlogComments({ post }) {
           localStorage.setItem('tml_user_info', JSON.stringify({
             name: form.name,
             email: form.email,
-            website: form.website
           }));
         }
       } catch {}
@@ -276,7 +289,9 @@ export default function BlogComments({ post }) {
       <div className="blog-reply-card">
         <h3 className="reply-title">Leave A Reply</h3>
         <p className="reply-notice">
-          Your email address will not be published. Required fields are marked <span className="required-star">*</span>
+          {user?.name
+            ? <>Signed in as <strong style={{ color: 'var(--accent-gold, #cfa856)' }}>{user.name}</strong>. Your email address will not be published.</>
+            : <>Your email address will not be published. Required fields are marked <span className="required-star">*</span></>}
         </p>
 
         {submitSuccess && (
@@ -326,18 +341,6 @@ export default function BlogComments({ post }) {
 
           <div className="reply-form-row single-col">
             <div className="reply-input-group">
-              <input
-                type="url"
-                placeholder="Enter Website"
-                value={form.website}
-                onChange={(e) => setForm({ ...form, website: e.target.value })}
-                className="reply-input"
-              />
-            </div>
-          </div>
-
-          <div className="reply-form-row single-col">
-            <div className="reply-input-group">
               <textarea
                 placeholder="Enter Your Comment *"
                 rows={6}
@@ -357,7 +360,7 @@ export default function BlogComments({ post }) {
                 onChange={(e) => setForm({ ...form, saveInfo: e.target.checked })}
                 className="reply-checkbox"
               />
-              <span>Save my name, email, and website in this browser for the next time I comment.</span>
+              <span>Save my name and email in this browser for the next time I comment.</span>
             </label>
           </div>
 

@@ -20,7 +20,8 @@ import {
   IconChevronDown,
   IconArrowUpRight,
   IconLogout,
-  IconMail
+  IconMail,
+  IconMessageCircle
 } from '@/components/Icons';
 import AdminFeedbackProvider from '@/components/AdminFeedbackProvider';
 import './admin.css';
@@ -34,6 +35,7 @@ export default function AdminLayout({ children }) {
   const [adminUser, setAdminUser] = useState({ name: 'Adv. Prashant Jha', email: '' });
   const [adminSession, setAdminSession] = useState(null);
   const [unreadEnquiries, setUnreadEnquiries] = useState(0);
+  const [commentsCount, setCommentsCount] = useState(0);
   const profileRef = useRef(null);
   const isLoginPage = pathname === '/admin/login' || pathname === '/admin/login/';
 
@@ -97,25 +99,37 @@ export default function AdminLayout({ children }) {
     if (isLoginPage || !adminSession?.sid) return undefined;
     let active = true;
 
-    const loadUnreadCount = async () => {
+    const loadSidebarCounts = async () => {
       try {
-        const res = await fetch('/api/admin/enquiries', { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json().catch(() => null);
-        if (active && data?.success) {
-          setUnreadEnquiries(Number(data.newCount || 0));
+        const [enqRes, cmtRes] = await Promise.all([
+          fetch('/api/admin/enquiries', { cache: 'no-store' }).catch(() => null),
+          fetch('/api/admin/comments', { cache: 'no-store' }).catch(() => null),
+        ]);
+        if (enqRes && enqRes.ok) {
+          const data = await enqRes.json().catch(() => null);
+          if (active && data?.success) {
+            setUnreadEnquiries(Number(data.newCount || 0));
+          }
+        }
+        if (cmtRes && cmtRes.ok) {
+          const data = await cmtRes.json().catch(() => null);
+          if (active && data?.success && Array.isArray(data.comments)) {
+            setCommentsCount(data.comments.length);
+          }
         }
       } catch {
         // Ignore transient network errors
       }
     };
 
-    loadUnreadCount();
-    const handleRefreshEvent = () => loadUnreadCount();
+    loadSidebarCounts();
+    const handleRefreshEvent = () => loadSidebarCounts();
     window.addEventListener('admin:enquiries-updated', handleRefreshEvent);
+    window.addEventListener('admin:comments-updated', handleRefreshEvent);
     return () => {
       active = false;
       window.removeEventListener('admin:enquiries-updated', handleRefreshEvent);
+      window.removeEventListener('admin:comments-updated', handleRefreshEvent);
     };
   }, [isLoginPage, adminSession?.sid, pathname]);
 
@@ -222,6 +236,7 @@ export default function AdminLayout({ children }) {
     { label: 'Users & Scholars', href: '/admin/users', icon: <IconUsers size={19} /> },
     { label: 'Manage Blogs', href: '/admin/blogs', icon: <IconBlog size={19} /> },
     { label: 'Write New Blog', href: '/admin/blogs/new', icon: <IconEdit size={19} /> },
+    { label: 'Blog Comments', href: '/admin/comments', icon: <IconMessageCircle size={19} />, badge: commentsCount },
     { label: 'Manage Courses', href: '/admin/courses', icon: <IconGraduationCap size={19} /> },
     { label: 'Manage Books & Notes', href: '/admin/books', icon: <IconBookOpen size={19} /> },
     { label: 'Enquiries', href: '/admin/enquiries', icon: <IconMail size={19} />, badge: unreadEnquiries },

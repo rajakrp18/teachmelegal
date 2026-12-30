@@ -209,7 +209,7 @@ export default function AdminDashboardPage() {
                       <td><strong>{post.views || 0}</strong></td>
                       <td>
                         <Link
-                          href="/admin/blogs?comments=1"
+                          href="/admin/comments"
                           className="badge"
                           style={{
                             background: 'rgba(207, 168, 86, 0.1)',

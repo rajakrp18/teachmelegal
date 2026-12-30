@@ -115,6 +115,7 @@ export default function AdminBlogsPage() {
       const data = await res.json();
       if (data.success && data.comment) {
         setCommentsList((prev) => prev.map((c) => (c.id === cmt.id ? data.comment : c)));
+        window.dispatchEvent(new Event('admin:comments-updated'));
         notify(`Comment marked ${nextStatus.toLowerCase()}.`, 'success');
       }
     } catch {
@@ -134,6 +135,8 @@ export default function AdminBlogsPage() {
       const data = await res.json();
       if (data.success) {
         setCommentsList((prev) => prev.filter((c) => c.id !== cmt.id));
+        setTotalCommentsCount((prev) => Math.max(0, prev - 1));
+        window.dispatchEvent(new Event('admin:comments-updated'));
         notify('Comment removed.', 'success');
       }
     } catch {
@@ -273,20 +276,19 @@ export default function AdminBlogsPage() {
                       </td>
                       <td><strong>{post.views || 0}</strong></td>
                       <td>
-                        <button
-                          type="button"
-                          onClick={openCommentsModal}
+                        <Link
+                          href={`/admin/comments?slug=${encodeURIComponent(post.slug)}`}
                           className="badge"
                           style={{
                             background: 'rgba(207, 168, 86, 0.1)',
                             color: 'var(--admin-gold)',
                             border: '1px solid rgba(207, 168, 86, 0.25)',
-                            cursor: 'pointer',
+                            textDecoration: 'none',
                           }}
-                          title="Inspect & moderate reader comments"
+                          title="Manage comments for this article"
                         >
                           {post.comments || 0}
-                        </button>
+                        </Link>
                       </td>
                       <td>
                         <button
