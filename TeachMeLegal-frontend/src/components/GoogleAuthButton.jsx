@@ -9,6 +9,10 @@ const AUTH_ERROR_MESSAGES = {
   google_state_invalid: 'Google Sign-In session expired or could not be verified. Please try again.',
   google_unverified: 'Your Google account email is not verified. Please use a verified Google account.',
   google_failed: 'Unable to complete Google Sign-In right now. Please try again or use email & password.',
+  session_active_elsewhere:
+    'This account is already signed in on another browser or device. Please sign out there first, or try again after 30 minutes of inactivity.',
+  session_timeout:
+    'Your session expired after 30 minutes of inactivity. Please sign in with your credentials again.',
 };
 
 export function getAuthErrorMessage(code) {

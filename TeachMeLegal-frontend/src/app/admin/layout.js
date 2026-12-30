@@ -1,7 +1,12 @@
 "use client";
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  useInactivityGuard,
+  DEFAULT_INACTIVITY_LIMIT_MS,
+  DEFAULT_REFRESH_INTERVAL_MS,
+} from '@/lib/useInactivityGuard';
 import {
   IconDashboard,
   IconUsers,
@@ -25,7 +30,9 @@ export default function AdminLayout({ children }) {
   const [isDark, setIsDark] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [adminUser, setAdminUser] = useState({ name: 'Adv. Prashant Jha', email: 'admin@teachmelegal.com' });
+  const [adminSession, setAdminSession] = useState(null);
   const profileRef = useRef(null);
+  const isLoginPage = pathname === '/admin/login' || pathname === '/admin/login/';
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('adminTheme');
@@ -34,7 +41,7 @@ export default function AdminLayout({ children }) {
     const savedSidebar = localStorage.getItem('adminSidebar');
     if (savedSidebar === 'collapsed') setIsSidebarExpanded(false);
 
-    if (pathname === '/admin/login' || pathname === '/admin/login/') {
+    if (isLoginPage) {
       return;
     }
 
@@ -46,12 +53,20 @@ export default function AdminLayout({ children }) {
         if (!active) return;
 
         if (!res.ok || !data?.authenticated) {
-          router.replace('/admin/login');
+          localStorage.removeItem('tml_admin_last_activity');
+          setAdminSession(null);
+          const timeoutRedirect = data?.reason === 'inactivity_or_unauthenticated'
+            ? '/admin/login?reason=timeout'
+            : '/admin/login';
+          router.replace(timeoutRedirect);
           router.refresh();
           return;
         }
         if (data.admin) {
           setAdminUser(data.admin);
+        }
+        if (data.session) {
+          setAdminSession(data.session);
         }
       } catch {
         // Ignore transient offline network error
@@ -95,7 +110,48 @@ export default function AdminLayout({ children }) {
     };
   }, [profileMenuOpen]);
 
-  if (pathname === '/admin/login' || pathname === '/admin/login/') {
+  const handleTimeoutLogout = useCallback(async () => {
+    setProfileMenuOpen(false);
+    setAdminSession(null);
+    try {
+      localStorage.removeItem('tml_admin_last_activity');
+    } catch {}
+    try {
+      await fetch('/api/admin/auth/logout', { method: 'POST', keepalive: true });
+    } catch {}
+    router.replace('/admin/login?reason=timeout');
+    router.refresh();
+  }, [router]);
+
+  const refreshAdminSession = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/auth/refresh', { method: 'POST', cache: 'no-store' });
+      if (res.status === 401) {
+        return false;
+      }
+      if (!res.ok) return true;
+      const data = await res.json();
+      if (data?.success && data.session) {
+        setAdminSession(data.session);
+      }
+      return true;
+    } catch {
+      return true;
+    }
+  }, []);
+
+  useInactivityGuard({
+    enabled: !isLoginPage && Boolean(adminSession?.sid),
+    storageKey: 'tml_admin_last_activity',
+    sessionKey: adminSession?.sid || adminUser?.email || '',
+    serverLastActivityAt: adminSession?.lastActivityAt || null,
+    inactivityLimitMs: adminSession?.inactivityLimitMs || DEFAULT_INACTIVITY_LIMIT_MS,
+    refreshIntervalMs: DEFAULT_REFRESH_INTERVAL_MS,
+    onRefresh: refreshAdminSession,
+    onTimeout: handleTimeoutLogout,
+  });
+
+  if (isLoginPage) {
     return <>{children}</>;
   }
 
@@ -121,10 +177,14 @@ export default function AdminLayout({ children }) {
 
   const handleLogout = async () => {
     setProfileMenuOpen(false);
+    setAdminSession(null);
+    try {
+      localStorage.removeItem('tml_admin_last_activity');
+    } catch {}
     try {
       await fetch('/api/admin/auth/logout', { method: 'POST' });
     } catch (e) {}
-    router.push('/admin/login');
+    router.push('/admin/login?reason=signed_out');
     router.refresh();
   };
 
@@ -224,6 +284,22 @@ export default function AdminLayout({ children }) {
                   {isDark ? <IconSun size={17} /> : <IconMoon size={17} />}
                   <span>{isDark ? 'Switch to Light' : 'Switch to Dark'}</span>
                 </button>
+
+                <div style={{
+                  padding: '8px 12px',
+                  fontSize: '0.73rem',
+                  color: 'var(--admin-text-sub)',
+                  lineHeight: 1.4,
+                }}>
+                  <div style={{ fontWeight: 700, color: 'var(--admin-text-main)' }}>
+                    Single-Session Lock · 30m Idle
+                  </div>
+                  {adminSession?.sid && (
+                    <div style={{ fontFamily: 'monospace', opacity: 0.85 }}>
+                      ID: {adminSession.sid.slice(0, 10)}…
+                    </div>
+                  )}
+                </div>
 
                 <div className="admin-profile-divider" />
 

@@ -9,12 +9,20 @@ function AdminLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next') || '/admin';
+  const reason = searchParams.get('reason') || '';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const sessionNotice =
+    reason === 'timeout'
+      ? 'Your admin session expired after 30 minutes of inactivity. Please sign in again with your credentials.'
+      : reason === 'signed_out'
+        ? 'You have signed out. Your single-session lock has been released.'
+        : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -95,6 +103,21 @@ function AdminLoginForm() {
         <p style={{ fontSize: '0.9rem', color: '#94a3b8', margin: '0 0 24px', lineHeight: 1.5 }}>
           Sign in to manage legal articles, courses, books, scholar records, and site analytics.
         </p>
+
+        {sessionNotice && !error && (
+          <div style={{
+            background: 'rgba(207, 168, 86, 0.14)',
+            border: '1px solid rgba(207, 168, 86, 0.38)',
+            color: '#f7e199',
+            padding: '10px 14px',
+            borderRadius: '10px',
+            fontSize: '0.85rem',
+            fontWeight: 600,
+            marginBottom: '18px'
+          }}>
+            {sessionNotice}
+          </div>
+        )}
 
         {error && (
           <div style={{

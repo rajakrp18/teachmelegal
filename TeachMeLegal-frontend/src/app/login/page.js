@@ -50,7 +50,7 @@ export default function LoginPage() {
       }
 
       // Successful authentication
-      loginUser(data.user, data.enrolledCourses, data.orderHistory);
+      loginUser(data.user, data.enrolledCourses, data.orderHistory, data.session || null);
       router.push('/account');
     } catch (err) {
       console.error('Login request failed:', err);

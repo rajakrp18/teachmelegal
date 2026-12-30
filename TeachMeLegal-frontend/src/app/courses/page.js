@@ -5,7 +5,9 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import ChambersDeskNote from '../../components/ChambersDeskNote';
 import { useCart } from '../../context/CartContext';
-import { IconSearch } from '../../components/Icons';
+import { IconSearch, IconEye } from '../../components/Icons';
+import PdfPreviewModal from '../../components/PdfPreviewModal';
+import { mergeCoursesAndBooks } from '../../lib/catalogMerge';
 import './courses.css';
 
 const DEFAULT_COURSES = [
@@ -147,16 +149,25 @@ export default function CoursesPage() {
   const [maxSliderPrice, setMaxSliderPrice] = useState(199);
   const [priceRange, setPriceRange] = useState(199);
   const [addedIds, setAddedIds] = useState([]);
+  const [previewItem, setPreviewItem] = useState(null);
 
   useEffect(() => {
+    let active = true;
     async function loadCoursesData() {
       try {
-        const res = await fetch('/api/books', { cache: 'no-store' });
-        const data = await res.json();
-        if (data.success && Array.isArray(data.books) && data.books.length > 0) {
-          const activeItems = data.books.filter(b => b.active !== false);
-          setCoursesList(activeItems);
-          const highest = Math.max(199, ...activeItems.map(getItemPrice));
+        const [coursesRes, booksRes] = await Promise.all([
+          fetch('/api/courses', { cache: 'no-store' }),
+          fetch('/api/books', { cache: 'no-store' }),
+        ]);
+        const coursesData = coursesRes.ok ? await coursesRes.json().catch(() => null) : null;
+        const booksData = booksRes.ok ? await booksRes.json().catch(() => null) : null;
+        const combined = mergeCoursesAndBooks(
+          coursesData?.courses || [],
+          booksData?.books || []
+        );
+        if (active && combined.length > 0) {
+          setCoursesList(combined);
+          const highest = Math.max(199, ...combined.map(getItemPrice));
           setMaxSliderPrice(highest);
           setPriceRange(highest);
         }
@@ -165,6 +176,9 @@ export default function CoursesPage() {
       }
     }
     loadCoursesData();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const categoriesList = useMemo(() => {
@@ -344,6 +358,32 @@ export default function CoursesPage() {
                           </h3>
                         </Link>
 
+                        {course.hasPdf && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewItem(course)}
+                            style={{
+                              width: '100%',
+                              marginBottom: '8px',
+                              padding: '7px 12px',
+                              borderRadius: '10px',
+                              border: '1px solid rgba(207, 168, 86, 0.45)',
+                              background: 'rgba(207, 168, 86, 0.12)',
+                              color: '#cfa856',
+                              fontSize: '0.8rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '6px'
+                            }}
+                          >
+                            <IconEye size={14} />
+                            <span>Preview Material PDF</span>
+                          </button>
+                        )}
+
                         <button
                           type="button"
                           className={`btn-add-cart-main ${isAdded ? 'added' : ''}`}
@@ -362,6 +402,13 @@ export default function CoursesPage() {
 
         </div>
       </section>
+
+      <PdfPreviewModal
+        isOpen={Boolean(previewItem)}
+        onClose={() => setPreviewItem(null)}
+        book={previewItem}
+        onAddToCart={(item) => handleAddToCart(item)}
+      />
 
       <Footer />
     </main>

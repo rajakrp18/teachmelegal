@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import { IconSearch, IconGraduationCap, IconCalendar } from '@/components/Icons';
+import { uploadAdminAsset } from '@/lib/adminUploadClient';
 
 export default function AdminCoursesPage() {
   const [courses, setCourses] = useState([]);
@@ -39,27 +40,16 @@ export default function AdminCoursesPage() {
     else setUploadingImage(true);
 
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('folder', isPdf ? 'courses/documents' : 'courses/covers');
-
-      const res = await fetch('/api/admin/upload', {
-        method: 'POST',
-        body: formData
-      });
-      const data = await res.json();
-      if (data.success && data.url) {
-        if (isPdf) {
-          setForm(prev => ({ ...prev, driveUrl: data.url }));
-        } else {
-          setForm(prev => ({ ...prev, image: data.url }));
-        }
+      const folder = isPdf ? 'courses/documents' : 'courses/covers';
+      const uploadedUrl = await uploadAdminAsset(file, folder);
+      if (isPdf) {
+        setForm(prev => ({ ...prev, driveUrl: uploadedUrl }));
       } else {
-        alert(data.error || 'Failed to upload file.');
+        setForm(prev => ({ ...prev, image: uploadedUrl }));
       }
     } catch (err) {
       console.error('File upload error:', err);
-      alert('An error occurred during file upload.');
+      alert(err?.message || 'An error occurred during file upload.');
     } finally {
       if (isPdf) setUploadingPdf(false);
       else setUploadingImage(false);
@@ -362,9 +352,9 @@ export default function AdminCoursesPage() {
                                   rel="noopener noreferrer" 
                                   className="badge" 
                                   style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.25)', textDecoration: 'none', fontSize: '0.68rem', padding: '1px 6px' }}
-                                  title="Open Direct Google Drive Link"
+                                  title={course.driveUrl.startsWith('/api/uploads/') ? 'Open Uploaded PDF' : 'Open Direct Google Drive Link'}
                                 >
-                                  Drive Link ↗
+                                  {course.driveUrl.startsWith('/api/uploads/') ? 'PDF Material ↗' : 'Drive Link ↗'}
                                 </a>
                               )}
                             </div>
@@ -560,8 +550,18 @@ export default function AdminCoursesPage() {
                       />
                       <span style={{ fontSize: '0.7rem', color: 'var(--admin-text-sub)', marginTop: '2px', display: 'block' }}>
                         {form.driveUrl ? (
-                          <span style={{ color: 'var(--admin-gold)', fontWeight: 600 }}>
-                            ✓ File attached: {form.driveUrl.startsWith('/') ? form.driveUrl.split('/').pop() : 'External link configured'}
+                          <span style={{ color: 'var(--admin-gold)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span>
+                              ✓ File attached: {form.driveUrl.startsWith('/') ? form.driveUrl.split('/').pop() : 'External link configured'}
+                            </span>
+                            <a
+                              href={form.driveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: '#2563eb', textDecoration: 'underline' }}
+                            >
+                              Open File ↗
+                            </a>
                           </span>
                         ) : (
                           'Upload a course syllabus/PDF directly or paste a Drive/video link.'

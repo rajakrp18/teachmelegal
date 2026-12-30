@@ -22,7 +22,7 @@ import {
 import './account.css';
 
 export default function AccountPage() {
-  const { user, authLoaded, loginUser, logoutUser, enrolledCourses, orderHistory, updateUserProfile } = useCart();
+  const { user, authLoaded, sessionInfo, loginUser, logoutUser, refreshUserSession, enrolledCourses, orderHistory, updateUserProfile } = useCart();
   const [activeTab, setActiveTab] = useState('courses'); // 'courses', 'orders', 'settings'
   const [previewPdf, setPreviewPdf] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -510,6 +510,80 @@ export default function AccountPage() {
                 <IconCheckCircle size={16} />
               </button>
             </form>
+
+            <div className="session-security-divider" />
+
+            <div className="session-security-panel">
+              <div className="session-security-top">
+                <div>
+                  <h3 className="session-security-title">Session & Token Security</h3>
+                  <p className="session-security-sub">
+                    Active session lock is enforced: only one browser may stay signed in at a time, and inactive sessions auto-logout after 30 minutes.
+                  </p>
+                </div>
+                <span className="session-status-badge">
+                  {sessionInfo ? 'Single-Session Active' : 'Synchronizing'}
+                </span>
+              </div>
+
+              <div className="session-security-grid">
+                <div className="session-meta-box">
+                  <span className="session-meta-label">Tracked Session ID</span>
+                  <span className="session-meta-value mono">
+                    {sessionInfo?.sid ? `${sessionInfo.sid.slice(0, 14)}…` : 'Verified Cookie Session'}
+                  </span>
+                </div>
+                <div className="session-meta-box">
+                  <span className="session-meta-label">Access / Refresh Policy</span>
+                  <span className="session-meta-value">
+                    10m Access · 30m Idle Refresh
+                  </span>
+                </div>
+                <div className="session-meta-box">
+                  <span className="session-meta-label">Last Active</span>
+                  <span className="session-meta-value">
+                    {sessionInfo?.lastActivityAt
+                      ? new Date(sessionInfo.lastActivityAt).toLocaleString('en-IN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          day: '2-digit',
+                          month: 'short',
+                        })
+                      : 'Just now'}
+                  </span>
+                </div>
+                <div className="session-meta-box">
+                  <span className="session-meta-label">Auto-Logout Deadline</span>
+                  <span className="session-meta-value">
+                    {sessionInfo?.expiresAt
+                      ? new Date(sessionInfo.expiresAt).toLocaleString('en-IN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          day: '2-digit',
+                          month: 'short',
+                        })
+                      : '30 mins from last activity'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="session-security-actions">
+                <button
+                  type="button"
+                  className="btn-session-secondary"
+                  onClick={() => refreshUserSession?.()}
+                >
+                  Rotate Access &amp; Refresh Token
+                </button>
+                <button
+                  type="button"
+                  className="btn-session-danger"
+                  onClick={() => logoutUser?.()}
+                >
+                  Sign Out &amp; Release Session Lock
+                </button>
+              </div>
+            </div>
           </div>
         )}
 

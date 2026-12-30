@@ -6,7 +6,9 @@ import Navbar from '../../../components/Navbar';
 import Footer from '../../../components/Footer';
 import ChambersDeskNote from '../../../components/ChambersDeskNote';
 import { useCart } from '../../../context/CartContext';
-import { IconShoppingBag } from '../../../components/Icons';
+import { IconShoppingBag, IconEye } from '../../../components/Icons';
+import PdfPreviewModal from '../../../components/PdfPreviewModal';
+import { normalizeCatalogItem } from '../../../lib/catalogMerge';
 import './book-detail.css';
 
 export default function BookDetailPage() {
@@ -20,6 +22,7 @@ export default function BookDetailPage() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState(false);
+  const [showPdfPreview, setShowPdfPreview] = useState(false);
 
   // Review form state
   const [userName, setUserName] = useState('');
@@ -42,19 +45,21 @@ export default function BookDetailPage() {
         let foundBook = booksData?.success && Array.isArray(booksData.books)
           ? booksData.books.find(b => b.id === id || b._id === id)
           : null;
+        let sourceType = 'book';
 
         if (!foundBook) {
           const coursesRes = await fetch('/api/courses', { cache: 'no-store' }).catch(() => null);
           const coursesData = coursesRes ? await coursesRes.json().catch(() => null) : null;
           if (coursesData?.success && Array.isArray(coursesData.courses)) {
             foundBook = coursesData.courses.find(c => c.id === id || c._id === id) || null;
+            if (foundBook) sourceType = 'course';
           }
         }
 
         const reviewsData = await reviewsRes.json().catch(() => null);
         if (!active) return;
 
-        setBook(foundBook);
+        setBook(foundBook ? normalizeCatalogItem(foundBook, sourceType) : null);
         if (reviewsData?.success && Array.isArray(reviewsData.reviews)) {
           setReviews(reviewsData.reviews);
         }
@@ -159,17 +164,39 @@ export default function BookDetailPage() {
 
             <div className="detail-price-box">
               {book.originalPrice && <span className="detail-original-price">{book.originalPrice}</span>}
-              <span className="detail-sale-price">{book.salePrice}</span>
+              <span className="detail-sale-price">{book.salePrice || book.price}</span>
             </div>
 
             <p className="detail-description">
               {book.description || 'Structured law notes, key case laws, and exam revision material by Advocate Prashant Jha.'}
             </p>
 
-            <div className="detail-actions">
+            <div className="detail-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
               <button className="btn-add-to-cart-large" onClick={handleAdd}>
                 <IconShoppingBag size={18} /> {added ? '✓ Added to Cart' : 'Add to Cart'}
               </button>
+              {book.hasPdf && (
+                <button
+                  type="button"
+                  onClick={() => setShowPdfPreview(true)}
+                  style={{
+                    padding: '14px 22px',
+                    borderRadius: '999px',
+                    border: '1px solid rgba(207, 168, 86, 0.5)',
+                    background: 'rgba(207, 168, 86, 0.14)',
+                    color: '#cfa856',
+                    fontWeight: 700,
+                    fontSize: '0.95rem',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px'
+                  }}
+                >
+                  <IconEye size={18} />
+                  <span>Preview Material PDF</span>
+                </button>
+              )}
             </div>
 
             <div style={{ marginBottom: '26px' }}>
@@ -180,11 +207,18 @@ export default function BookDetailPage() {
 
             <div className="detail-meta">
               <p><strong>Author:</strong> {book.author || 'Adv. Prashant Jha'}</p>
-              <p><strong>Format:</strong> Digital PDF</p>
+              <p><strong>Format:</strong> {book.hasPdf ? 'Digital PDF (Attached)' : 'Digital PDF'}</p>
               <p><strong>Access:</strong> Lifetime</p>
             </div>
           </div>
         </div>
+
+        <PdfPreviewModal
+          isOpen={showPdfPreview}
+          onClose={() => setShowPdfPreview(false)}
+          book={book}
+          onAddToCart={handleAdd}
+        />
       </section>
 
       {/* Ratings & Reviews Section */}

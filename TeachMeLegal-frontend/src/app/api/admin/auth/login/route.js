@@ -2,12 +2,17 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import {
   ADMIN_COOKIE_NAME,
+  ADMIN_REFRESH_COOKIE_NAME,
+  attachAdminAuthCookies,
+  extractAdminSidFromCookies,
+  getAdminCredFingerprint,
   getAdminCredentials,
-  getAdminCookieOptions,
-  signAdminSession
+  signAdminRefreshToken,
+  signAdminSession,
 } from '../../../../../lib/adminAuth';
 import { findUserByEmail, verifyPassword } from '../../../../../lib/usersStore';
 import { checkRateLimit, clearRateLimit, getClientIp, recordRateLimitHit } from '../../../../../lib/rateLimit';
+import { issueTrackedSession, sanitizeSessionSummary } from '../../../../../lib/sessionRegistry';
 
 function safeStringEqual(a, b) {
   const hashA = crypto.createHash('sha256').update(String(a)).digest();
@@ -20,7 +25,8 @@ export const revalidate = 0;
 
 export async function POST(request) {
   try {
-    const rateKey = `admin-login:${getClientIp(request)}`;
+    const ip = getClientIp(request);
+    const rateKey = `admin-login:${ip}`;
     const rateStatus = checkRateLimit(rateKey, 10, 15 * 60 * 1000);
     if (!rateStatus.allowed) {
       return NextResponse.json(
@@ -81,18 +87,62 @@ export async function POST(request) {
     }
 
     clearRateLimit(rateKey);
-    const token = await signAdminSession(authenticatedAdmin);
-    const response = NextResponse.json({
-      success: true,
-      admin: { email: authenticatedAdmin.email, name: authenticatedAdmin.name, role: 'ADMIN' }
+
+    const credVersion = await getAdminCredFingerprint(
+      authenticatedAdmin.email,
+      authenticatedAdmin.passwordMaterial
+    );
+    const existingSid = await extractAdminSidFromCookies(
+      request.cookies.get(ADMIN_COOKIE_NAME)?.value,
+      request.cookies.get(ADMIN_REFRESH_COOKIE_NAME)?.value
+    );
+
+    const trackedResult = await issueTrackedSession({
+      scope: 'ADMIN',
+      email: authenticatedAdmin.email,
+      name: authenticatedAdmin.name,
+      credVersion,
+      userAgent: request.headers.get('user-agent') || '',
+      ip,
+      existingSid,
     });
 
-    response.cookies.set(ADMIN_COOKIE_NAME, token, getAdminCookieOptions(request));
+    if (trackedResult.blocked) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'SESSION_ACTIVE_ELSEWHERE',
+          error:
+            'This administrator account is currently signed in on another browser or device. Sign out from that active session first, or try again after 30 minutes of inactivity.',
+        },
+        { status: 409 }
+      );
+    }
+
+    const [accessToken, refreshToken] = await Promise.all([
+      signAdminSession({
+        ...authenticatedAdmin,
+        sid: trackedResult.session.sid,
+      }),
+      signAdminRefreshToken({
+        ...authenticatedAdmin,
+        sid: trackedResult.session.sid,
+        rawRefreshSecret: trackedResult.rawRefreshSecret,
+      }),
+    ]);
+
+    const response = NextResponse.json({
+      success: true,
+      admin: { email: authenticatedAdmin.email, name: authenticatedAdmin.name, role: 'ADMIN' },
+      session: sanitizeSessionSummary(trackedResult.session),
+    });
+
+    await attachAdminAuthCookies(response, request, { accessToken, refreshToken });
     return response;
   } catch (error) {
     console.error('Admin login error:', error);
     return NextResponse.json(
-      { success: false, error: 'Authentication failed.' },
+      { success: false, error: 'Authentication service error.' },
       { status: 500 }
     );
   }

@@ -77,7 +77,7 @@ export default function SignupPage() {
       }
 
       // Log user in automatically with their newly set password
-      loginUser(data.user, data.enrolledCourses || [], data.orderHistory || []);
+      loginUser(data.user, data.enrolledCourses || [], data.orderHistory || [], data.session || null);
       setSuccess(true);
     } catch (err) {
       console.error('Signup error:', err);

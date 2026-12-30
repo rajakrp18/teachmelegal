@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PdfPreviewModal from './PdfPreviewModal';
 import { IconBookOpen, IconEye, IconArrowUpRight } from './Icons';
+import { useCart } from '../context/CartContext';
+import { mergeCoursesAndBooks } from '../lib/catalogMerge';
 import './Courses.css';
 
 const REAL_BOOKS = [
@@ -77,24 +79,29 @@ const REAL_BOOKS = [
 const Courses = () => {
   const [courses, setCourses] = useState(REAL_BOOKS);
   const [selectedBookForPreview, setSelectedBookForPreview] = useState(null);
-  const { addToCart, setIsCartOpen } = require('../context/CartContext').useCart();
+  const { addToCart, setIsCartOpen } = useCart();
 
   React.useEffect(() => {
-    async function loadBooks() {
+    let active = true;
+    async function loadCatalog() {
       try {
-        const res = await fetch('/api/books');
-        const data = await res.json();
-        if (data.success && data.books && data.books.length > 0) {
-          const mapped = data.books.slice(0, 6).map(b => ({
-            id: b.id || b._id,
-            title: b.title,
-            category: (b.category || 'EXAM MATERIAL').toUpperCase(),
-            type: 'Book',
-            image: b.image || '/books/money-laundering-act-2002.png',
-            price: b.originalPrice || '₹299',
-            salePrice: b.salePrice || '₹99',
-            numericPrice: b.numericPrice || 99,
-            description: b.description || 'Structured law notes and exam revision chart by Advocate Prashant Jha.'
+        const [coursesRes, booksRes] = await Promise.all([
+          fetch('/api/courses', { cache: 'no-store' }),
+          fetch('/api/books', { cache: 'no-store' }),
+        ]);
+        const coursesData = coursesRes.ok ? await coursesRes.json().catch(() => null) : null;
+        const booksData = booksRes.ok ? await booksRes.json().catch(() => null) : null;
+        const combined = mergeCoursesAndBooks(
+          coursesData?.courses || [],
+          booksData?.books || []
+        );
+        if (active && combined.length > 0) {
+          const mapped = combined.slice(0, 6).map((item) => ({
+            ...item,
+            category: String(item.category || 'COURSE').toUpperCase(),
+            description:
+              item.description ||
+              'Structured law notes and exam revision chart by Advocate Prashant Jha.',
           }));
           setCourses(mapped);
         }
@@ -102,7 +109,10 @@ const Courses = () => {
         // Fallback to real static books list
       }
     }
-    loadBooks();
+    loadCatalog();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleAddToCart = (course) => {
@@ -161,7 +171,7 @@ const Courses = () => {
                       }}
                     >
                       <span className="sample-icon-wrap"><IconEye size={12} /></span>
-                      <span>Sample PDF</span>
+                      <span>{item.hasPdf ? 'View PDF' : 'Sample PDF'}</span>
                     </button>
                   </div>
 
@@ -173,7 +183,7 @@ const Courses = () => {
                     <div className="card-footer-action">
                       <div className="price-tag">
                         <strong>{item.salePrice || item.price}</strong>
-                        {item.salePrice && <span className="original-price">{item.price}</span>}
+                        {item.originalPrice && <span className="original-price">{item.originalPrice}</span>}
                       </div>
 
                       <button 

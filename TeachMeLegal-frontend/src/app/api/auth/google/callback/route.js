@@ -1,16 +1,20 @@
 import { NextResponse } from 'next/server';
 import {
   GOOGLE_OAUTH_STATE_COOKIE,
-  attachUserSessionCookie,
+  attachUserAuthCookies,
   constantTimeEqualStrings,
+  extractUserSidFromRequest,
   getGoogleOAuthConfig,
+  getUserCredVersion,
 } from '../../../../../lib/userAuth';
 import {
   buildSessionCookieOptions,
   sanitizeRedirectPath,
   verifyHmacPayload,
 } from '../../../../../lib/sessionToken';
-import { upsertGoogleUser } from '../../../../../lib/usersStore';
+import { findUserByEmail, upsertGoogleUser } from '../../../../../lib/usersStore';
+import { getClientIp } from '../../../../../lib/rateLimit';
+import { issueTrackedSession } from '../../../../../lib/sessionRegistry';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -88,10 +92,33 @@ export async function GET(request) {
       googleId: profile.sub || '',
     });
 
+    const liveUser = findUserByEmail(user.email) || user;
+    const credVersion = await getUserCredVersion(liveUser);
+    const existingSid = await extractUserSidFromRequest(request);
+    const trackedResult = await issueTrackedSession({
+      scope: 'USER',
+      email: liveUser.email,
+      name: liveUser.name,
+      credVersion,
+      userAgent: request.headers.get('user-agent') || '',
+      ip: getClientIp(request),
+      existingSid,
+    });
+
+    if (trackedResult.blocked) {
+      return redirectWithAuthError(origin, request, fromPath, 'session_active_elsewhere');
+    }
+
     const nextPath = sanitizeRedirectPath(verifiedState.next, '/account');
     const response = NextResponse.redirect(`${origin}${nextPath}`);
     response.cookies.set(GOOGLE_OAUTH_STATE_COOKIE, '', buildSessionCookieOptions(request, 0));
-    await attachUserSessionCookie(response, request, user);
+    await attachUserAuthCookies(
+      response,
+      request,
+      liveUser,
+      trackedResult.session.sid,
+      trackedResult.rawRefreshSecret
+    );
     return response;
   } catch (err) {
     console.error('Google OAuth callback exception:', err);

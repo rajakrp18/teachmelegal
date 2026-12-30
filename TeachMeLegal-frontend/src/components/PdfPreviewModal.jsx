@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IconBookOpen, IconShoppingBag } from './Icons';
+import { IconBookOpen, IconShoppingBag, IconArrowUpRight } from './Icons';
+import { resolvePdfViewUrl } from '../lib/catalogMerge';
 import './PdfPreviewModal.css';
 
 const SAMPLE_PAGES = [
@@ -28,16 +29,25 @@ const SAMPLE_PAGES = [
   }
 ];
 
-export default function PdfPreviewModal({ isOpen, onClose, book, onAddToCart }) {
+export default function PdfPreviewModal({ isOpen, pdfUrl, title, onClose, book, onAddToCart }) {
   const [currentPage, setCurrentPage] = useState(0);
   const [mounted, setMounted] = useState(false);
+
+  const resolvedTitle = book?.title || title || 'Course & Study Material PDF';
+  const rawMaterialUrl = String(pdfUrl || book?.driveUrl || book?.pdfUrl || '').trim();
+  const embedPdfUrl = resolvePdfViewUrl(rawMaterialUrl);
+  const modalOpen = Boolean(isOpen || pdfUrl);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (isOpen) {
+    setCurrentPage(0);
+  }, [rawMaterialUrl, resolvedTitle]);
+
+  useEffect(() => {
+    if (modalOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -45,9 +55,9 @@ export default function PdfPreviewModal({ isOpen, onClose, book, onAddToCart }) 
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, [modalOpen]);
 
-  if (!mounted || !isOpen || !book) return null;
+  if (!mounted || !modalOpen) return null;
 
   const sample = SAMPLE_PAGES[currentPage];
 
@@ -67,61 +77,91 @@ export default function PdfPreviewModal({ isOpen, onClose, book, onAddToCart }) 
             <div className="pdf-book-meta">
               <span className="pdf-badge">
                 <IconBookOpen size={14} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '5px' }} />
-                Free Sample Preview
+                {embedPdfUrl ? 'Course / Study PDF' : 'Free Sample Preview'}
               </span>
-              <h3>{book.title}</h3>
+              <h3>{resolvedTitle}</h3>
             </div>
             <button className="pdf-close-btn" onClick={onClose}>✕</button>
           </div>
 
           {/* Book Viewer Canvas */}
-          <div className="pdf-viewer-canvas">
-            <div className="pdf-page-paper">
-              <div className="pdf-paper-header">
-                <span>Page {sample.page} of {SAMPLE_PAGES.length} (Sample)</span>
-                <span className="pdf-chapter-tag">{sample.title}</span>
+          <div className={`pdf-viewer-canvas ${embedPdfUrl ? 'has-embed' : ''}`}>
+            {embedPdfUrl ? (
+              <iframe
+                src={embedPdfUrl}
+                title={resolvedTitle}
+                className="pdf-embed-frame"
+                allow="autoplay"
+              />
+            ) : (
+              <div className="pdf-page-paper">
+                <div className="pdf-paper-header">
+                  <span>Page {sample.page} of {SAMPLE_PAGES.length} (Sample)</span>
+                  <span className="pdf-chapter-tag">{sample.title}</span>
+                </div>
+                <div className="pdf-paper-body">
+                  <pre>{sample.content}</pre>
+                </div>
+                <div className="pdf-paper-watermark">TeachMeLegal Preview</div>
               </div>
-              <div className="pdf-paper-body">
-                <pre>{sample.content}</pre>
-              </div>
-              <div className="pdf-paper-watermark">TeachMeLegal Preview</div>
-            </div>
+            )}
           </div>
 
           {/* Modal Controls & Footer */}
           <div className="pdf-modal-footer">
-            <div className="pdf-nav-controls">
-              <button 
-                className="btn btn-outline btn-sm"
-                disabled={currentPage === 0}
-                onClick={() => setCurrentPage(prev => prev - 1)}
-              >
-                ← Previous Page
-              </button>
-              <span className="pdf-page-indicator">
-                {currentPage + 1} / {SAMPLE_PAGES.length}
-              </span>
-              <button 
-                className="btn btn-outline btn-sm"
-                disabled={currentPage === SAMPLE_PAGES.length - 1}
-                onClick={() => setCurrentPage(prev => prev + 1)}
-              >
-                Next Page →
-              </button>
-            </div>
+            {embedPdfUrl ? (
+              <div className="pdf-nav-controls">
+                <a
+                  href={rawMaterialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline btn-sm"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <span>Open / Download PDF</span>
+                  <IconArrowUpRight size={14} />
+                </a>
+              </div>
+            ) : (
+              <div className="pdf-nav-controls">
+                <button 
+                  className="btn btn-outline btn-sm"
+                  disabled={currentPage === 0}
+                  onClick={() => setCurrentPage(prev => prev - 1)}
+                >
+                  ← Previous Page
+                </button>
+                <span className="pdf-page-indicator">
+                  {currentPage + 1} / {SAMPLE_PAGES.length}
+                </span>
+                <button 
+                  className="btn btn-outline btn-sm"
+                  disabled={currentPage === SAMPLE_PAGES.length - 1}
+                  onClick={() => setCurrentPage(prev => prev + 1)}
+                >
+                  Next Page →
+                </button>
+              </div>
+            )}
 
             <div className="pdf-action-controls">
-              <button 
-                className="btn btn-primary"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-                onClick={() => {
-                  onAddToCart(book);
-                  onClose();
-                }}
-              >
-                <IconShoppingBag size={16} />
-                <span>Unlock Full Book ({book.salePrice || book.price || '₹99'})</span>
-              </button>
+              {book && onAddToCart ? (
+                <button 
+                  className="btn btn-primary"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                  onClick={() => {
+                    onAddToCart(book);
+                    onClose();
+                  }}
+                >
+                  <IconShoppingBag size={16} />
+                  <span>Unlock Full Material ({book.salePrice || book.price || '₹99'})</span>
+                </button>
+              ) : (
+                <button className="btn btn-outline btn-sm" onClick={onClose}>
+                  Close Viewer
+                </button>
+              )}
             </div>
           </div>
         </motion.div>

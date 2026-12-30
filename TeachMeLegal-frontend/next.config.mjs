@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   ...(process.env.BUILD_STANDALONE === 'true' ? { output: 'standalone' } : {}),
+  experimental: {
+    proxyClientMaxBodySize: '50mb',
+  },
   images: {
     unoptimized: true,
     remotePatterns: [

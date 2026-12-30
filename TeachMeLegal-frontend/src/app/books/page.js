@@ -5,7 +5,9 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import ChambersDeskNote from '../../components/ChambersDeskNote';
 import { useCart } from '../../context/CartContext';
-import { IconSearch } from '../../components/Icons';
+import { IconSearch, IconEye } from '../../components/Icons';
+import PdfPreviewModal from '../../components/PdfPreviewModal';
+import { normalizeCatalogItem } from '../../lib/catalogMerge';
 import './books.css';
 
 const DEFAULT_BOOKS = [
@@ -147,6 +149,7 @@ export default function BooksPage() {
   const [maxSliderPrice, setMaxSliderPrice] = useState(199);
   const [priceRange, setPriceRange] = useState(199);
   const [addedIds, setAddedIds] = useState([]);
+  const [previewBook, setPreviewBook] = useState(null);
 
   useEffect(() => {
     async function loadBooks() {
@@ -154,7 +157,9 @@ export default function BooksPage() {
         const res = await fetch('/api/books', { cache: 'no-store' });
         const data = await res.json();
         if (data.success && data.books && data.books.length > 0) {
-          const activeItems = data.books.filter(b => b.active !== false);
+          const activeItems = data.books
+            .filter(b => b.active !== false)
+            .map(b => normalizeCatalogItem(b, 'book'));
           setBooksList(activeItems);
           const highest = Math.max(199, ...activeItems.map(getBookNumericPrice));
           setMaxSliderPrice(highest);
@@ -338,6 +343,32 @@ export default function BooksPage() {
                             </h3>
                           </Link>
 
+                          {book.hasPdf && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewBook(book)}
+                              style={{
+                                width: '100%',
+                                marginBottom: '8px',
+                                padding: '7px 12px',
+                                borderRadius: '10px',
+                                border: '1px solid rgba(207, 168, 86, 0.45)',
+                                background: 'rgba(207, 168, 86, 0.12)',
+                                color: '#cfa856',
+                                fontSize: '0.8rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '6px'
+                              }}
+                            >
+                              <IconEye size={14} />
+                              <span>Preview Material PDF</span>
+                            </button>
+                          )}
+
                           <button
                             type="button"
                             className={`btn-add-cart-main ${isAdded ? 'added' : ''}`}
@@ -378,6 +409,13 @@ export default function BooksPage() {
           </div>
         </div>
       </section>
+
+      <PdfPreviewModal
+        isOpen={Boolean(previewBook)}
+        onClose={() => setPreviewBook(null)}
+        book={previewBook}
+        onAddToCart={(item) => handleAddToCart(item)}
+      />
 
       <Footer />
     </main>

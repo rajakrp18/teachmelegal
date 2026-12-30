@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server';
 import { createUser, findUserByEmail } from '../../../../lib/usersStore';
-import { attachUserSessionCookie } from '../../../../lib/userAuth';
+import { attachUserAuthCookies, getUserCredVersion } from '../../../../lib/userAuth';
 import { checkRateLimit, getClientIp, recordRateLimitHit } from '../../../../lib/rateLimit';
+import { issueTrackedSession, sanitizeSessionSummary } from '../../../../lib/sessionRegistry';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function POST(request) {
   try {
-    const rateKey = `student-signup:${getClientIp(request)}`;
+    const ip = getClientIp(request);
+    const rateKey = `student-signup:${ip}`;
     const rateStatus = checkRateLimit(rateKey, 10, 15 * 60 * 1000);
     if (!rateStatus.allowed) {
       return NextResponse.json(
@@ -44,14 +46,34 @@ export async function POST(request) {
     });
 
     const liveUser = findUserByEmail(user.email) || user;
+    const credVersion = await getUserCredVersion(liveUser);
+    const trackedResult = await issueTrackedSession({
+      scope: 'USER',
+      email: liveUser.email,
+      name: liveUser.name,
+      credVersion,
+      userAgent: request.headers.get('user-agent') || '',
+      ip,
+    });
+
     const response = NextResponse.json({
       success: true,
       message: 'Account created successfully',
       user,
       enrolledCourses: [],
-      orderHistory: []
+      orderHistory: [],
+      session: sanitizeSessionSummary(trackedResult.session),
     }, { status: 201 });
-    await attachUserSessionCookie(response, request, liveUser);
+
+    if (!trackedResult.blocked && trackedResult.session) {
+      await attachUserAuthCookies(
+        response,
+        request,
+        liveUser,
+        trackedResult.session.sid,
+        trackedResult.rawRefreshSecret
+      );
+    }
     return response;
 
   } catch (error) {

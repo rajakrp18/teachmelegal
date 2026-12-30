@@ -1,5 +1,10 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import {
+  useInactivityGuard,
+  DEFAULT_INACTIVITY_LIMIT_MS,
+  DEFAULT_REFRESH_INTERVAL_MS,
+} from '../lib/useInactivityGuard';
 
 const CartContext = createContext();
 
@@ -7,13 +12,17 @@ export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [sessionInfo, setSessionInfo] = useState(null);
   const [authLoaded, setAuthLoaded] = useState(false);
   const [enrolledCourses, setEnrolledCourses] = useState([]);
   const [orderHistory, setOrderHistory] = useState([]);
 
   // Authentication & State Handlers
-  const loginUser = useCallback((userData, courses = [], orders = []) => {
+  const loginUser = useCallback((userData, courses = [], orders = [], sessionData = undefined) => {
     setUser(userData);
+    if (sessionData !== undefined) {
+      setSessionInfo(sessionData);
+    }
     try {
       localStorage.setItem('tml_user', JSON.stringify(userData));
 
@@ -87,12 +96,14 @@ export function CartProvider({ children }) {
         if (res.ok && active) {
           const data = await res.json();
           if (data?.authenticated && data.user) {
-            loginUser(data.user, data.enrolledCourses || [], data.orderHistory || []);
+            loginUser(data.user, data.enrolledCourses || [], data.orderHistory || [], data.session || null);
           } else {
             setUser(null);
+            setSessionInfo(null);
             setEnrolledCourses([]);
             setOrderHistory([]);
             localStorage.removeItem('tml_user');
+            localStorage.removeItem('tml_user_last_activity');
           }
         }
       } catch (err) {
@@ -179,17 +190,54 @@ export function CartProvider({ children }) {
   const discountAmount = hasDiscount ? rawSubtotal * 0.1 : 0;
   const finalTotal = rawSubtotal - discountAmount;
 
-  const logoutUser = useCallback(() => {
+  const logoutUser = useCallback((options = {}) => {
     setUser(null);
+    setSessionInfo(null);
     setEnrolledCourses([]);
     setOrderHistory([]);
     try {
       localStorage.removeItem('tml_user');
+      localStorage.removeItem('tml_user_last_activity');
     } catch (err) {
       console.error('Error removing user session:', err);
     }
     fetch('/api/auth/logout', { method: 'POST', keepalive: true }).catch(() => {});
+
+    if (options?.redirectOnTimeout && typeof window !== 'undefined') {
+      const p = window.location.pathname;
+      if (p.startsWith('/account') || p.startsWith('/checkout')) {
+        window.location.assign('/login?authError=session_timeout');
+      }
+    }
   }, []);
+
+  const refreshUserSession = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth/refresh', { method: 'POST', cache: 'no-store' });
+      if (res.status === 401) {
+        return false;
+      }
+      if (!res.ok) return true;
+      const data = await res.json();
+      if (data?.success && data.session) {
+        setSessionInfo(data.session);
+      }
+      return true;
+    } catch {
+      return true;
+    }
+  }, []);
+
+  useInactivityGuard({
+    enabled: authLoaded && Boolean(user?.email),
+    storageKey: 'tml_user_last_activity',
+    sessionKey: sessionInfo?.sid || user?.email || '',
+    serverLastActivityAt: sessionInfo?.lastActivityAt || null,
+    inactivityLimitMs: sessionInfo?.inactivityLimitMs || DEFAULT_INACTIVITY_LIMIT_MS,
+    refreshIntervalMs: DEFAULT_REFRESH_INTERVAL_MS,
+    onRefresh: refreshUserSession,
+    onTimeout: () => logoutUser({ redirectOnTimeout: true }),
+  });
 
   const updateUserProfile = useCallback((updatedUser) => {
     setUser((prev) => {
@@ -263,11 +311,13 @@ export function CartProvider({ children }) {
         discountAmount,
         finalTotal,
         user,
+        sessionInfo,
         authLoaded,
         enrolledCourses,
         orderHistory,
         loginUser,
         logoutUser,
+        refreshUserSession,
         updateUserProfile,
         addOrderAndEnroll
       }}

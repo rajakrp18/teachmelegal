@@ -7,12 +7,18 @@ import {
   sha256ShortFingerprint,
   safeAsciiEqual,
 } from './sessionToken';
+import {
+  ACCESS_TOKEN_TTL_MS,
+  INACTIVITY_TIMEOUT_MS,
+  validateTrackedSession,
+  verifyAndRotateRefreshSession,
+} from './sessionRegistry';
 import { findUserByEmail } from './usersStore';
 
 export const USER_COOKIE_NAME = 'tml_user_session';
+export const USER_REFRESH_COOKIE_NAME = 'tml_user_refresh';
 export const GOOGLE_OAUTH_STATE_COOKIE = 'tml_google_oauth_state';
 
-const USER_SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
 export const OAUTH_STATE_DURATION_SEC = 600; // 10 minutes
 
 export function getGoogleOAuthConfig(request) {
@@ -34,61 +40,149 @@ export async function getUserCredVersion(user) {
   return sha256ShortFingerprint(`user:${String(user?.email || '').trim().toLowerCase()}:${material}`);
 }
 
-export async function signUserSession(user) {
+export async function signUserAccessToken(user, sid) {
   const credVer = await getUserCredVersion(user);
   return signHmacPayload(
     {
+      sid,
       id: user.id,
       email: String(user.email || '').trim().toLowerCase(),
       role: 'USER_SESSION',
       credVer,
+      typ: 'access',
     },
-    USER_SESSION_DURATION_MS
+    ACCESS_TOKEN_TTL_MS
+  );
+}
+
+export async function signUserRefreshToken(user, sid, rawRefreshSecret) {
+  const credVer = await getUserCredVersion(user);
+  return signHmacPayload(
+    {
+      sid,
+      id: user.id,
+      email: String(user.email || '').trim().toLowerCase(),
+      role: 'USER_REFRESH',
+      credVer,
+      rtok: rawRefreshSecret,
+      typ: 'refresh',
+    },
+    INACTIVITY_TIMEOUT_MS
   );
 }
 
 export async function verifyUserSession(token) {
   const payload = await verifyHmacPayload(token);
-  if (!payload || payload.role !== 'USER_SESSION' || !payload.email || !payload.credVer) {
+  if (!payload || payload.role !== 'USER_SESSION' || !payload.email || !payload.credVer || !payload.sid) {
     return null;
   }
   return payload;
 }
 
 /**
- * Verify request cookie against live user store and credential version.
+ * Verify student request cookie(s) against live user store and tracked session registry.
+ * Supports seamless validation via Refresh Token when Access Token expired within 30m idle window.
  */
-export async function verifyAuthenticatedStudentRequest(request) {
-  const token = request?.cookies?.get(USER_COOKIE_NAME)?.value;
-  const session = await verifyUserSession(token);
-  if (!session) return null;
+export async function verifyAuthenticatedStudentRequest(request, { touch = false } = {}) {
+  const accessToken = request?.cookies?.get(USER_COOKIE_NAME)?.value;
+  const refreshToken = request?.cookies?.get(USER_REFRESH_COOKIE_NAME)?.value;
 
-  const user = findUserByEmail(session.email);
-  if (!user) return null;
-
-  const expectedVer = await getUserCredVersion(user);
-  if (!safeAsciiEqual(session.credVer, expectedVer)) {
-    return null;
+  const accessPayload = await verifyUserSession(accessToken);
+  if (accessPayload) {
+    const user = findUserByEmail(accessPayload.email);
+    if (user) {
+      const expectedVer = await getUserCredVersion(user);
+      if (safeAsciiEqual(accessPayload.credVer, expectedVer)) {
+        const tracked = validateTrackedSession({
+          scope: 'USER',
+          sid: accessPayload.sid,
+          credVersion: expectedVer,
+          touch,
+        });
+        if (tracked) {
+          return { session: accessPayload, user, tracked, viaRefresh: false };
+        }
+      }
+    }
   }
 
-  return { session, user };
+  if (refreshToken) {
+    const refreshPayload = await verifyHmacPayload(refreshToken);
+    if (
+      refreshPayload &&
+      refreshPayload.role === 'USER_REFRESH' &&
+      refreshPayload.sid &&
+      refreshPayload.email &&
+      refreshPayload.rtok
+    ) {
+      const user = findUserByEmail(refreshPayload.email);
+      if (user) {
+        const expectedVer = await getUserCredVersion(user);
+        if (safeAsciiEqual(refreshPayload.credVer, expectedVer)) {
+          const rotated = await verifyAndRotateRefreshSession({
+            scope: 'USER',
+            sid: refreshPayload.sid,
+            rawRefreshSecret: refreshPayload.rtok,
+            credVersion: expectedVer,
+            rotate: touch,
+            touch,
+          });
+          if (rotated.valid) {
+            return {
+              session: {
+                sid: refreshPayload.sid,
+                id: user.id,
+                email: user.email,
+                role: 'USER_SESSION',
+                credVer: expectedVer,
+              },
+              user,
+              tracked: rotated.session,
+              viaRefresh: true,
+              nextRawRefreshSecret: rotated.rawRefreshSecret,
+            };
+          }
+        }
+      }
+    }
+  }
+
+  return null;
 }
 
-export async function attachUserSessionCookie(response, request, user) {
-  if (!user || !user.email) return response;
+export async function attachUserAuthCookies(response, request, user, sid, rawRefreshSecret) {
+  if (!user || !user.email || !sid || !rawRefreshSecret) return response;
   const liveUser = findUserByEmail(user.email) || user;
-  const token = await signUserSession(liveUser);
+  const [accessToken, refreshToken] = await Promise.all([
+    signUserAccessToken(liveUser, sid),
+    signUserRefreshToken(liveUser, sid, rawRefreshSecret),
+  ]);
+
   response.cookies.set(
     USER_COOKIE_NAME,
-    token,
-    buildSessionCookieOptions(request, Math.floor(USER_SESSION_DURATION_MS / 1000))
+    accessToken,
+    buildSessionCookieOptions(request, Math.floor(ACCESS_TOKEN_TTL_MS / 1000))
+  );
+  response.cookies.set(
+    USER_REFRESH_COOKIE_NAME,
+    refreshToken,
+    buildSessionCookieOptions(request, Math.floor(INACTIVITY_TIMEOUT_MS / 1000))
   );
   return response;
 }
 
 export function clearUserSessionCookie(response, request) {
   response.cookies.set(USER_COOKIE_NAME, '', buildSessionCookieOptions(request, 0));
+  response.cookies.set(USER_REFRESH_COOKIE_NAME, '', buildSessionCookieOptions(request, 0));
   return response;
+}
+
+export async function extractUserSidFromRequest(request) {
+  const accessPayload = await verifyHmacPayload(request?.cookies?.get(USER_COOKIE_NAME)?.value);
+  if (accessPayload?.sid && accessPayload.role === 'USER_SESSION') return accessPayload.sid;
+  const refreshPayload = await verifyHmacPayload(request?.cookies?.get(USER_REFRESH_COOKIE_NAME)?.value);
+  if (refreshPayload?.sid && refreshPayload.role === 'USER_REFRESH') return refreshPayload.sid;
+  return '';
 }
 
 export function constantTimeEqualStrings(a, b) {
