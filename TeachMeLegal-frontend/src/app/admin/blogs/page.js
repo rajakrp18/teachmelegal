@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { IconSearch, IconBlog, IconCalendar } from '@/components/Icons';
+import AdminRowActions from '@/components/AdminRowActions';
 
 export default function AdminBlogsPage() {
   const [blogs, setBlogs] = useState([]);
@@ -146,7 +147,7 @@ export default function AdminBlogsPage() {
                   <th>Published Date</th>
                   <th>Views</th>
                   <th>Status</th>
-                  <th>Actions</th>
+                  <th style={{ textAlign: 'center' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,18 +195,14 @@ export default function AdminBlogsPage() {
                           {post.published ? '● Published' : '○ Draft'}
                         </button>
                       </td>
-                      <td>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <Link href={`/blog/${post.slug}`} target="_blank" rel="noreferrer" className="admin-btn admin-btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
-                            View ↗
-                          </Link>
-                          <Link href={`/admin/blogs/edit/${post.id}`} className="admin-btn admin-btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
-                            Edit
-                          </Link>
-                          <button onClick={() => handleDelete(post.id, post.title)} className="admin-btn admin-btn-danger" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
-                            Delete
-                          </button>
-                        </div>
+                      <td style={{ textAlign: 'center' }}>
+                        <AdminRowActions
+                          viewHref={`/blog/${post.slug}`}
+                          viewLabel="View ↗"
+                          editHref={`/admin/blogs/edit/${post.id}`}
+                          onDelete={() => handleDelete(post.id, post.title)}
+                          itemTitle={post.title || 'article'}
+                        />
                       </td>
                     </tr>
                   ))

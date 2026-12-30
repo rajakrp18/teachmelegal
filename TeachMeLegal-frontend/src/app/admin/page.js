@@ -10,6 +10,7 @@ import {
   IconArrowUpRight,
   IconSparkles
 } from '@/components/Icons';
+import AdminRowActions from '@/components/AdminRowActions';
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
@@ -163,7 +164,7 @@ export default function AdminDashboardPage() {
                   <th>Date</th>
                   <th>Views</th>
                   <th>Status</th>
-                  <th>Actions</th>
+                  <th style={{ textAlign: 'center' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -206,24 +207,13 @@ export default function AdminDashboardPage() {
                           {post.published !== false ? 'Published' : 'Draft'}
                         </span>
                       </td>
-                      <td>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <Link 
-                            href={`/blog/${post.slug || ''}`} 
-                            target="_blank" 
-                            className="admin-btn admin-btn-secondary" 
-                            style={{ padding: '5px 12px', fontSize: '0.78rem' }}
-                          >
-                            Live ↗
-                          </Link>
-                          <Link 
-                            href={`/admin/blogs/edit/${post.id}`} 
-                            className="admin-btn admin-btn-primary" 
-                            style={{ padding: '5px 12px', fontSize: '0.78rem' }}
-                          >
-                            Edit
-                          </Link>
-                        </div>
+                      <td style={{ textAlign: 'center' }}>
+                        <AdminRowActions
+                          viewHref={`/blog/${post.slug || ''}`}
+                          viewLabel="Live ↗"
+                          editHref={`/admin/blogs/edit/${post.id}`}
+                          itemTitle={post.title || 'article'}
+                        />
                       </td>
                     </tr>
                   ))

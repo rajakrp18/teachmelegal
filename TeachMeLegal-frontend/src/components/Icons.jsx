@@ -903,3 +903,46 @@ export function IconFilter({ size = 16, className = "" }) {
     </svg>
   );
 }
+
+export function IconPen({ size = 15, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M17.3 3.7a1.85 1.85 0 0 1 2.6 2.6L7.3 18.9l-4.1 1.5 1.5-4.1L17.3 3.7Z" />
+      <path d="m14.8 6.2 2.6 2.6" />
+    </svg>
+  );
+}
+
+export function IconBin({ size = 15, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M4.5 6.5h15" />
+      <path d="M9.25 6.5V4.75A1.25 1.25 0 0 1 10.5 3.5h3a1.25 1.25 0 0 1 1.25 1.25V6.5" />
+      <path d="M6.5 6.5 7.45 18.9A1.6 1.6 0 0 0 9.05 20.5h5.9a1.6 1.6 0 0 0 1.6-1.6L17.5 6.5" />
+      <path d="M10.25 10.5v5.75" />
+      <path d="M13.75 10.5v5.75" />
+    </svg>
+  );
+}

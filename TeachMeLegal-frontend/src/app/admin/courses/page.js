@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { IconSearch, IconGraduationCap, IconCalendar } from '@/components/Icons';
 import { uploadAdminAsset } from '@/lib/adminUploadClient';
+import AdminRowActions from '@/components/AdminRowActions';
 
 export default function AdminCoursesPage() {
   const [courses, setCourses] = useState([]);
@@ -312,7 +313,7 @@ export default function AdminCoursesPage() {
                   <th style={{ minWidth: '100px' }}>Students</th>
                   <th style={{ minWidth: '70px' }}>Rating</th>
                   <th style={{ minWidth: '85px' }}>Status</th>
-                  <th style={{ minWidth: '120px', textAlign: 'center' }}>Actions</th>
+                  <th style={{ width: '104px', textAlign: 'center' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -381,14 +382,11 @@ export default function AdminCoursesPage() {
                         </span>
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <div style={{ display: 'inline-flex', gap: '6px' }}>
-                          <button onClick={() => openEditModal(course)} className="admin-btn admin-btn-primary" style={{ padding: '5px 10px', fontSize: '0.76rem' }}>
-                            Edit
-                          </button>
-                          <button onClick={() => handleDelete(course.id, course.title)} className="admin-btn admin-btn-danger" style={{ padding: '5px 10px', fontSize: '0.76rem' }}>
-                            Delete
-                          </button>
-                        </div>
+                        <AdminRowActions
+                          onEdit={() => openEditModal(course)}
+                          onDelete={() => handleDelete(course.id, course.title)}
+                          itemTitle={course.title || 'course'}
+                        />
                       </td>
                     </tr>
                   ))

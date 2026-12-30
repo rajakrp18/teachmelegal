@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { IconSearch, IconBookOpen, IconCalendar } from '@/components/Icons';
 import { uploadAdminAsset } from '@/lib/adminUploadClient';
+import AdminRowActions from '@/components/AdminRowActions';
 
 export default function AdminBooksPage() {
   const [books, setBooks] = useState([]);
@@ -322,7 +323,7 @@ export default function AdminBooksPage() {
                   <th style={{ minWidth: '85px' }}>Sale Price</th>
                   <th style={{ minWidth: '80px' }}>Badge</th>
                   <th style={{ minWidth: '85px' }}>Status</th>
-                  <th style={{ minWidth: '120px', textAlign: 'center' }}>Actions</th>
+                  <th style={{ width: '104px', textAlign: 'center' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -391,14 +392,11 @@ export default function AdminBooksPage() {
                         </span>
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <div style={{ display: 'inline-flex', gap: '6px' }}>
-                          <button onClick={() => openEditModal(book)} className="admin-btn admin-btn-primary" style={{ padding: '5px 10px', fontSize: '0.76rem' }}>
-                            Edit
-                          </button>
-                          <button onClick={() => handleDelete(book.id, book.title)} className="admin-btn admin-btn-danger" style={{ padding: '5px 10px', fontSize: '0.76rem' }}>
-                            Delete
-                          </button>
-                        </div>
+                        <AdminRowActions
+                          onEdit={() => openEditModal(book)}
+                          onDelete={() => handleDelete(book.id, book.title)}
+                          itemTitle={book.title || 'book'}
+                        />
                       </td>
                     </tr>
                   ))
