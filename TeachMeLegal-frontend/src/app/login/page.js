@@ -13,12 +13,17 @@ export default function LoginPage() {
   const router = useRouter();
   const { loginUser } = useCart();
   const [form, setForm] = useState({ email: '', password: '' });
+  const [nextUrl, setNextUrl] = useState('/account');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const nextParam = params.get('next') || '';
+    if (nextParam.startsWith('/') && !nextParam.startsWith('//')) {
+      setNextUrl(nextParam);
+    }
     const authError = params.get('authError');
     if (authError) {
       setError(getAuthErrorMessage(authError));
@@ -51,7 +56,7 @@ export default function LoginPage() {
 
       // Successful authentication
       loginUser(data.user, data.enrolledCourses, data.orderHistory, data.session || null);
-      router.push('/account');
+      router.push(nextUrl);
     } catch (err) {
       console.error('Login request failed:', err);
       setError('Unable to reach authentication server. Please try again.');
@@ -155,11 +160,11 @@ export default function LoginPage() {
           <div className="auth-divider"><span>or continue with</span></div>
 
           <div className="auth-social-btns">
-            <GoogleAuthButton from="/login" next="/account" />
+            <GoogleAuthButton from="/login" next={nextUrl} />
           </div>
 
           <p className="auth-switch">
-            Don't have an account? <Link href="/signup">Sign Up Free</Link>
+            Don't have an account? <Link href={nextUrl !== '/account' ? `/signup?next=${encodeURIComponent(nextUrl)}` : '/signup'}>Sign Up Free</Link>
           </p>
 
           <div style={{

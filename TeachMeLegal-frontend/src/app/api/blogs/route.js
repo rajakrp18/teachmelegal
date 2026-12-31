@@ -7,32 +7,8 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    let posts = getAllPosts(false);
+    const posts = getAllPosts(false);
     const commentCounts = getApprovedCommentCountMap();
-
-    // Optional external admin sync only when explicitly configured
-    const adminUrl = process.env.ADMIN_BACKEND_URL;
-    if (adminUrl && !adminUrl.includes('localhost')) {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3000);
-        const res = await fetch(`${adminUrl}/api/blogs`, {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache' },
-          signal: controller.signal
-        });
-        clearTimeout(timeout);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.posts) && data.posts.length > 0) {
-            const idMap = new Map();
-            posts.forEach(p => idMap.set(p.id || p.slug, p));
-            data.posts.forEach(p => idMap.set(p.id || p.slug, p));
-            posts = Array.from(idMap.values());
-          }
-        }
-      } catch (err) {}
-    }
 
     const enrichedPosts = posts.map((p) => {
       const slugKey = String(p.slug || '').trim().toLowerCase();

@@ -23,7 +23,7 @@ import { mergeCoursesAndBooks } from '../../lib/catalogMerge';
 import './account.css';
 
 export default function AccountPage() {
-  const { user, authLoaded, sessionInfo, loginUser, logoutUser, refreshUserSession, enrolledCourses, orderHistory, updateUserProfile } = useCart();
+  const { user, authLoaded, sessionInfo, loginUser, logoutUser, enrolledCourses, orderHistory, updateUserProfile } = useCart();
   const [activeTab, setActiveTab] = useState('courses'); // 'courses', 'orders', 'settings'
   const [previewPdf, setPreviewPdf] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -127,7 +127,7 @@ export default function AccountPage() {
         loginUser(data.user, enrolledCourses, orderHistory, data.session || sessionInfo || null);
       }
       setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      setPwSuccess('Password updated and active session credentials rotated.');
+      setPwSuccess('Password updated successfully.');
     } catch {
       setPwError('Network error while updating password.');
     } finally {
@@ -313,9 +313,9 @@ export default function AccountPage() {
 
           <div className="account-kpi-card">
             <div>
-              <span className="account-kpi-label">Session Security</span>
+              <span className="account-kpi-label">Account Security</span>
               <span className="account-kpi-val" style={{ fontSize: '0.96rem', color: '#22c55e' }}>
-                {sessionInfo ? 'Single Lock · 30m' : 'Verified'}
+                Protected
               </span>
             </div>
             <div className="account-kpi-icon">
@@ -654,80 +654,6 @@ export default function AccountPage() {
 
             <div className="settings-side-stack">
               <div className="settings-card">
-                <div className="session-security-panel">
-                  <div className="session-security-top">
-                    <div>
-                      <h3 className="session-security-title">Session &amp; Token Security</h3>
-                      <p className="session-security-sub">
-                        Active session lock is enforced: only one browser may stay signed in at a time, and inactive sessions auto-logout after 30 minutes.
-                      </p>
-                    </div>
-                    <span className="session-status-badge">
-                      {sessionInfo ? 'Single-Session Active' : 'Synchronizing'}
-                    </span>
-                  </div>
-
-                  <div className="session-security-grid">
-                    <div className="session-meta-box">
-                      <span className="session-meta-label">Tracked Session ID</span>
-                      <span className="session-meta-value mono">
-                        {sessionInfo?.sid ? `${sessionInfo.sid.slice(0, 14)}…` : 'Verified Cookie Session'}
-                      </span>
-                    </div>
-                    <div className="session-meta-box">
-                      <span className="session-meta-label">Access / Refresh Policy</span>
-                      <span className="session-meta-value">
-                        10m Access · 30m Idle Refresh
-                      </span>
-                    </div>
-                    <div className="session-meta-box">
-                      <span className="session-meta-label">Last Active</span>
-                      <span className="session-meta-value">
-                        {sessionInfo?.lastActivityAt
-                          ? new Date(sessionInfo.lastActivityAt).toLocaleString('en-IN', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              day: '2-digit',
-                              month: 'short',
-                            })
-                          : 'Just now'}
-                      </span>
-                    </div>
-                    <div className="session-meta-box">
-                      <span className="session-meta-label">Auto-Logout Deadline</span>
-                      <span className="session-meta-value">
-                        {sessionInfo?.expiresAt
-                          ? new Date(sessionInfo.expiresAt).toLocaleString('en-IN', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              day: '2-digit',
-                              month: 'short',
-                            })
-                          : '30 mins from last activity'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="session-security-actions">
-                    <button
-                      type="button"
-                      className="btn-session-secondary"
-                      onClick={() => refreshUserSession?.()}
-                    >
-                      Rotate Access &amp; Refresh Token
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-session-danger"
-                      onClick={() => logoutUser?.()}
-                    >
-                      Sign Out &amp; Release Session Lock
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="settings-card">
                 <div className="settings-header" style={{ marginBottom: '18px', paddingBottom: '12px' }}>
                   <h2 style={{ fontSize: '1.15rem' }}>
                     {user?.hasPassword === false ? 'Set Account Password' : 'Update Account Password'}
@@ -735,7 +661,7 @@ export default function AccountPage() {
                   <p style={{ fontSize: '0.84rem' }}>
                     {user?.hasPassword === false
                       ? 'Add a local password in addition to Google Sign-In.'
-                      : 'Updating your password rotates session credentials immediately.'}
+                      : 'Choose a strong password of at least 6 characters to keep your account secure.'}
                   </p>
                 </div>
 
@@ -795,9 +721,33 @@ export default function AccountPage() {
                     disabled={pwSaving}
                     style={{ width: 'max-content' }}
                   >
-                    {pwSaving ? 'Updating...' : 'Save Security Password'}
+                    {pwSaving ? 'Updating...' : 'Update Password'}
                   </button>
                 </form>
+              </div>
+
+              <div className="settings-card">
+                <div className="session-security-panel">
+                  <div className="session-security-top" style={{ marginBottom: '10px' }}>
+                    <div>
+                      <h3 className="session-security-title">Account Protection</h3>
+                      <p className="session-security-sub">
+                        For your safety, only one active device stays signed in at a time and inactive sessions sign out automatically after 30 minutes.
+                      </p>
+                    </div>
+                    <span className="session-status-badge">Protected</span>
+                  </div>
+
+                  <div className="session-security-actions">
+                    <button
+                      type="button"
+                      className="btn-session-danger"
+                      onClick={() => logoutUser?.()}
+                    >
+                      Sign Out of This Device
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

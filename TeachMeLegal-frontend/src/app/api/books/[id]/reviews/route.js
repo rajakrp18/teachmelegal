@@ -19,7 +19,7 @@ export async function POST(request, { params }) {
   try {
     const ip = getClientIp(request);
     const rateKey = `review:${ip}`;
-    const rateStatus = checkRateLimit(rateKey, 12, 15 * 60 * 1000);
+    const rateStatus = checkRateLimit(rateKey, 10, 15 * 60 * 1000);
     if (!rateStatus.allowed) {
       return NextResponse.json(
         {

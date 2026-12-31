@@ -1,6 +1,7 @@
 import Navbar from '../../../components/Navbar';
 import Footer from '../../../components/Footer';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { getPostBySlug, getAllPosts } from '../../../lib/blogsStore';
 import { getPublicCommentsBySlug } from '../../../lib/commentsStore';
 import { IconUser, IconCalendar, IconClock, IconEye, IconMessageCircle, IconScales, IconBookOpen, IconDocument } from '../../../components/Icons';
@@ -35,42 +36,10 @@ export async function generateStaticParams() {
 
 export default async function BlogPost({ params }) {
   const { slug } = await params;
-  let post = getPostBySlug(slug);
+  const post = getPostBySlug(slug);
 
   if (!post) {
-    const adminUrl = process.env.ADMIN_BACKEND_URL;
-    if (adminUrl && !adminUrl.includes('localhost')) {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3000);
-        const res = await fetch(`${adminUrl}/api/blogs`, {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache' },
-          signal: controller.signal
-        });
-        clearTimeout(timeout);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.posts)) {
-            post = data.posts.find(p => p.slug === slug || p.id === slug);
-          }
-        }
-      } catch (e) {}
-    }
-  }
-
-  if (!post) {
-    return (
-      <main>
-        <Navbar />
-        <div className="post-not-found" style={{ textAlign: 'center', padding: '120px 20px' }}>
-          <h1>Post Not Found</h1>
-          <p style={{ margin: '20px 0', color: '#64748b' }}>The article you are looking for does not exist or has been removed.</p>
-          <Link href="/blog" className="btn btn-primary">← Back to All Articles</Link>
-        </div>
-        <Footer />
-      </main>
-    );
+    notFound();
   }
 
   const commentCount = getPublicCommentsBySlug(post.slug).length;

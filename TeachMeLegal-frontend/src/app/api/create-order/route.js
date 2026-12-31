@@ -3,9 +3,37 @@ import Razorpay from 'razorpay';
 import crypto from 'crypto';
 import { calculateServerOrderQuote } from '../../../lib/catalogPricing';
 import { signHmacPayload } from '../../../lib/sessionToken';
+import { verifyAuthenticatedStudentRequest } from '../../../lib/userAuth';
+import { checkRateLimit, getClientIp, recordRateLimitHit } from '../../../lib/rateLimit';
 
 export async function POST(request) {
   try {
+    const ip = getClientIp(request);
+    const rateKey = `create-order:${ip}`;
+    const rateStatus = checkRateLimit(rateKey, 15, 15 * 60 * 1000);
+    if (!rateStatus.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Too many order attempts. Please wait ${rateStatus.retryAfterSeconds}s and try again.`,
+        },
+        { status: 429 }
+      );
+    }
+
+    const studentAuth = await verifyAuthenticatedStudentRequest(request, { touch: true });
+    if (!studentAuth?.user?.email) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Please sign in or create a free scholar account before placing an order.',
+        },
+        { status: 401 }
+      );
+    }
+
+    recordRateLimitHit(rateKey);
+
     const body = await request.json();
     const {
       amount,
@@ -41,6 +69,7 @@ export async function POST(request) {
       amountPaise = quote.amountPaise;
       orderQuoteToken = await signHmacPayload({
         role: 'ORDER_QUOTE',
+        userEmail: studentAuth.user.email,
         amountPaise,
         items: quote.enrichedItems.map(({ id, quantity }) => ({ id, quantity })),
         exp: Date.now() + 30 * 60 * 1000,

@@ -19,8 +19,8 @@ export default function CheckoutPage() {
     hasDiscount, 
     discountAmount, 
     finalTotal, 
-    clearCart,
     user,
+    authLoaded,
     addOrderAndEnroll
   } = useCart();
 
@@ -74,6 +74,10 @@ export default function CheckoutPage() {
 
   const handlePayment = async (e) => {
     e.preventDefault();
+    if (!user?.email) {
+      setPaymentError('Please sign in or create a free scholar account before paying.');
+      return;
+    }
     setPaymentError('');
     setLoading(true);
 
@@ -245,8 +249,37 @@ export default function CheckoutPage() {
             <span className="checkout-step-label">Step 01 · Scholar Details</span>
             <h2 className="checkout-title">Billing &amp; Account Information</h2>
             <p className="checkout-section-desc">
-              Your purchased judicial notes and handbook PDFs unlock directly under this scholar email.
+              Your purchased judicial notes and handbook PDFs unlock directly inside your signed-in scholar library.
             </p>
+
+            {authLoaded && !user && (
+              <div
+                role="region"
+                aria-label="Scholar Sign In Required"
+                style={{
+                  marginBottom: '20px',
+                  padding: '18px 20px',
+                  borderRadius: '14px',
+                  background: 'rgba(207, 168, 86, 0.09)',
+                  border: '1px solid rgba(207, 168, 86, 0.35)',
+                }}
+              >
+                <div style={{ fontWeight: 800, color: 'var(--text-heading)', marginBottom: '6px', fontSize: '0.98rem' }}>
+                  Scholar Account Required Before Payment
+                </div>
+                <p style={{ margin: '0 0 14px', fontSize: '0.88rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
+                  Sign in or create a free account so your unlocked course PDFs and notes are saved permanently in your Library.
+                </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                  <Link href="/login?next=/checkout" className="btn btn-gold btn-sm">
+                    <span>Sign In to Continue</span>
+                  </Link>
+                  <Link href="/signup?next=/checkout" className="btn btn-outline-dark btn-sm">
+                    <span>Create Free Account</span>
+                  </Link>
+                </div>
+              </div>
+            )}
 
             <form onSubmit={handlePayment} className="checkout-form" id="checkout-form">
               <div className="form-group">
@@ -268,6 +301,7 @@ export default function CheckoutPage() {
                   name="email"
                   value={formData.email}
                   onChange={handleInputChange}
+                  readOnly={Boolean(user?.email)}
                   required
                   placeholder="scholar@example.com"
                 />
@@ -361,9 +395,13 @@ export default function CheckoutPage() {
               type="submit"
               form="checkout-form"
               className="btn-pay-now"
-              disabled={loading}
+              disabled={loading || !authLoaded || !user}
             >
-              {loading ? 'Securing Access...' : (
+              {!authLoaded ? 'Checking Scholar Session...' : !user ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                  Sign In Required to Pay <IconLock size={16} />
+                </span>
+              ) : loading ? 'Securing Access...' : (
                 <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                   Proceed to Secure Payment · ₹{finalTotal.toFixed(0)} <IconLock size={16} />
                 </span>

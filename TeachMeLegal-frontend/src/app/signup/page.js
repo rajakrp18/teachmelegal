@@ -22,6 +22,7 @@ export default function SignupPage() {
   const router = useRouter();
   const { loginUser } = useCart();
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '' });
+  const [nextUrl, setNextUrl] = useState('/account');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -30,6 +31,10 @@ export default function SignupPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const nextParam = params.get('next') || '';
+    if (nextParam.startsWith('/') && !nextParam.startsWith('//')) {
+      setNextUrl(nextParam);
+    }
     const authError = params.get('authError');
     if (authError) {
       setError(getAuthErrorMessage(authError));
@@ -78,6 +83,10 @@ export default function SignupPage() {
 
       // Log user in automatically with their newly set password
       loginUser(data.user, data.enrolledCourses || [], data.orderHistory || [], data.session || null);
+      if (nextUrl !== '/account') {
+        router.push(nextUrl);
+        return;
+      }
       setSuccess(true);
     } catch (err) {
       console.error('Signup error:', err);
@@ -257,11 +266,11 @@ export default function SignupPage() {
           <div className="auth-divider"><span>or continue with</span></div>
 
           <div className="auth-social-btns">
-            <GoogleAuthButton from="/signup" next="/account" label="Continue with Google" />
+            <GoogleAuthButton from="/signup" next={nextUrl} label="Continue with Google" />
           </div>
 
           <p className="auth-switch">
-            Already have an account? <Link href="/login">Sign In</Link>
+            Already have an account? <Link href={nextUrl !== '/account' ? `/login?next=${encodeURIComponent(nextUrl)}` : '/login'}>Sign In</Link>
           </p>
         </div>
       </div>

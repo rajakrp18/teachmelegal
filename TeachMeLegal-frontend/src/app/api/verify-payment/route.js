@@ -1,17 +1,24 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { addOrderAndEnrollUser, findUserByEmail } from '../../../lib/usersStore';
+import { addOrderAndEnrollUser } from '../../../lib/usersStore';
 import { constantTimeEqualStrings, verifyAuthenticatedStudentRequest } from '../../../lib/userAuth';
 import { calculateServerOrderQuote } from '../../../lib/catalogPricing';
 import { verifyHmacPayload } from '../../../lib/sessionToken';
 
 export async function POST(request) {
   try {
+    const studentAuth = await verifyAuthenticatedStudentRequest(request, { touch: true });
+    if (!studentAuth?.user?.email) {
+      return NextResponse.json(
+        { success: false, error: 'Please sign in to your scholar account before completing checkout.' },
+        { status: 401 }
+      );
+    }
+
     const {
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature,
-      email,
       items,
       amount,
       orderQuoteToken,
@@ -49,8 +56,16 @@ export async function POST(request) {
     let itemsToPrice = Array.isArray(items) ? items : [];
     if (orderQuoteToken) {
       const parsedQuote = await verifyHmacPayload(orderQuoteToken);
-      if (parsedQuote?.role === 'ORDER_QUOTE' && Array.isArray(parsedQuote.items)) {
-        itemsToPrice = parsedQuote.items;
+      if (parsedQuote?.role === 'ORDER_QUOTE') {
+        if (parsedQuote.userEmail && parsedQuote.userEmail !== studentAuth.user.email) {
+          return NextResponse.json(
+            { success: false, error: 'Order quote belongs to a different scholar account.' },
+            { status: 403 }
+          );
+        }
+        if (Array.isArray(parsedQuote.items)) {
+          itemsToPrice = parsedQuote.items;
+        }
       }
     }
 
@@ -69,19 +84,7 @@ export async function POST(request) {
       authoritativeAmount = quote.finalTotal;
     }
 
-    const studentAuth = await verifyAuthenticatedStudentRequest(request, { touch: true });
-    const targetEmail = (studentAuth?.user?.email || email || '').trim().toLowerCase();
-
-    // Prevent unauthenticated simulation requests from modifying registered student accounts
-    if (!hasProductionSecret && targetEmail) {
-      const existingUser = findUserByEmail(targetEmail);
-      if (existingUser?.passwordHash && (!studentAuth || studentAuth.user.email !== targetEmail)) {
-        return NextResponse.json(
-          { success: false, error: 'Please sign in to your account to complete checkout.' },
-          { status: 401 }
-        );
-      }
-    }
+    const targetEmail = studentAuth.user.email;
 
     const orderRecord = {
       id: `TML-ORD-${Date.now().toString().slice(-4)}`,
