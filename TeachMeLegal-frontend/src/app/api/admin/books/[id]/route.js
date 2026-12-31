@@ -10,7 +10,7 @@ export async function GET(request, { params }) {
 
   try {
     const { id } = await params;
-    const book = getBookById(id);
+    const book = await getBookById(id);
     if (!book) {
       return NextResponse.json({ success: false, error: 'Book not found' }, { status: 404 });
     }
@@ -27,7 +27,7 @@ export async function PUT(request, { params }) {
   try {
     const { id } = await params;
     const body = await request.json();
-    const updated = updateBook(id, body);
+    const updated = await updateBook(id, body);
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Book not found' }, { status: 404 });
     }
@@ -43,7 +43,7 @@ export async function DELETE(request, { params }) {
 
   try {
     const { id } = await params;
-    const success = deleteBook(id);
+    const success = await deleteBook(id);
     if (!success) {
       return NextResponse.json({ success: false, error: 'Book not found' }, { status: 404 });
     }

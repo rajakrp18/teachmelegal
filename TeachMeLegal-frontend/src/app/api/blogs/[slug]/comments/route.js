@@ -10,7 +10,7 @@ export const revalidate = 0;
 export async function GET(request, { params }) {
   try {
     const { slug } = await params;
-    const comments = getPublicCommentsBySlug(slug);
+    const comments = await getPublicCommentsBySlug(slug);
     return NextResponse.json({ success: true, comments });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -51,9 +51,9 @@ export async function POST(request, { params }) {
       return NextResponse.json({ success: false, error: 'Please provide a valid email address.' }, { status: 400 });
     }
 
-    const post = getPostBySlug(slug);
+    const post = await getPostBySlug(slug);
     recordRateLimitHit(rateKey);
-    const created = createBlogComment({
+    const created = await createBlogComment({
       slug,
       postTitle: post?.title || body?.postTitle || slug,
       name,

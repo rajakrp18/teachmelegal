@@ -1,4 +1,5 @@
 import { loadJsonArray, saveJsonArray } from './persistentJson';
+import { getSupabaseAdmin, hasSupabaseServerConfig, unwrapSupabaseResult } from './supabaseServer';
 
 const INITIAL_BOOKS = [
   {
@@ -144,16 +145,52 @@ function saveBooksToDisk() {
   saveJsonArray(STORE_KEY, FILENAME, global[STORE_KEY] || []);
 }
 
-export function getAllBooks() {
+function mapBookRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    title: row.title,
+    category: row.category || 'Exam Materials',
+    originalPrice: row.original_price || '₹299.00',
+    salePrice: row.sale_price || '₹99.00',
+    numericPrice: Number(row.numeric_price ?? 99),
+    badge: row.badge || 'Sale!',
+    image: row.image || '',
+    author: row.author || 'Adv. Prashant Jha',
+    icon: row.icon || '📘',
+    edition: row.edition || '',
+    driveUrl: row.drive_url || '',
+    pdfUrl: row.pdf_url || '',
+    date: row.date || '',
+    active: row.active !== false,
+  };
+}
+
+export async function getAllBooks() {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase
+      .from('books')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .order('sort_order', { ascending: true });
+    return (unwrapSupabaseResult(res, 'getAllBooks') || []).map(mapBookRow);
+  }
   return initBooksStore();
 }
 
-export function getBookById(id) {
-  return initBooksStore().find(b => b.id === id);
+export async function getBookById(id) {
+  if (!id) return null;
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase.from('books').select('*').eq('id', id).maybeSingle();
+    const row = unwrapSupabaseResult(res, 'getBookById');
+    return mapBookRow(row);
+  }
+  return initBooksStore().find(b => b.id === id) || null;
 }
 
-export function createBook(data) {
-  initBooksStore();
+export async function createBook(data) {
   const newBook = {
     id: `book-${Date.now()}`,
     title: data.title,
@@ -165,16 +202,77 @@ export function createBook(data) {
     image: data.image || '/books/money-laundering-act-2002.png',
     author: data.author || 'Adv. Prashant Jha',
     icon: data.icon || '📘',
+    edition: data.edition || '',
     driveUrl: data.driveUrl || '',
+    pdfUrl: data.pdfUrl || '',
     date: data.date || new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
     active: data.active !== false
   };
+
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const nowIso = new Date().toISOString();
+    const res = await supabase
+      .from('books')
+      .insert({
+        id: newBook.id,
+        title: newBook.title,
+        category: newBook.category,
+        original_price: newBook.originalPrice,
+        sale_price: newBook.salePrice,
+        numeric_price: newBook.numericPrice,
+        badge: newBook.badge,
+        image: newBook.image,
+        author: newBook.author,
+        icon: newBook.icon,
+        edition: newBook.edition,
+        drive_url: newBook.driveUrl,
+        pdf_url: newBook.pdfUrl,
+        date: newBook.date,
+        active: newBook.active,
+        sort_order: -1,
+        created_at: nowIso,
+        updated_at: nowIso,
+      })
+      .select()
+      .single();
+    return mapBookRow(unwrapSupabaseResult(res, 'createBook'));
+  }
+
+  initBooksStore();
   global[STORE_KEY].unshift(newBook);
   saveBooksToDisk();
   return newBook;
 }
 
-export function updateBook(id, data) {
+export async function updateBook(id, data) {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const updates = { updated_at: new Date().toISOString() };
+    if (data.title !== undefined) updates.title = data.title;
+    if (data.category !== undefined) updates.category = data.category;
+    if (data.originalPrice !== undefined) updates.original_price = data.originalPrice;
+    if (data.salePrice !== undefined) updates.sale_price = data.salePrice;
+    if (data.numericPrice !== undefined) updates.numeric_price = parseFloat(data.numericPrice) || 0;
+    if (data.badge !== undefined) updates.badge = data.badge;
+    if (data.image !== undefined) updates.image = data.image;
+    if (data.author !== undefined) updates.author = data.author;
+    if (data.icon !== undefined) updates.icon = data.icon;
+    if (data.edition !== undefined) updates.edition = data.edition;
+    if (data.driveUrl !== undefined) updates.drive_url = data.driveUrl;
+    if (data.pdfUrl !== undefined) updates.pdf_url = data.pdfUrl;
+    if (data.date !== undefined) updates.date = data.date;
+    if (data.active !== undefined) updates.active = Boolean(data.active);
+
+    const res = await supabase
+      .from('books')
+      .update(updates)
+      .eq('id', id)
+      .select()
+      .maybeSingle();
+    return mapBookRow(unwrapSupabaseResult(res, 'updateBook'));
+  }
+
   initBooksStore();
   const index = global[STORE_KEY].findIndex(b => b.id === id);
   if (index === -1) return null;
@@ -186,7 +284,14 @@ export function updateBook(id, data) {
   return global[STORE_KEY][index];
 }
 
-export function deleteBook(id) {
+export async function deleteBook(id) {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase.from('books').delete().eq('id', id).select('id');
+    const deleted = unwrapSupabaseResult(res, 'deleteBook');
+    return Array.isArray(deleted) && deleted.length > 0;
+  }
+
   initBooksStore();
   const index = global[STORE_KEY].findIndex(b => b.id === id);
   if (index === -1) return false;

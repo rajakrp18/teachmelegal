@@ -20,7 +20,7 @@ export async function POST(request) {
       return NextResponse.json({ success: true, throttled: true, slug });
     }
 
-    const updated = incrementPostViews(slug);
+    const updated = await incrementPostViews(slug);
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Article not found' }, { status: 404 });
     }

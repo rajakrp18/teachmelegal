@@ -3,6 +3,12 @@ import fs from 'fs';
 import path from 'path';
 import { getUploadPaths } from '../../../../lib/persistentJson';
 import { requireAdminSession, unauthorizedAdminResponse } from '../../../../lib/adminRouteGuard';
+import {
+  getSupabaseAdmin,
+  hasSupabaseServerConfig,
+  PRIVATE_DOCUMENTS_BUCKET,
+  PUBLIC_MEDIA_BUCKET,
+} from '../../../../lib/supabaseServer';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -64,6 +70,43 @@ export async function POST(request) {
       .replace(/[^a-z0-9_-]/g, '-')
       .replace(/-+/g, '-') || 'upload';
     const uniqueFilename = `${baseName}-${Date.now()}${ext}`;
+    const objectKey = `${folder}/${uniqueFilename}`;
+    const isDocument =
+      folder.toLowerCase().includes('documents') ||
+      ext === '.pdf' ||
+      ext === '.doc' ||
+      ext === '.docx';
+    const targetBucket = isDocument ? PRIVATE_DOCUMENTS_BUCKET : PUBLIC_MEDIA_BUCKET;
+
+    if (hasSupabaseServerConfig()) {
+      const supabase = getSupabaseAdmin();
+      const { error: uploadError } = await supabase.storage
+        .from(targetBucket)
+        .upload(objectKey, buffer, {
+          contentType: file.type || (ext === '.pdf' ? 'application/pdf' : 'application/octet-stream'),
+          upsert: true,
+        });
+
+      if (uploadError) {
+        console.error('Supabase Storage upload error:', uploadError);
+        return NextResponse.json(
+          { success: false, error: `Storage upload failed: ${uploadError.message}` },
+          { status: 500 }
+        );
+      }
+
+      const publicUrl = `/api/uploads/${objectKey}`;
+      return NextResponse.json({
+        success: true,
+        url: publicUrl,
+        storage: 'supabase',
+        bucket: targetBucket,
+        fileName: uniqueFilename,
+        originalName,
+        size: file.size,
+        mimeType: file.type,
+      });
+    }
 
     const targetDirs = getUploadPaths(folder);
     let wroteAny = false;

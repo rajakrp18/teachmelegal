@@ -1,4 +1,5 @@
 import { loadJsonArray, saveJsonArray } from './persistentJson';
+import { getSupabaseAdmin, hasSupabaseServerConfig, unwrapSupabaseResult } from './supabaseServer';
 
 export const MAX_TESTIMONIALS = 6;
 
@@ -108,34 +109,60 @@ function saveTestimonialsToDisk() {
   saveJsonArray(STORE_KEY, FILENAME, global[STORE_KEY] || []);
 }
 
-export function getAllTestimonials() {
+function mapTestimonialRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    name: row.name,
+    initials: row.initials || makeInitials(row.name),
+    gradient: row.gradient || GRADIENT_PALETTE[0],
+    role: row.role || 'Law Scholar',
+    content: row.content,
+    rating: Number(row.rating ?? 5),
+    course: row.course || 'Indian Law',
+    source: row.source || 'YouTube Video',
+    createdAt: row.created_at,
+    updatedAt: row.updated_at || row.created_at,
+  };
+}
+
+export async function getAllTestimonials() {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase
+      .from('testimonials')
+      .select('*')
+      .order('created_at', { ascending: false });
+    return (unwrapSupabaseResult(res, 'getAllTestimonials') || []).map(mapTestimonialRow);
+  }
   return initTestimonialsStore();
 }
 
-export function getPublicTestimonials() {
-  return initTestimonialsStore().slice(0, MAX_TESTIMONIALS);
+export async function getPublicTestimonials() {
+  const all = await getAllTestimonials();
+  return all.slice(0, MAX_TESTIMONIALS);
 }
 
-export function createTestimonial(data) {
-  const list = initTestimonialsStore();
-  if (list.length >= MAX_TESTIMONIALS) {
-    return {
-      error: `Maximum of ${MAX_TESTIMONIALS} homepage cards allowed. Update or delete an existing card first.`,
-      limitReached: true,
-    };
-  }
-
+export async function createTestimonial(data) {
   const name = String(data?.name || '').trim().slice(0, 80);
   const content = String(data?.content || '').trim().slice(0, 600);
   if (!name || !content) {
     return { error: 'Learner name and testimonial comment text are required.' };
   }
 
+  const currentList = await getAllTestimonials();
+  if (currentList.length >= MAX_TESTIMONIALS) {
+    return {
+      error: `Maximum of ${MAX_TESTIMONIALS} homepage cards allowed. Update or delete an existing card first.`,
+      limitReached: true,
+    };
+  }
+
   const item = {
     id: `test-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     name,
     initials: makeInitials(name),
-    gradient: GRADIENT_PALETTE[list.length % GRADIENT_PALETTE.length],
+    gradient: GRADIENT_PALETTE[currentList.length % GRADIENT_PALETTE.length],
     role: String(data?.role || 'Law Scholar').trim().slice(0, 90),
     content,
     rating: Math.min(5, Math.max(1, Math.round(Number(data?.rating) || 5))),
@@ -144,12 +171,63 @@ export function createTestimonial(data) {
     createdAt: new Date().toISOString(),
   };
 
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase
+      .from('testimonials')
+      .insert({
+        id: item.id,
+        name: item.name,
+        initials: item.initials,
+        gradient: item.gradient,
+        role: item.role,
+        content: item.content,
+        rating: item.rating,
+        course: item.course,
+        source: item.source,
+        created_at: item.createdAt,
+        updated_at: item.createdAt,
+      })
+      .select()
+      .single();
+    return { item: mapTestimonialRow(unwrapSupabaseResult(res, 'createTestimonial')) };
+  }
+
+  const list = initTestimonialsStore();
   list.unshift(item);
   saveTestimonialsToDisk();
   return { item };
 }
 
-export function updateTestimonial(id, data) {
+export async function updateTestimonial(id, data) {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const existingRes = await supabase.from('testimonials').select('*').eq('id', String(id)).maybeSingle();
+    const current = mapTestimonialRow(unwrapSupabaseResult(existingRes, 'updateTestimonialFind'));
+    if (!current) return null;
+
+    const nextName = data?.name !== undefined ? String(data.name).trim().slice(0, 80) : current.name;
+    const nextContent = data?.content !== undefined ? String(data.content).trim().slice(0, 600) : current.content;
+    if (!nextName || !nextContent) return null;
+
+    const res = await supabase
+      .from('testimonials')
+      .update({
+        name: nextName,
+        initials: makeInitials(nextName),
+        role: data?.role !== undefined ? String(data.role).trim().slice(0, 90) : current.role,
+        content: nextContent,
+        rating: data?.rating !== undefined ? Math.min(5, Math.max(1, Math.round(Number(data.rating) || 5))) : current.rating,
+        course: data?.course !== undefined ? String(data.course).trim().slice(0, 80) : current.course,
+        source: data?.source !== undefined ? String(data.source).trim().slice(0, 40) : current.source,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', String(id))
+      .select()
+      .single();
+    return mapTestimonialRow(unwrapSupabaseResult(res, 'updateTestimonial'));
+  }
+
   const list = initTestimonialsStore();
   const idx = list.findIndex((t) => String(t.id) === String(id));
   if (idx === -1) return null;
@@ -175,7 +253,14 @@ export function updateTestimonial(id, data) {
   return list[idx];
 }
 
-export function deleteTestimonial(id) {
+export async function deleteTestimonial(id) {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase.from('testimonials').delete().eq('id', String(id)).select('id');
+    const deleted = unwrapSupabaseResult(res, 'deleteTestimonial');
+    return Array.isArray(deleted) && deleted.length > 0;
+  }
+
   const list = initTestimonialsStore();
   const idx = list.findIndex((t) => String(t.id) === String(id));
   if (idx === -1) return false;

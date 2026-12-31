@@ -9,7 +9,7 @@ export async function GET() {
   if (!admin) return unauthorizedAdminResponse();
 
   try {
-    const courses = getAllCourses();
+    const courses = await getAllCourses();
     return NextResponse.json({ success: true, courses });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -25,7 +25,7 @@ export async function POST(request) {
     if (!body.title) {
       return NextResponse.json({ success: false, error: 'Course title is required.' }, { status: 400 });
     }
-    const newCourse = createCourse(body);
+    const newCourse = await createCourse(body);
     return NextResponse.json({ success: true, course: newCourse }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

@@ -104,7 +104,7 @@ export async function verifyAdminSession(token, { touch = false } = {}) {
   const validFp = await resolveExpectedAdminFingerprint(payload);
   if (!validFp) return null;
 
-  const tracked = validateTrackedSession({
+  const tracked = await validateTrackedSession({
     scope: 'ADMIN',
     sid: payload.sid,
     credVersion: payload.fp,

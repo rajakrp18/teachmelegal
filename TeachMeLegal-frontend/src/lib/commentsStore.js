@@ -1,5 +1,6 @@
 import { loadJsonArray, saveJsonArray } from './persistentJson';
 import { getAllPosts, updatePost } from './blogsStore';
+import { getSupabaseAdmin, hasSupabaseServerConfig, unwrapSupabaseResult } from './supabaseServer';
 
 const STORE_KEY = '__tmlBlogCommentsStore';
 const FILENAME = 'comments.json';
@@ -23,6 +24,24 @@ function makeInitials(name) {
   );
 }
 
+function mapCommentRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    slug: row.slug,
+    postTitle: row.post_title || '',
+    name: row.name,
+    initials: row.initials || makeInitials(row.name),
+    email: row.email || '',
+    website: row.website || '',
+    comment: row.comment,
+    date: row.date || 'Recently',
+    status: row.status || 'APPROVED',
+    createdAt: row.created_at,
+    updatedAt: row.updated_at || row.created_at,
+  };
+}
+
 export function sanitizePublicComment(c) {
   if (!c) return null;
   return {
@@ -37,32 +56,64 @@ export function sanitizePublicComment(c) {
   };
 }
 
-function syncBlogCommentCount(slug) {
+async function syncBlogCommentCount(slug) {
   if (!slug) return;
-  const list = initCommentsStore();
-  const approvedCount = list.filter((c) => c.slug === slug && c.status !== 'HIDDEN').length;
-  const posts = getAllPosts(true);
+  const counts = await getApprovedCommentCountMap();
+  const approvedCount = counts[String(slug).trim().toLowerCase()] || 0;
+  const posts = await getAllPosts(true);
   const matching = posts.find((p) => p.slug === slug);
   if (matching) {
-    updatePost(matching.id, { comments: approvedCount });
+    await updatePost(matching.id, { comments: approvedCount });
   }
 }
 
-export function getPublicCommentsBySlug(slug) {
+export async function getPublicCommentsBySlug(slug) {
   const cleanSlug = String(slug || '').trim().toLowerCase();
   if (!cleanSlug) return [];
+
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase
+      .from('blog_comments')
+      .select('*')
+      .eq('slug', cleanSlug)
+      .neq('status', 'HIDDEN')
+      .order('created_at', { ascending: false });
+    return (unwrapSupabaseResult(res, 'getPublicCommentsBySlug') || [])
+      .map(mapCommentRow)
+      .map(sanitizePublicComment);
+  }
+
   const list = initCommentsStore();
   return list
     .filter((c) => String(c.slug || '').toLowerCase() === cleanSlug && c.status !== 'HIDDEN')
     .map(sanitizePublicComment);
 }
 
-export function getAllCommentsAdmin() {
+export async function getAllCommentsAdmin() {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase
+      .from('blog_comments')
+      .select('*')
+      .order('created_at', { ascending: false });
+    return (unwrapSupabaseResult(res, 'getAllCommentsAdmin') || []).map(mapCommentRow);
+  }
   return initCommentsStore();
 }
 
-export function getApprovedCommentCountMap() {
-  const list = initCommentsStore();
+export async function getApprovedCommentCountMap() {
+  const list = hasSupabaseServerConfig()
+    ? await (async () => {
+        const supabase = getSupabaseAdmin();
+        const res = await supabase
+          .from('blog_comments')
+          .select('slug, status')
+          .neq('status', 'HIDDEN');
+        return unwrapSupabaseResult(res, 'getApprovedCommentCountMap') || [];
+      })()
+    : initCommentsStore();
+
   const counts = {};
   for (const c of list) {
     if (c.status === 'HIDDEN') continue;
@@ -73,8 +124,7 @@ export function getApprovedCommentCountMap() {
   return counts;
 }
 
-export function createBlogComment({ slug, postTitle = '', name, email, website = '', comment }) {
-  const list = initCommentsStore();
+export async function createBlogComment({ slug, postTitle = '', name, email, website = '', comment }) {
   const now = new Date();
   const record = {
     id: `cmt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -90,31 +140,85 @@ export function createBlogComment({ slug, postTitle = '', name, email, website =
     createdAt: now.toISOString(),
   };
 
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase
+      .from('blog_comments')
+      .insert({
+        id: record.id,
+        slug: record.slug,
+        post_title: record.postTitle,
+        name: record.name,
+        initials: record.initials,
+        email: record.email,
+        website: record.website,
+        comment: record.comment,
+        date: record.date,
+        status: record.status,
+        created_at: record.createdAt,
+        updated_at: record.createdAt,
+      })
+      .select()
+      .single();
+    const created = mapCommentRow(unwrapSupabaseResult(res, 'createBlogComment'));
+    await syncBlogCommentCount(created.slug);
+    return sanitizePublicComment(created);
+  }
+
+  const list = initCommentsStore();
   list.unshift(record);
   saveCommentsToDisk();
-  syncBlogCommentCount(record.slug);
+  await syncBlogCommentCount(record.slug);
   return sanitizePublicComment(record);
 }
 
-export function updateCommentStatus(id, status) {
+export async function updateCommentStatus(id, status) {
+  const nextStatus = status === 'HIDDEN' ? 'HIDDEN' : 'APPROVED';
+
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase
+      .from('blog_comments')
+      .update({ status: nextStatus, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .select()
+      .maybeSingle();
+    const updated = mapCommentRow(unwrapSupabaseResult(res, 'updateCommentStatus'));
+    if (!updated) return null;
+    await syncBlogCommentCount(updated.slug);
+    return updated;
+  }
+
   const list = initCommentsStore();
   const idx = list.findIndex((c) => c.id === id);
   if (idx === -1) return null;
 
-  const nextStatus = status === 'HIDDEN' ? 'HIDDEN' : 'APPROVED';
   list[idx] = { ...list[idx], status: nextStatus, updatedAt: new Date().toISOString() };
   saveCommentsToDisk();
-  syncBlogCommentCount(list[idx].slug);
+  await syncBlogCommentCount(list[idx].slug);
   return list[idx];
 }
 
-export function deleteBlogComment(id) {
+export async function deleteBlogComment(id) {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase
+      .from('blog_comments')
+      .delete()
+      .eq('id', id)
+      .select('id, slug');
+    const deleted = unwrapSupabaseResult(res, 'deleteBlogComment');
+    if (!Array.isArray(deleted) || deleted.length === 0) return false;
+    await syncBlogCommentCount(deleted[0].slug);
+    return true;
+  }
+
   const list = initCommentsStore();
   const idx = list.findIndex((c) => c.id === id);
   if (idx === -1) return false;
   const slug = list[idx].slug;
   list.splice(idx, 1);
   saveCommentsToDisk();
-  syncBlogCommentCount(slug);
+  await syncBlogCommentCount(slug);
   return true;
 }

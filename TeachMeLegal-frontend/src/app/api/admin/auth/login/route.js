@@ -62,7 +62,7 @@ export async function POST(request) {
         passwordMaterial: envAdmin.password,
       };
     } else {
-      const userRecord = findUserByEmail(email);
+      const userRecord = await findUserByEmail(email);
       if (
         userRecord &&
         userRecord.role === 'ADMIN' &&

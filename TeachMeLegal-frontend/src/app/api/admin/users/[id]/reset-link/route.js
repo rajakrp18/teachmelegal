@@ -12,7 +12,7 @@ export async function POST(request, { params }) {
 
   try {
     const { id } = await params;
-    const users = getAllUsers();
+    const users = await getAllUsers();
     const user = users.find((u) => u.id === id);
     if (!user) {
       return NextResponse.json({ success: false, error: 'Scholar account not found.' }, { status: 404 });

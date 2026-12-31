@@ -7,8 +7,10 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const posts = getAllPosts(false);
-    const commentCounts = getApprovedCommentCountMap();
+    const [posts, commentCounts] = await Promise.all([
+      getAllPosts(false),
+      getApprovedCommentCountMap(),
+    ]);
 
     const enrichedPosts = posts.map((p) => {
       const slugKey = String(p.slug || '').trim().toLowerCase();

@@ -14,7 +14,7 @@ export const dynamicParams = true;
 export const revalidate = 0;
 
 export async function generateStaticParams() {
-  const posts = getAllPosts(true);
+  const posts = await getAllPosts(true);
   const params = [];
   const added = new Set();
 
@@ -36,13 +36,13 @@ export async function generateStaticParams() {
 
 export default async function BlogPost({ params }) {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
 
   if (!post) {
     notFound();
   }
 
-  const commentCount = getPublicCommentsBySlug(post.slug).length;
+  const commentCount = (await getPublicCommentsBySlug(post.slug)).length;
 
   return (
     <main>

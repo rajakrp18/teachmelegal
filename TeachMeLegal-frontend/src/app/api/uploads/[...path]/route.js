@@ -7,6 +7,12 @@ import { verifyAuthenticatedStudentRequest } from '../../../../lib/userAuth';
 import { getAllCourses } from '../../../../lib/coursesStore';
 import { getAllBooks } from '../../../../lib/booksStore';
 import { parseNumericPrice } from '../../../../lib/catalogMerge';
+import {
+  getSupabaseAdmin,
+  hasSupabaseServerConfig,
+  PRIVATE_DOCUMENTS_BUCKET,
+  PUBLIC_MEDIA_BUCKET,
+} from '../../../../lib/supabaseServer';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -33,14 +39,31 @@ function isProtectedDocumentPath(relPath, ext) {
   return DOCUMENT_EXTENSIONS.has(ext);
 }
 
-function findMatchingCatalogItems(publicUploadUrl) {
+async function findMatchingCatalogItems(publicUploadUrl) {
+  const [courses, books] = await Promise.all([getAllCourses(), getAllBooks()]);
   const all = [
-    ...getAllCourses().map((c) => ({ ...c, _unitPrice: parseNumericPrice(c.price, c.numericPrice) })),
-    ...getAllBooks().map((b) => ({ ...b, _unitPrice: parseNumericPrice(b.salePrice || b.originalPrice, b.numericPrice) })),
+    ...courses.map((c) => ({ ...c, _unitPrice: parseNumericPrice(c.price, c.numericPrice) })),
+    ...books.map((b) => ({ ...b, _unitPrice: parseNumericPrice(b.salePrice || b.originalPrice, b.numericPrice) })),
   ];
   return all.filter(
     (item) => item && (item.driveUrl === publicUploadUrl || item.pdfUrl === publicUploadUrl)
   );
+}
+
+function buildUploadResponse(buffer, ext, isDoc) {
+  const contentType = MIME_MAP[ext] || 'application/octet-stream';
+  const isSafeInline = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'].includes(ext);
+
+  return new NextResponse(buffer, {
+    status: 200,
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': isDoc ? 'private, no-store' : 'public, max-age=86400',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Disposition': isSafeInline ? 'inline' : 'attachment',
+      ...(!isSafeInline ? { 'Content-Security-Policy': "default-src 'none'" } : {}),
+    },
+  });
 }
 
 export async function GET(request, { params }) {
@@ -60,10 +83,11 @@ export async function GET(request, { params }) {
     const ext = path.extname(relPath).toLowerCase();
     const publicUploadUrl = `/api/uploads/${relPath}`;
 
-    if (isProtectedDocumentPath(relPath, ext)) {
+    const isDoc = isProtectedDocumentPath(relPath, ext);
+    if (isDoc) {
       const admin = await getAdminSession({ touch: false }).catch(() => null);
       if (!admin) {
-        const linkedCatalog = findMatchingCatalogItems(publicUploadUrl);
+        const linkedCatalog = await findMatchingCatalogItems(publicUploadUrl);
         const isFreeCatalogDoc = linkedCatalog.some((item) => item.active !== false && item._unitPrice <= 0);
 
         if (!isFreeCatalogDoc) {
@@ -105,6 +129,21 @@ export async function GET(request, { params }) {
       }
     }
 
+    if (hasSupabaseServerConfig()) {
+      const supabase = getSupabaseAdmin();
+      const bucketCandidates = isDoc
+        ? [PRIVATE_DOCUMENTS_BUCKET, PUBLIC_MEDIA_BUCKET]
+        : [PUBLIC_MEDIA_BUCKET, PRIVATE_DOCUMENTS_BUCKET];
+
+      for (const bucket of bucketCandidates) {
+        const { data: blobData, error } = await supabase.storage.from(bucket).download(relPath);
+        if (!error && blobData) {
+          const arrayBuffer = await blobData.arrayBuffer();
+          return buildUploadResponse(Buffer.from(arrayBuffer), ext, isDoc);
+        }
+      }
+    }
+
     const baseDirs = getUploadPaths('');
     for (const baseDir of baseDirs) {
       const candidate = path.resolve(baseDir, relPath);
@@ -115,20 +154,7 @@ export async function GET(request, { params }) {
 
       if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
         const buffer = fs.readFileSync(candidate);
-        const contentType = MIME_MAP[ext] || 'application/octet-stream';
-        const isSafeInline = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(ext);
-        const isDoc = isProtectedDocumentPath(relPath, ext);
-
-        return new NextResponse(buffer, {
-          status: 200,
-          headers: {
-            'Content-Type': contentType,
-            'Cache-Control': isDoc ? 'private, no-store' : 'public, max-age=86400',
-            'X-Content-Type-Options': 'nosniff',
-            'Content-Disposition': isSafeInline ? 'inline' : 'attachment',
-            ...(!isSafeInline ? { 'Content-Security-Policy': "default-src 'none'" } : {}),
-          }
-        });
+        return buildUploadResponse(buffer, ext, isDoc);
       }
     }
 

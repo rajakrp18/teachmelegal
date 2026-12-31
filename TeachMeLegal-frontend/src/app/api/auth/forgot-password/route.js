@@ -34,7 +34,7 @@ export async function POST(request) {
 
     recordRateLimitHit(rateKey);
 
-    const user = findUserByEmail(email);
+    const user = await findUserByEmail(email);
     const resendKey = (process.env.RESEND_API_KEY || '').trim();
     const resendFrom = (process.env.RESEND_FROM || 'TeachMeLegal Chambers <noreply@teachmelegal.com>').trim();
     const emailEnabled = Boolean(resendKey);
@@ -60,7 +60,7 @@ export async function POST(request) {
         }).catch(() => {});
       } else {
         // Log an enquiry notification for Chambers Admin when automated email is disabled
-        createEnquiry({
+        await createEnquiry({
           name: user.name || email,
           email: user.email,
           phone: user.phone || '',

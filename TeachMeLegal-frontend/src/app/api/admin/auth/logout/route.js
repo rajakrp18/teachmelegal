@@ -17,7 +17,7 @@ export async function POST(request) {
       request.cookies.get(ADMIN_REFRESH_COOKIE_NAME)?.value
     );
     if (sid) {
-      revokeTrackedSession(sid, 'admin_logout');
+      await revokeTrackedSession(sid, 'admin_logout');
     }
   } catch {
     // Still clear cookies even if cookie parsing fails

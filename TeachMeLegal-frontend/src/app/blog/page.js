@@ -14,8 +14,11 @@ export const metadata = {
 };
 
 export default async function BlogPage() {
-  const commentCounts = getApprovedCommentCountMap();
-  const posts = getAllPosts(false).map((p) => {
+  const [commentCounts, rawPosts] = await Promise.all([
+    getApprovedCommentCountMap(),
+    getAllPosts(false),
+  ]);
+  const posts = rawPosts.map((p) => {
     const slugKey = String(p.slug || '').trim().toLowerCase();
     return {
       ...p,

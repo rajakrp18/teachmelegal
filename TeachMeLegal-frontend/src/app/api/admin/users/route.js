@@ -10,7 +10,7 @@ export async function GET() {
   if (!admin) return unauthorizedAdminResponse();
 
   try {
-    const users = getAllUsers();
+    const users = await getAllUsers();
     return NextResponse.json({
       success: true,
       total: users.length,

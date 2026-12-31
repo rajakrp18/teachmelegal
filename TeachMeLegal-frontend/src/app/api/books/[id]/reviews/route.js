@@ -8,7 +8,7 @@ export const revalidate = 0;
 export async function GET(request, { params }) {
   try {
     const { id } = await params;
-    const reviews = getReviewsByBookId(id);
+    const reviews = await getReviewsByBookId(id);
     return NextResponse.json({ success: true, reviews });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -41,7 +41,7 @@ export async function POST(request, { params }) {
     const userName = String(body.userName || '').trim().slice(0, 80);
 
     recordRateLimitHit(rateKey);
-    const review = addBookReview(id, { userName, rating: ratingNum, comment });
+    const review = await addBookReview(id, { userName, rating: ratingNum, comment });
     return NextResponse.json({ success: true, review }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

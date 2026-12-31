@@ -10,7 +10,7 @@ export async function GET() {
   if (!admin) return unauthorizedAdminResponse();
 
   try {
-    const testimonials = getAllTestimonials();
+    const testimonials = await getAllTestimonials();
     return NextResponse.json({ success: true, testimonials, maxLimit: MAX_TESTIMONIALS });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -23,7 +23,7 @@ export async function POST(request) {
 
   try {
     const body = await request.json().catch(() => null);
-    const result = createTestimonial(body || {});
+    const result = await createTestimonial(body || {});
     if (result.error) {
       return NextResponse.json(
         { success: false, error: result.error, limitReached: Boolean(result.limitReached) },

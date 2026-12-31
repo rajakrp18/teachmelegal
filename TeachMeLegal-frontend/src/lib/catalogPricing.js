@@ -15,7 +15,7 @@ const ELIGIBLE_NOTE_CATEGORIES = new Set([
  * Resolve authoritative item details and calculate subtotal + bundle discount
  * strictly from server-side catalog stores (`courses.json` + `books.json`).
  */
-export function calculateServerOrderQuote(requestedItems = []) {
+export async function calculateServerOrderQuote(requestedItems = []) {
   if (!Array.isArray(requestedItems) || requestedItems.length === 0) {
     return { valid: false, error: 'Cart is empty.' };
   }
@@ -23,7 +23,9 @@ export function calculateServerOrderQuote(requestedItems = []) {
   const catalogById = new Map();
   const catalogByTitle = new Map();
 
-  for (const c of getAllCourses()) {
+  const [allCourses, allBooks] = await Promise.all([getAllCourses(), getAllBooks()]);
+
+  for (const c of allCourses) {
     if (!c || c.active === false) continue;
     const norm = {
       id: c.id,
@@ -38,7 +40,7 @@ export function calculateServerOrderQuote(requestedItems = []) {
     if (norm.title) catalogByTitle.set(norm.title.toLowerCase().trim(), norm);
   }
 
-  for (const b of getAllBooks()) {
+  for (const b of allBooks) {
     if (!b || b.active === false) continue;
     const norm = {
       id: b.id,

@@ -12,7 +12,7 @@ export async function PUT(request, { params }) {
   try {
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
-    const updated = updateEnquiry(id, body);
+    const updated = await updateEnquiry(id, body);
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Enquiry not found.' }, { status: 404 });
     }
@@ -28,7 +28,7 @@ export async function DELETE(request, { params }) {
 
   try {
     const { id } = await params;
-    const removed = deleteEnquiry(id);
+    const removed = await deleteEnquiry(id);
     if (!removed) {
       return NextResponse.json({ success: false, error: 'Enquiry not found.' }, { status: 404 });
     }

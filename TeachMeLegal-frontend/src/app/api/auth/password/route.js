@@ -27,8 +27,8 @@ export async function POST(request) {
     const body = await request.json();
     const { currentPassword = '', newPassword = '' } = body || {};
 
-    const updatedUser = changeUserPassword(auth.user.email, currentPassword, newPassword);
-    const refreshedRecord = findUserByEmail(auth.user.email);
+    const updatedUser = await changeUserPassword(auth.user.email, currentPassword, newPassword);
+    const refreshedRecord = await findUserByEmail(auth.user.email);
 
     let sessionSummary = null;
     let rotated = null;

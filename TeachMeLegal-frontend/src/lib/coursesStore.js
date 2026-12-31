@@ -1,4 +1,5 @@
 import { loadJsonArray, saveJsonArray } from './persistentJson';
+import { getSupabaseAdmin, hasSupabaseServerConfig, unwrapSupabaseResult } from './supabaseServer';
 
 const INITIAL_COURSES = [
   {
@@ -92,16 +93,49 @@ function saveCoursesToDisk() {
   saveJsonArray(STORE_KEY, FILENAME, global[STORE_KEY] || []);
 }
 
-export function getAllCourses() {
+function mapCourseRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    title: row.title,
+    category: row.category || 'Course',
+    image: row.image || '',
+    price: row.price || '₹499',
+    numericPrice: Number(row.numeric_price ?? 499),
+    rating: row.rating || '4.8',
+    students: row.students || '100+',
+    description: row.description || '',
+    driveUrl: row.drive_url || '',
+    pdfUrl: row.pdf_url || '',
+    date: row.date || '',
+    active: row.active !== false,
+  };
+}
+
+export async function getAllCourses() {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase
+      .from('courses')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .order('sort_order', { ascending: true });
+    return (unwrapSupabaseResult(res, 'getAllCourses') || []).map(mapCourseRow);
+  }
   return initCoursesStore();
 }
 
-export function getCourseById(id) {
-  return initCoursesStore().find(c => c.id === id);
+export async function getCourseById(id) {
+  if (!id) return null;
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase.from('courses').select('*').eq('id', id).maybeSingle();
+    return mapCourseRow(unwrapSupabaseResult(res, 'getCourseById'));
+  }
+  return initCoursesStore().find(c => c.id === id) || null;
 }
 
-export function createCourse(data) {
-  initCoursesStore();
+export async function createCourse(data) {
   const newCourse = {
     id: `course-${Date.now()}`,
     title: data.title,
@@ -113,15 +147,71 @@ export function createCourse(data) {
     students: data.students || '100+',
     description: data.description || '',
     driveUrl: data.driveUrl || '',
+    pdfUrl: data.pdfUrl || '',
     date: data.date || new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
     active: data.active !== false
   };
+
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const nowIso = new Date().toISOString();
+    const res = await supabase
+      .from('courses')
+      .insert({
+        id: newCourse.id,
+        title: newCourse.title,
+        category: newCourse.category,
+        image: newCourse.image,
+        price: newCourse.price,
+        numeric_price: newCourse.numericPrice,
+        rating: newCourse.rating,
+        students: newCourse.students,
+        description: newCourse.description,
+        drive_url: newCourse.driveUrl,
+        pdf_url: newCourse.pdfUrl,
+        date: newCourse.date,
+        active: newCourse.active,
+        sort_order: -1,
+        created_at: nowIso,
+        updated_at: nowIso,
+      })
+      .select()
+      .single();
+    return mapCourseRow(unwrapSupabaseResult(res, 'createCourse'));
+  }
+
+  initCoursesStore();
   global[STORE_KEY].unshift(newCourse);
   saveCoursesToDisk();
   return newCourse;
 }
 
-export function updateCourse(id, data) {
+export async function updateCourse(id, data) {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const updates = { updated_at: new Date().toISOString() };
+    if (data.title !== undefined) updates.title = data.title;
+    if (data.category !== undefined) updates.category = data.category;
+    if (data.image !== undefined) updates.image = data.image;
+    if (data.price !== undefined) updates.price = data.price;
+    if (data.numericPrice !== undefined) updates.numeric_price = parseFloat(data.numericPrice) || 0;
+    if (data.rating !== undefined) updates.rating = data.rating;
+    if (data.students !== undefined) updates.students = data.students;
+    if (data.description !== undefined) updates.description = data.description;
+    if (data.driveUrl !== undefined) updates.drive_url = data.driveUrl;
+    if (data.pdfUrl !== undefined) updates.pdf_url = data.pdfUrl;
+    if (data.date !== undefined) updates.date = data.date;
+    if (data.active !== undefined) updates.active = Boolean(data.active);
+
+    const res = await supabase
+      .from('courses')
+      .update(updates)
+      .eq('id', id)
+      .select()
+      .maybeSingle();
+    return mapCourseRow(unwrapSupabaseResult(res, 'updateCourse'));
+  }
+
   initCoursesStore();
   const index = global[STORE_KEY].findIndex(c => c.id === id);
   if (index === -1) return null;
@@ -133,7 +223,14 @@ export function updateCourse(id, data) {
   return global[STORE_KEY][index];
 }
 
-export function deleteCourse(id) {
+export async function deleteCourse(id) {
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const res = await supabase.from('courses').delete().eq('id', id).select('id');
+    const deleted = unwrapSupabaseResult(res, 'deleteCourse');
+    return Array.isArray(deleted) && deleted.length > 0;
+  }
+
   initCoursesStore();
   const index = global[STORE_KEY].findIndex(c => c.id === id);
   if (index === -1) return false;

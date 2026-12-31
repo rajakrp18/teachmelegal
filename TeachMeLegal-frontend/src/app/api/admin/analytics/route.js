@@ -19,9 +19,11 @@ export async function GET() {
   if (!admin) return unauthorizedAdminResponse();
 
   try {
-    const posts = getAllPosts(false);
+    const [posts, events] = await Promise.all([
+      getAllPosts(false),
+      getRecordedEvents(),
+    ]);
     const totalBlogViews = posts.reduce((acc, p) => acc + (Number(p.views) || 0), 0);
-    const events = getRecordedEvents();
     const totalSiteVisits = events.length;
 
     const sources = { Google: 0, Direct: 0, Referral: 0, Social: 0 };

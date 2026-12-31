@@ -85,14 +85,14 @@ export async function GET(request) {
       return redirectWithAuthError(origin, request, fromPath, 'google_unverified');
     }
 
-    const { user } = upsertGoogleUser({
+    const { user } = await upsertGoogleUser({
       name: profile.name || profile.email.split('@')[0],
       email: profile.email,
       picture: profile.picture || '',
       googleId: profile.sub || '',
     });
 
-    const liveUser = findUserByEmail(user.email) || user;
+    const liveUser = (await findUserByEmail(user.email)) || user;
     const credVersion = await getUserCredVersion(liveUser);
     const existingSid = await extractUserSidFromRequest(request);
     const trackedResult = await issueTrackedSession({

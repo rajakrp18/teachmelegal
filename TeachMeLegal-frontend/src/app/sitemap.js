@@ -5,7 +5,7 @@ import { getSiteUrl } from '../lib/siteConfig';
 
 export const dynamic = 'force-dynamic';
 
-export default function sitemap() {
+export default async function sitemap() {
   const baseUrl = getSiteUrl();
   const now = new Date();
 
@@ -27,8 +27,14 @@ export default function sitemap() {
     priority: entry.priority,
   }));
 
+  const [allBooks, allCourses, allPosts] = await Promise.all([
+    getAllBooks(),
+    getAllCourses(),
+    getAllPosts(false),
+  ]);
+
   const seenCatalogIds = new Set();
-  const catalogEntries = [...getAllBooks(), ...getAllCourses()]
+  const catalogEntries = [...allBooks, ...allCourses]
     .filter((item) => item && item.active !== false && item.id && !seenCatalogIds.has(item.id))
     .map((item) => {
       seenCatalogIds.add(item.id);
@@ -40,7 +46,7 @@ export default function sitemap() {
       };
     });
 
-  const blogEntries = getAllPosts(false)
+  const blogEntries = allPosts
     .filter((post) => post?.slug)
     .map((post) => ({
       url: `${baseUrl}/blog/${encodeURIComponent(post.slug)}`,

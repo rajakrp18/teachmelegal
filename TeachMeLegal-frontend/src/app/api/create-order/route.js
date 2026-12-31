@@ -51,7 +51,7 @@ export async function POST(request) {
     let orderQuoteToken = null;
 
     if (Array.isArray(items) && items.length > 0) {
-      const quote = calculateServerOrderQuote(items);
+      const quote = await calculateServerOrderQuote(items);
       if (!quote.valid) {
         return NextResponse.json(
           { success: false, error: quote.error || 'Invalid cart items.' },

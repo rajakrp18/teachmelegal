@@ -73,7 +73,7 @@ export async function POST(request) {
     let authoritativeAmount = parseFloat(amount || 0);
 
     if (itemsToPrice.length > 0) {
-      const quote = calculateServerOrderQuote(itemsToPrice);
+      const quote = await calculateServerOrderQuote(itemsToPrice);
       if (!quote.valid) {
         return NextResponse.json(
           { success: false, error: quote.error || 'Unable to verify catalog items for enrollment.' },
@@ -100,7 +100,7 @@ export async function POST(request) {
 
     let userResult = null;
     if (targetEmail) {
-      userResult = addOrderAndEnrollUser(targetEmail, orderRecord, authoritativeItems);
+      userResult = await addOrderAndEnrollUser(targetEmail, orderRecord, authoritativeItems);
     }
 
     return NextResponse.json({

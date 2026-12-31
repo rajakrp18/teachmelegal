@@ -34,7 +34,7 @@ export async function POST(request) {
       return res;
     }
 
-    const user = findUserByEmail(payload.email);
+    const user = await findUserByEmail(payload.email);
     if (!user) {
       const res = NextResponse.json({ success: false, error: 'User no longer exists.' }, { status: 401 });
       clearUserSessionCookie(res, request);

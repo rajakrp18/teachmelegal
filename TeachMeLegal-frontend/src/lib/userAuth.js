@@ -89,11 +89,11 @@ export async function verifyAuthenticatedStudentRequest(request, { touch = false
 
   const accessPayload = await verifyUserSession(accessToken);
   if (accessPayload) {
-    const user = findUserByEmail(accessPayload.email);
+    const user = await findUserByEmail(accessPayload.email);
     if (user) {
       const expectedVer = await getUserCredVersion(user);
       if (safeAsciiEqual(accessPayload.credVer, expectedVer)) {
-        const tracked = validateTrackedSession({
+        const tracked = await validateTrackedSession({
           scope: 'USER',
           sid: accessPayload.sid,
           credVersion: expectedVer,
@@ -115,7 +115,7 @@ export async function verifyAuthenticatedStudentRequest(request, { touch = false
       refreshPayload.email &&
       refreshPayload.rtok
     ) {
-      const user = findUserByEmail(refreshPayload.email);
+      const user = await findUserByEmail(refreshPayload.email);
       if (user) {
         const expectedVer = await getUserCredVersion(user);
         if (safeAsciiEqual(refreshPayload.credVer, expectedVer)) {
@@ -152,7 +152,7 @@ export async function verifyAuthenticatedStudentRequest(request, { touch = false
 
 export async function attachUserAuthCookies(response, request, user, sid, rawRefreshSecret) {
   if (!user || !user.email || !sid || !rawRefreshSecret) return response;
-  const liveUser = findUserByEmail(user.email) || user;
+  const liveUser = (await findUserByEmail(user.email)) || user;
   const [accessToken, refreshToken] = await Promise.all([
     signUserAccessToken(liveUser, sid),
     signUserRefreshToken(liveUser, sid, rawRefreshSecret),

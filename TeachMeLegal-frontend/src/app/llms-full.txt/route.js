@@ -22,9 +22,13 @@ function stripHtml(html) {
 
 export async function GET(request) {
   const baseUrl = getSiteUrl(request);
-  const posts = getAllPosts(false);
-  const books = getAllBooks().filter((b) => b.active !== false);
-  const courses = getAllCourses().filter((c) => c.active !== false);
+  const [posts, rawBooks, rawCourses] = await Promise.all([
+    getAllPosts(false),
+    getAllBooks(),
+    getAllCourses(),
+  ]);
+  const books = rawBooks.filter((b) => b.active !== false);
+  const courses = rawCourses.filter((c) => c.active !== false);
 
   const lines = [
     `# ${SITE_INFO.name} — Full AI / LLM Reference`,

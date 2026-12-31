@@ -9,7 +9,7 @@ export async function POST(request) {
     const body = await request.json().catch(() => ({}));
 
     if (body?.eventType === 'dwell' && body?.eventId) {
-      const updated = recordVisitDwell({
+      const updated = await recordVisitDwell({
         eventId: body.eventId,
         durationSec: body.durationSec,
       });
@@ -22,7 +22,7 @@ export async function POST(request) {
     }
 
     const userAgent = request.headers.get('user-agent');
-    const evt = trackPageVisit({
+    const evt = await trackPageVisit({
       path,
       referrer: body.referrer || null,
       visitorId: body.visitorId || null,

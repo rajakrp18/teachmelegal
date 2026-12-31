@@ -46,7 +46,7 @@ export async function POST(request) {
     }
 
     recordRateLimitHit(rateKey);
-    const enquiry = createEnquiry({ name, email, phone, subject, message });
+    const enquiry = await createEnquiry({ name, email, phone, subject, message });
 
     return NextResponse.json(
       {

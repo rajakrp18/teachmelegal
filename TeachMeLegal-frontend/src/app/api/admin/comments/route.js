@@ -10,7 +10,7 @@ export async function GET() {
   if (!admin) return unauthorizedAdminResponse();
 
   try {
-    const comments = getAllCommentsAdmin();
+    const comments = await getAllCommentsAdmin();
     return NextResponse.json({ success: true, comments });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

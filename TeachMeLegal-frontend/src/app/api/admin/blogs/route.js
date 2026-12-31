@@ -11,9 +11,13 @@ export async function GET() {
   if (!admin) return unauthorizedAdminResponse();
 
   try {
-    const commentCounts = getApprovedCommentCountMap();
-    const totalComments = getAllCommentsAdmin().length;
-    const posts = getAllPosts(true).map((p) => {
+    const [commentCounts, allComments, rawPosts] = await Promise.all([
+      getApprovedCommentCountMap(),
+      getAllCommentsAdmin(),
+      getAllPosts(true),
+    ]);
+    const totalComments = allComments.length;
+    const posts = rawPosts.map((p) => {
       const slugKey = String(p.slug || '').trim().toLowerCase();
       return {
         ...p,
@@ -43,7 +47,7 @@ export async function POST(request) {
     if (!body.title || !body.content) {
       return NextResponse.json({ success: false, error: 'Title and content are required.' }, { status: 400 });
     }
-    const newPost = createPost(body);
+    const newPost = await createPost(body);
     return NextResponse.json(
       { success: true, post: newPost },
       {

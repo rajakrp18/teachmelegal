@@ -29,7 +29,7 @@ export async function POST(request) {
       return NextResponse.json({ success: false, error: 'Email and password are required.' }, { status: 400 });
     }
 
-    const user = findUserByEmail(email);
+    const user = await findUserByEmail(email);
     if (!user) {
       recordRateLimitHit(rateKey);
       return NextResponse.json({ success: false, error: 'Invalid email or password.' }, { status: 401 });

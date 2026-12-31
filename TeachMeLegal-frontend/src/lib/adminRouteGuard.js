@@ -12,7 +12,7 @@ import { findUserByEmail } from './usersStore';
 
 async function verifyUserBackedAdmin(session) {
   if (session.authType !== 'user') return true;
-  const userRecord = findUserByEmail(session.email);
+  const userRecord = await findUserByEmail(session.email);
   if (!userRecord || userRecord.role !== 'ADMIN' || !userRecord.passwordHash) {
     return false;
   }

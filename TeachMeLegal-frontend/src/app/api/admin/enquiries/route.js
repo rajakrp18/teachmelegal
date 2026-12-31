@@ -10,7 +10,7 @@ export async function GET() {
   if (!admin) return unauthorizedAdminResponse();
 
   try {
-    const enquiries = getAllEnquiries();
+    const enquiries = await getAllEnquiries();
     const newCount = enquiries.filter((e) => e.status === 'NEW').length;
     return NextResponse.json({
       success: true,

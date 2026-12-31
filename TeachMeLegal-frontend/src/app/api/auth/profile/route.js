@@ -20,7 +20,7 @@ export async function POST(request) {
     const body = await request.json();
     const { email: _ignoredEmail, ...updates } = body || {};
 
-    const updatedUser = updateUserProfile(auth.user.email, updates);
+    const updatedUser = await updateUserProfile(auth.user.email, updates);
 
     return NextResponse.json({
       success: true,

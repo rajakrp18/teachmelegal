@@ -33,7 +33,7 @@ export async function POST(request) {
     }
 
     recordRateLimitHit(rateKey);
-    const user = createUser({
+    const user = await createUser({
       name,
       email,
       password,
@@ -45,7 +45,7 @@ export async function POST(request) {
       bio
     });
 
-    const liveUser = findUserByEmail(user.email) || user;
+    const liveUser = (await findUserByEmail(user.email)) || user;
     const credVersion = await getUserCredVersion(liveUser);
     const trackedResult = await issueTrackedSession({
       scope: 'USER',

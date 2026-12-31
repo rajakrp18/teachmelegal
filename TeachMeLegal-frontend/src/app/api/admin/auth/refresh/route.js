@@ -40,7 +40,7 @@ export async function POST(request) {
     }
 
     if (refreshed.authType === 'user') {
-      const userRecord = findUserByEmail(refreshed.email);
+      const userRecord = await findUserByEmail(refreshed.email);
       const valid =
         userRecord &&
         userRecord.role === 'ADMIN' &&

@@ -9,12 +9,13 @@ export const revalidate = 0;
 
 export async function GET(request) {
   try {
-    const [admin, student] = await Promise.all([
+    const [admin, student, rawCourses] = await Promise.all([
       getAdminSession({ touch: false }).catch(() => null),
       verifyAuthenticatedStudentRequest(request, { touch: false }).catch(() => null),
+      getAllCourses(),
     ]);
 
-    const courses = sanitizePublicCatalogItems(getAllCourses(), 'course', {
+    const courses = sanitizePublicCatalogItems(rawCourses, 'course', {
       isAdmin: Boolean(admin),
       enrolledCourses: student?.user?.enrolledCourses || [],
     });

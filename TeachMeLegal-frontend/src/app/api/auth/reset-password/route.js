@@ -52,8 +52,8 @@ export async function POST(request) {
       return NextResponse.json({ success: false, error: msg }, { status: 400 });
     }
 
-    resetUserPasswordByEmail(consumed.email, newPassword);
-    revokeAllSessionsForPrincipal('USER', consumed.email, 'password_reset');
+    await resetUserPasswordByEmail(consumed.email, newPassword);
+    await revokeAllSessionsForPrincipal('USER', consumed.email, 'password_reset');
 
     return NextResponse.json({
       success: true,

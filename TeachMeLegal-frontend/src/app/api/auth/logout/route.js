@@ -9,7 +9,7 @@ export async function POST(request) {
   try {
     const sid = await extractUserSidFromRequest(request);
     if (sid) {
-      revokeTrackedSession(sid, 'user_logout');
+      await revokeTrackedSession(sid, 'user_logout');
     }
   } catch {
     // Still clear cookies even if request cookies are malformed

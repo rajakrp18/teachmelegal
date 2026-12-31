@@ -12,7 +12,7 @@ export async function PUT(request, { params }) {
   try {
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
-    const updated = updateCommentStatus(id, body.status);
+    const updated = await updateCommentStatus(id, body.status);
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Comment not found.' }, { status: 404 });
     }
@@ -28,7 +28,7 @@ export async function DELETE(request, { params }) {
 
   try {
     const { id } = await params;
-    const removed = deleteBlogComment(id);
+    const removed = await deleteBlogComment(id);
     if (!removed) {
       return NextResponse.json({ success: false, error: 'Comment not found.' }, { status: 404 });
     }
