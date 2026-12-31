@@ -47,7 +47,6 @@ export default function BlogComments({ post }) {
     name: '',
     email: '',
     comment: '',
-    saveInfo: true
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -75,34 +74,12 @@ export default function BlogComments({ post }) {
     };
   }, [slug]);
 
-  useEffect(() => {
-    if (user?.name || user?.email) {
-      setForm((prev) => ({
-        ...prev,
-        name: prev.name || user.name || '',
-        email: prev.email || user.email || '',
-      }));
-      return;
-    }
-
-    try {
-      const savedUser = localStorage.getItem('tml_user_info');
-      if (savedUser) {
-        const u = JSON.parse(savedUser);
-        setForm((prev) => ({
-          ...prev,
-          name: prev.name || u.name || '',
-          email: prev.email || u.email || '',
-        }));
-      }
-    } catch {
-      // ignore localStorage errors
-    }
-  }, [user]);
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.comment.trim()) return;
+    const commenterName = (user?.name || form.name).trim();
+    const commenterEmail = (user?.email || form.email).trim();
+    const commenterText = form.comment.trim();
+    if (!commenterName || !commenterEmail || !commenterText) return;
 
     setIsSubmitting(true);
     setSubmitError('');
@@ -113,9 +90,9 @@ export default function BlogComments({ post }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          comment: form.comment.trim(),
+          name: commenterName,
+          email: commenterEmail,
+          comment: commenterText,
           postTitle,
         }),
       });
@@ -126,17 +103,7 @@ export default function BlogComments({ post }) {
       }
 
       setComments((prev) => [data.comment, ...prev]);
-
-      try {
-        if (form.saveInfo) {
-          localStorage.setItem('tml_user_info', JSON.stringify({
-            name: form.name,
-            email: form.email,
-          }));
-        }
-      } catch {}
-
-      setForm(prev => ({ ...prev, comment: '' }));
+      setForm((prev) => ({ ...prev, comment: '' }));
       setSubmitSuccess(true);
       setTimeout(() => setSubmitSuccess(false), 5000);
     } catch {
@@ -289,8 +256,8 @@ export default function BlogComments({ post }) {
       <div className="blog-reply-card">
         <h3 className="reply-title">Leave A Reply</h3>
         <p className="reply-notice">
-          {user?.name
-            ? <>Signed in as <strong style={{ color: 'var(--accent-gold, #cfa856)' }}>{user.name}</strong>. Your email address will not be published.</>
+          {user?.email
+            ? 'Your account email will not be published.'
             : <>Your email address will not be published. Required fields are marked <span className="required-star">*</span></>}
         </p>
 
@@ -316,28 +283,43 @@ export default function BlogComments({ post }) {
         )}
 
         <form onSubmit={handleSubmit} className="reply-form">
-          <div className="reply-form-row two-cols">
-            <div className="reply-input-group">
-              <input
-                type="text"
-                placeholder="Enter Name *"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                required
-                className="reply-input"
-              />
+          {user?.email ? (
+            <div className="reply-signedin-identity">
+              <div className="reply-identity-avatar">
+                {(user.name || user.email).trim().slice(0, 2).toUpperCase()}
+              </div>
+              <div className="reply-identity-meta">
+                <span className="reply-identity-name">{user.name || 'Signed-in Scholar'}</span>
+                <span className="reply-identity-id">{user.email}</span>
+              </div>
+              <span className="reply-identity-pill">Signed In</span>
             </div>
-            <div className="reply-input-group">
-              <input
-                type="email"
-                placeholder="Enter Email *"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                required
-                className="reply-input"
-              />
+          ) : (
+            <div className="reply-form-row two-cols">
+              <div className="reply-input-group">
+                <input
+                  type="text"
+                  placeholder="Enter Name *"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  required
+                  autoComplete="name"
+                  className="reply-input"
+                />
+              </div>
+              <div className="reply-input-group">
+                <input
+                  type="email"
+                  placeholder="Enter Email *"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  required
+                  autoComplete="email"
+                  className="reply-input"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="reply-form-row single-col">
             <div className="reply-input-group">
@@ -350,18 +332,6 @@ export default function BlogComments({ post }) {
                 className="reply-textarea"
               ></textarea>
             </div>
-          </div>
-
-          <div className="reply-checkbox-row">
-            <label className="reply-checkbox-label">
-              <input
-                type="checkbox"
-                checked={form.saveInfo}
-                onChange={(e) => setForm({ ...form, saveInfo: e.target.checked })}
-                className="reply-checkbox"
-              />
-              <span>Save my name and email in this browser for the next time I comment.</span>
-            </label>
           </div>
 
           <div className="reply-submit-row">

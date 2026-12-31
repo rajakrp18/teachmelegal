@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { IconCheckCircle, IconEye, IconEyeOff, IconKey, IconLock, IconMail } from '../../components/Icons';
+import ThemeToggle from '../../components/ThemeToggle';
 import '../auth.css';
 
 function ForgotPasswordForm() {
@@ -80,7 +81,17 @@ function ForgotPasswordForm() {
   };
 
   return (
-    <div className="auth-page">
+    <div className="auth-viewport">
+      <div className="auth-topbar">
+        <Link href="/" className="auth-back-link">
+          ← Back to TeachMeLegal
+        </Link>
+        <div className="auth-topbar-right">
+          <ThemeToggle />
+        </div>
+      </div>
+
+      <div className="auth-page">
       <div className="auth-left">
         <div className="auth-left-content">
           <Link href="/" className="auth-logo">
@@ -231,6 +242,7 @@ function ForgotPasswordForm() {
             </Link>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

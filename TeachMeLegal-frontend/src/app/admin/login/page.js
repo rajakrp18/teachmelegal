@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,7 +10,8 @@ import {
   IconScales,
   IconMail,
   IconArrowUpRight,
-  IconShieldCheck,
+  IconSun,
+  IconMoon,
 } from '@/components/Icons';
 
 function AdminLoginForm() {
@@ -25,12 +26,34 @@ function AdminLoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [focusedField, setFocusedField] = useState('');
+  const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem('adminTheme');
+      if (savedTheme === 'light') {
+        setIsDark(false);
+      } else if (savedTheme === 'dark') {
+        setIsDark(true);
+      }
+    } catch {}
+  }, []);
+
+  const toggleTheme = () => {
+    setIsDark((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('adminTheme', next ? 'dark' : 'light');
+      } catch {}
+      return next;
+    });
+  };
 
   const sessionNotice =
     reason === 'timeout'
-      ? 'Your admin session expired after 30 minutes of inactivity. Please sign in again with your credentials.'
+      ? 'Your admin session expired due to inactivity. Please sign in again.'
       : reason === 'signed_out'
-        ? 'You have signed out cleanly. Your session lock has been released.'
+        ? 'You have signed out cleanly.'
         : '';
 
   const handleSubmit = async (e) => {
@@ -61,16 +84,60 @@ function AdminLoginForm() {
     }
   };
 
+  const palette = isDark
+    ? {
+        pageBg: 'linear-gradient(155deg, #040811 0%, #081221 55%, #050a14 100%)',
+        cardBg: 'linear-gradient(180deg, rgba(12, 22, 38, 0.96) 0%, rgba(8, 15, 27, 0.98) 100%)',
+        cardBorder: 'rgba(207, 168, 86, 0.28)',
+        cardShadow: '0 28px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+        title: '#ffffff',
+        sub: '#94a3b8',
+        label: '#cbd5e1',
+        divider: 'rgba(255, 255, 255, 0.08)',
+        inputBg: 'rgba(5, 11, 20, 0.88)',
+        inputFocusBg: 'rgba(9, 18, 32, 0.96)',
+        inputBorder: 'rgba(255, 255, 255, 0.12)',
+        inputText: '#f8fafc',
+        iconMuted: '#64748b',
+        badgeText: '#e5c158',
+        badgeBg: 'rgba(207, 168, 86, 0.1)',
+        backLink: '#cbd5e1',
+        toggleBg: 'rgba(255, 255, 255, 0.06)',
+        toggleBorder: 'rgba(255, 255, 255, 0.14)',
+        toggleText: '#e2e8f0',
+      }
+    : {
+        pageBg: 'linear-gradient(155deg, #f8f6f0 0%, #fdfcf9 55%, #f2efe6 100%)',
+        cardBg: '#ffffff',
+        cardBorder: 'rgba(197, 155, 39, 0.34)',
+        cardShadow: '0 24px 60px rgba(15, 23, 42, 0.09), 0 4px 14px rgba(15, 23, 42, 0.04)',
+        title: '#0f172a',
+        sub: '#64748b',
+        label: '#334155',
+        divider: 'rgba(15, 23, 42, 0.08)',
+        inputBg: '#f8fafc',
+        inputFocusBg: '#ffffff',
+        inputBorder: '#cbd5e1',
+        inputText: '#0f172a',
+        iconMuted: '#64748b',
+        badgeText: '#9a7118',
+        badgeBg: 'rgba(207, 168, 86, 0.14)',
+        backLink: '#475569',
+        toggleBg: '#ffffff',
+        toggleBorder: 'rgba(15, 23, 42, 0.12)',
+        toggleText: '#0f172a',
+      };
+
   const inputWrapStyle = (fieldName) => ({
     position: 'relative',
     display: 'flex',
     alignItems: 'center',
     borderRadius: '12px',
     border: focusedField === fieldName
-      ? '1px solid rgba(207, 168, 86, 0.7)'
-      : '1px solid rgba(255, 255, 255, 0.12)',
-    background: focusedField === fieldName ? 'rgba(9, 18, 32, 0.96)' : 'rgba(5, 11, 20, 0.88)',
-    boxShadow: focusedField === fieldName ? '0 0 0 3px rgba(207, 168, 86, 0.12)' : 'none',
+      ? '1px solid rgba(207, 168, 86, 0.85)'
+      : `1px solid ${palette.inputBorder}`,
+    background: focusedField === fieldName ? palette.inputFocusBg : palette.inputBg,
+    boxShadow: focusedField === fieldName ? '0 0 0 3px rgba(207, 168, 86, 0.14)' : 'none',
     transition: 'border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease',
   });
 
@@ -81,32 +148,51 @@ function AdminLoginForm() {
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '32px 20px',
-      background: 'linear-gradient(155deg, #040811 0%, #081221 55%, #050a14 100%)',
-      color: '#f8fafc',
+      padding: '28px 20px',
+      background: palette.pageBg,
+      color: palette.title,
       fontFamily: "var(--font-body), 'Plus Jakarta Sans', sans-serif",
       position: 'relative',
       overflow: 'hidden',
+      transition: 'background 0.25s ease',
     }}>
+      {/* Theme Switcher Pill */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={isDark ? 'Switch Admin Login to Light Mode' : 'Switch Admin Login to Dark Mode'}
+        style={{
+          position: 'fixed',
+          top: '20px',
+          right: '24px',
+          zIndex: 10,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '8px',
+          padding: '8px 14px',
+          borderRadius: '999px',
+          border: `1px solid ${palette.toggleBorder}`,
+          background: palette.toggleBg,
+          color: palette.toggleText,
+          fontSize: '0.82rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          boxShadow: '0 6px 18px rgba(0, 0, 0, 0.08)',
+        }}
+      >
+        {isDark ? <IconSun size={16} style={{ color: '#e5c158' }} /> : <IconMoon size={16} style={{ color: '#b38728' }} />}
+        <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
+      </button>
+
       {/* Subtle Architectural Corner Glows */}
       <div aria-hidden="true" style={{
         position: 'absolute',
         top: '-18%',
         left: '-10%',
-        width: '480px',
-        height: '480px',
+        width: '460px',
+        height: '460px',
         borderRadius: '50%',
         background: 'radial-gradient(circle, rgba(207, 168, 86, 0.08) 0%, transparent 70%)',
-        pointerEvents: 'none',
-      }} />
-      <div aria-hidden="true" style={{
-        position: 'absolute',
-        bottom: '-22%',
-        right: '-10%',
-        width: '520px',
-        height: '520px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(30, 58, 95, 0.18) 0%, transparent 70%)',
         pointerEvents: 'none',
       }} />
 
@@ -115,11 +201,11 @@ function AdminLoginForm() {
         maxWidth: '460px',
         position: 'relative',
         zIndex: 1,
-        background: 'linear-gradient(180deg, rgba(12, 22, 38, 0.96) 0%, rgba(8, 15, 27, 0.98) 100%)',
-        border: '1px solid rgba(207, 168, 86, 0.28)',
+        background: palette.cardBg,
+        border: `1px solid ${palette.cardBorder}`,
         borderRadius: '22px',
         overflow: 'hidden',
-        boxShadow: '0 28px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+        boxShadow: palette.cardShadow,
       }}>
         {/* Top Champagne Gold Accent Strip */}
         <div style={{
@@ -129,15 +215,14 @@ function AdminLoginForm() {
         }} />
 
         <div style={{ padding: '36px 36px 32px' }}>
-          {/* Clean Brand Lockup Header (generously spaced, zero edge collisions) */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '14px',
-            marginBottom: '28px',
-            paddingBottom: '22px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+            marginBottom: '26px',
+            paddingBottom: '20px',
+            borderBottom: `1px solid ${palette.divider}`,
           }}>
             <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
               <div style={{
@@ -154,10 +239,10 @@ function AdminLoginForm() {
                 <Image src="/logo.png" alt="TeachMeLegal Logo" width={30} height={30} style={{ objectFit: 'contain' }} priority />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                <span style={{ fontSize: '1.12rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
+                <span style={{ fontSize: '1.12rem', fontWeight: 800, color: palette.title, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
                   Teach<span style={{ color: '#cfa856' }}>Me</span>Legal
                 </span>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.7rem', color: palette.sub, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600 }}>
                   Chambers Portal
                 </span>
               </div>
@@ -171,8 +256,8 @@ function AdminLoginForm() {
               fontWeight: 700,
               letterSpacing: '0.09em',
               textTransform: 'uppercase',
-              color: '#e5c158',
-              background: 'rgba(207, 168, 86, 0.1)',
+              color: palette.badgeText,
+              background: palette.badgeBg,
               border: '1px solid rgba(207, 168, 86, 0.28)',
               padding: '6px 11px',
               borderRadius: '999px',
@@ -186,20 +271,20 @@ function AdminLoginForm() {
             fontSize: '1.6rem',
             fontWeight: 800,
             margin: '0 0 8px',
-            color: '#ffffff',
+            color: palette.title,
             letterSpacing: '-0.02em',
           }}>
             Admin Portal Sign In
           </h1>
-          <p style={{ fontSize: '0.88rem', color: '#94a3b8', margin: '0 0 24px', lineHeight: 1.55 }}>
+          <p style={{ fontSize: '0.88rem', color: palette.sub, margin: '0 0 24px', lineHeight: 1.55 }}>
             Authenticate to manage legal briefs, courses, study notes, scholar accounts, and readership analytics.
           </p>
 
           {sessionNotice && !error && (
             <div style={{
-              background: 'rgba(207, 168, 86, 0.11)',
+              background: 'rgba(207, 168, 86, 0.12)',
               border: '1px solid rgba(207, 168, 86, 0.34)',
-              color: '#f3d98d',
+              color: isDark ? '#f3d98d' : '#9a7118',
               padding: '11px 14px',
               borderRadius: '11px',
               fontSize: '0.84rem',
@@ -215,7 +300,7 @@ function AdminLoginForm() {
             <div style={{
               background: 'rgba(239, 68, 68, 0.12)',
               border: '1px solid rgba(239, 68, 68, 0.35)',
-              color: '#fca5a5',
+              color: isDark ? '#fca5a5' : '#b91c1c',
               padding: '11px 14px',
               borderRadius: '11px',
               fontSize: '0.84rem',
@@ -235,7 +320,7 @@ function AdminLoginForm() {
                 fontWeight: 700,
                 textTransform: 'uppercase',
                 letterSpacing: '0.07em',
-                color: '#cbd5e1',
+                color: palette.label,
                 marginBottom: '8px',
               }}>
                 Administrator Email
@@ -243,7 +328,7 @@ function AdminLoginForm() {
               <div style={inputWrapStyle('email')}>
                 <span style={{
                   paddingLeft: '14px',
-                  color: focusedField === 'email' ? '#cfa856' : '#64748b',
+                  color: focusedField === 'email' ? '#cfa856' : palette.iconMuted,
                   display: 'inline-flex',
                   transition: 'color 0.2s ease',
                 }}>
@@ -263,7 +348,7 @@ function AdminLoginForm() {
                     padding: '13px 14px 13px 10px',
                     border: 'none',
                     background: 'transparent',
-                    color: '#f8fafc',
+                    color: palette.inputText,
                     fontSize: '0.94rem',
                     outline: 'none',
                   }}
@@ -278,7 +363,7 @@ function AdminLoginForm() {
                 fontWeight: 700,
                 textTransform: 'uppercase',
                 letterSpacing: '0.07em',
-                color: '#cbd5e1',
+                color: palette.label,
                 marginBottom: '8px',
               }}>
                 Password
@@ -286,7 +371,7 @@ function AdminLoginForm() {
               <div style={inputWrapStyle('password')}>
                 <span style={{
                   paddingLeft: '14px',
-                  color: focusedField === 'password' ? '#cfa856' : '#64748b',
+                  color: focusedField === 'password' ? '#cfa856' : palette.iconMuted,
                   display: 'inline-flex',
                   transition: 'color 0.2s ease',
                 }}>
@@ -306,7 +391,7 @@ function AdminLoginForm() {
                     padding: '13px 44px 13px 10px',
                     border: 'none',
                     background: 'transparent',
-                    color: '#f8fafc',
+                    color: palette.inputText,
                     fontSize: '0.94rem',
                     outline: 'none',
                   }}
@@ -322,7 +407,7 @@ function AdminLoginForm() {
                     transform: 'translateY(-50%)',
                     background: 'none',
                     border: 'none',
-                    color: '#94a3b8',
+                    color: palette.iconMuted,
                     cursor: 'pointer',
                     display: 'flex',
                     padding: '6px',
@@ -361,31 +446,18 @@ function AdminLoginForm() {
           </form>
 
           <div style={{
-            marginTop: '18px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-            fontSize: '0.76rem',
-            color: '#64748b',
-          }}>
-            <IconShieldCheck size={14} style={{ color: '#10b981' }} />
-            <span>Single-session lock active · 30m idle timeout</span>
-          </div>
-
-          <div style={{
-            marginTop: '20px',
+            marginTop: '24px',
             paddingTop: '18px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+            borderTop: `1px solid ${palette.divider}`,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             fontSize: '0.84rem',
           }}>
-            <Link href="/" style={{ color: '#cbd5e1', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 500 }}>
+            <Link href="/" style={{ color: palette.backLink, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 500 }}>
               ← Back to Website
             </Link>
-            <Link href="/login" style={{ color: '#cfa856', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}>
+            <Link href="/login" style={{ color: isDark ? '#cfa856' : '#b38728', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}>
               Scholar Login <IconArrowUpRight size={13} />
             </Link>
           </div>

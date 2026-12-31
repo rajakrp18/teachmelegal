@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createBlogComment, getPublicCommentsBySlug } from '../../../../../lib/commentsStore';
 import { getPostBySlug } from '../../../../../lib/blogsStore';
 import { checkRateLimit, getClientIp, recordRateLimitHit } from '../../../../../lib/rateLimit';
+import { verifyAuthenticatedStudentRequest } from '../../../../../lib/userAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -33,9 +34,10 @@ export async function POST(request, { params }) {
 
     const { slug } = await params;
     const body = await request.json().catch(() => null);
-    const name = String(body?.name || '').trim();
-    const email = String(body?.email || '').trim().toLowerCase();
-    const website = String(body?.website || '').trim();
+    const studentAuth = await verifyAuthenticatedStudentRequest(request, { touch: true });
+    const name = String(studentAuth?.user?.name || body?.name || '').trim();
+    const email = String(studentAuth?.user?.email || body?.email || '').trim().toLowerCase();
+    const website = '';
     const comment = String(body?.comment || '').trim();
 
     if (!name || !email || !comment) {

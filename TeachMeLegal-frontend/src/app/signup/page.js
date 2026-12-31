@@ -2,21 +2,35 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { 
-  IconCheckCircle, 
-  IconGraduationCap, 
-  IconBookOpen, 
-  IconVideo, 
-  IconCreditCard, 
-  IconLock,
+import {
+  IconCheckCircle,
+  IconGraduationCap,
+  IconBookOpen,
+  IconVideo,
+  IconCreditCard,
   IconArrowUpRight,
   IconEye,
-  IconEyeOff
+  IconEyeOff,
+  IconScales
 } from '../../components/Icons';
 import GoogleAuthButton, { getAuthErrorMessage } from '../../components/GoogleAuthButton';
+import ThemeToggle from '../../components/ThemeToggle';
 import '../auth.css';
 import { useCart } from '../../context/CartContext';
 import { useRouter } from 'next/navigation';
+
+function getPasswordStrength(pw) {
+  if (!pw) return { score: 0, label: '', color: 'transparent', width: '0%' };
+  let score = 0;
+  if (pw.length >= 6) score += 1;
+  if (pw.length >= 10) score += 1;
+  if (/[A-Z]/.test(pw) && /[0-9]/.test(pw)) score += 1;
+  if (/[^A-Za-z0-9]/.test(pw)) score += 1;
+
+  if (score <= 1) return { score, label: 'Weak', color: '#ef4444', width: '30%' };
+  if (score === 2) return { score, label: 'Fair', color: '#f59e0b', width: '62%' };
+  return { score, label: 'Strong', color: '#10b981', width: '100%' };
+}
 
 export default function SignupPage() {
   const router = useRouter();
@@ -81,7 +95,6 @@ export default function SignupPage() {
         return;
       }
 
-      // Log user in automatically with their newly set password
       loginUser(data.user, data.enrolledCourses || [], data.orderHistory || [], data.session || null);
       if (nextUrl !== '/account') {
         router.push(nextUrl);
@@ -99,7 +112,7 @@ export default function SignupPage() {
   if (success) {
     return (
       <div className="auth-page">
-        <div className="auth-success-screen">
+        <div className="auth-success-screen" style={{ gridColumn: '1 / -1' }}>
           <div className="auth-success-icon" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             <IconCheckCircle size={52} style={{ color: 'var(--accent-gold)' }} />
           </div>
@@ -118,160 +131,220 @@ export default function SignupPage() {
     );
   }
 
+  const loginHref = nextUrl !== '/account' ? `/login?next=${encodeURIComponent(nextUrl)}` : '/login';
+  const strength = getPasswordStrength(form.password);
+
   return (
-    <div className="auth-page">
-      <div className="auth-left">
-        <div className="auth-left-content">
-          <Link href="/" className="auth-logo">
-            <Image
-              src="/logo.png"
-              alt="Teach Me Legal"
-              width={48}
-              height={48}
-              style={{ width: '48px', height: '48px', objectFit: 'contain', borderRadius: '10px', flexShrink: 0 }}
-              priority
-            />
-            <span>Teach Me <b>Legal</b></span>
-          </Link>
-          <h2 className="auth-left-title">Start Your Legal Education Journey Today</h2>
-          <p className="auth-left-sub">Join thousands of students learning law the right way</p>
-          <div className="auth-benefits">
-            <div className="auth-benefit">
-              <IconGraduationCap size={18} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} /> Courses by a Supreme Court Advocate
+    <div className="auth-viewport">
+      <div className="auth-topbar">
+        <Link href="/" className="auth-back-link">
+          ← Back to TeachMeLegal
+        </Link>
+        <div className="auth-topbar-right">
+          <ThemeToggle />
+        </div>
+      </div>
+
+      <div className="auth-page">
+        <div className="auth-left">
+          <div className="auth-left-pattern" />
+          <div className="auth-left-content">
+            <Link href="/" className="auth-logo">
+              <Image
+                src="/logo.png"
+                alt="Teach Me Legal"
+                width={44}
+                height={44}
+                style={{ width: '44px', height: '44px', objectFit: 'contain', borderRadius: '10px', flexShrink: 0 }}
+                priority
+              />
+              <span>Teach Me <b>Legal</b></span>
+            </Link>
+
+            <span className="auth-eyebrow-pill">
+              <IconScales size={12} /> Free Scholar Registration
+            </span>
+
+            <h2 className="auth-left-title">Start Your Legal Education Journey Today</h2>
+            <p className="auth-left-sub">Build conceptual clarity across Indian statutes, case law, and judiciary prep.</p>
+
+            <div className="auth-benefits">
+              <div className="auth-benefit">
+                <IconGraduationCap size={17} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} /> Courses by a Supreme Court Advocate
+              </div>
+              <div className="auth-benefit">
+                <IconBookOpen size={17} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} /> 50+ books &amp; revision charts available
+              </div>
+              <div className="auth-benefit">
+                <IconVideo size={17} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} /> Free YouTube lecture access &amp; briefs
+              </div>
+              <div className="auth-benefit">
+                <IconCreditCard size={17} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} /> Instant PDF access in your library
+              </div>
             </div>
-            <div className="auth-benefit">
-              <IconBookOpen size={18} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} /> 50+ books & study notes available
+          </div>
+
+          <div className="auth-stat-strip">
+            <div className="auth-mini-stat">
+              <strong>10% Off</strong>
+              <span>3+ Notes Bundle</span>
             </div>
-            <div className="auth-benefit">
-              <IconVideo size={18} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} /> Free YouTube lecture access & statutory notes
+            <div className="auth-mini-stat">
+              <strong>Instant</strong>
+              <span>PDF Unlock</span>
             </div>
-            <div className="auth-benefit">
-              <IconCreditCard size={18} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} /> Secure payments & instant PDF downloads
+            <div className="auth-mini-stat">
+              <strong>PCS-J</strong>
+              <span>Exam Ready</span>
             </div>
           </div>
         </div>
-        <div className="auth-left-pattern" />
-      </div>
 
-      <div className="auth-right">
-        <div className="auth-form-box">
-          <h1 className="auth-title">Create an Account</h1>
-          <p className="auth-subtitle">Join India's premier legal education platform</p>
-
-          {error && <div className="auth-error">{error}</div>}
-
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <div className="auth-field">
-              <label className="auth-label">Full Name</label>
-              <input 
-                type="text" 
-                name="name" 
-                value={form.name} 
-                onChange={handleChange} 
-                placeholder="Raj Poddar" 
-                className="auth-input" 
-                required 
-              />
+        <div className="auth-right">
+          <div className="auth-form-box">
+            <div className="auth-mode-tabs">
+              <Link href={loginHref} className="auth-mode-tab">
+                Sign In
+              </Link>
+              <Link href="/signup" className="auth-mode-tab active">
+                Create Account
+              </Link>
             </div>
 
-            <div className="auth-field">
-              <label className="auth-label">Email Address</label>
-              <input 
-                type="email" 
-                name="email" 
-                value={form.email} 
-                onChange={handleChange} 
-                placeholder="you@example.com" 
-                className="auth-input" 
-                required 
-              />
-            </div>
+            <h1 className="auth-title">Create an Account</h1>
+            <p className="auth-subtitle">Join India&apos;s premier legal education platform</p>
 
-            <div className="auth-field">
-              <label className="auth-label">Phone Number (Optional)</label>
-              <input 
-                type="tel" 
-                name="phone" 
-                value={form.phone} 
-                onChange={handleChange} 
-                placeholder="+91 98765 43210" 
-                className="auth-input" 
-              />
-            </div>
+            {error && <div className="auth-error">{error}</div>}
 
-            <div className="auth-field-row">
-              <div className="auth-field">
-                <label className="auth-label">Password</label>
-                <div className="auth-password-wrapper">
-                  <input 
-                    type={showPassword ? 'text' : 'password'} 
-                    name="password" 
-                    value={form.password} 
-                    onChange={handleChange} 
-                    placeholder="••••••••" 
-                    className="auth-input auth-password-input" 
-                    required 
-                    minLength={6} 
+            <form className="auth-form" onSubmit={handleSubmit}>
+              <div className="auth-field-row">
+                <div className="auth-field">
+                  <label className="auth-label">Full Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Your full name"
+                    className="auth-input"
+                    required
                   />
-                  <button
-                    type="button"
-                    className="auth-password-toggle"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    title={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <IconEyeOff size={18} /> : <IconEye size={18} />}
-                  </button>
+                </div>
+
+                <div className="auth-field">
+                  <label className="auth-label">Phone (Optional)</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={form.phone}
+                    onChange={handleChange}
+                    placeholder="+91 98765 43210"
+                    className="auth-input"
+                  />
                 </div>
               </div>
 
               <div className="auth-field">
-                <label className="auth-label">Confirm Password</label>
-                <div className="auth-password-wrapper">
-                  <input 
-                    type={showConfirm ? 'text' : 'password'} 
-                    name="confirm" 
-                    value={form.confirm} 
-                    onChange={handleChange} 
-                    placeholder="••••••••" 
-                    className="auth-input auth-password-input" 
-                    required 
-                  />
-                  <button
-                    type="button"
-                    className="auth-password-toggle"
-                    onClick={() => setShowConfirm(!showConfirm)}
-                    aria-label={showConfirm ? 'Hide password' : 'Show password'}
-                    title={showConfirm ? 'Hide password' : 'Show password'}
-                  >
-                    {showConfirm ? <IconEyeOff size={18} /> : <IconEye size={18} />}
-                  </button>
+                <label className="auth-label">Email Address</label>
+                <input
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="Enter your email"
+                  className="auth-input"
+                  required
+                />
+              </div>
+
+              <div className="auth-field-row">
+                <div className="auth-field">
+                  <label className="auth-label">Password</label>
+                  <div className="auth-password-wrapper">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      value={form.password}
+                      onChange={handleChange}
+                      placeholder="Min 6 characters"
+                      className="auth-input auth-password-input"
+                      required
+                      minLength={6}
+                    />
+                    <button
+                      type="button"
+                      className="auth-password-toggle"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      title={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="auth-field">
+                  <label className="auth-label">Confirm Password</label>
+                  <div className="auth-password-wrapper">
+                    <input
+                      type={showConfirm ? 'text' : 'password'}
+                      name="confirm"
+                      value={form.confirm}
+                      onChange={handleChange}
+                      placeholder="Re-enter password"
+                      className="auth-input auth-password-input"
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="auth-password-toggle"
+                      onClick={() => setShowConfirm(!showConfirm)}
+                      aria-label={showConfirm ? 'Hide password' : 'Show password'}
+                      title={showConfirm ? 'Hide password' : 'Show password'}
+                    >
+                      {showConfirm ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <p className="auth-terms">
-              By signing up, you agree to our <Link href="/privacy">Privacy Policy</Link> and <Link href="/refund">Terms of Service</Link>.
-            </p>
-
-            <button type="submit" className="auth-submit-btn" disabled={loading}>
-              {loading ? <span className="auth-spinner" /> : (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                  Create Account <IconArrowUpRight size={15} />
-                </span>
+              {form.password && (
+                <div className="auth-strength-row">
+                  <div className="auth-strength-track">
+                    <div
+                      className="auth-strength-fill"
+                      style={{ width: strength.width, backgroundColor: strength.color }}
+                    />
+                  </div>
+                  <span className="auth-strength-label" style={{ color: strength.color }}>
+                    {strength.label}
+                  </span>
+                </div>
               )}
-            </button>
-          </form>
 
-          <div className="auth-divider"><span>or continue with</span></div>
+              <p className="auth-terms">
+                By signing up, you agree to our <Link href="/privacy">Privacy Policy</Link> and <Link href="/refund">Refund Policy</Link>.
+              </p>
 
-          <div className="auth-social-btns">
-            <GoogleAuthButton from="/signup" next={nextUrl} label="Continue with Google" />
+              <button type="submit" className="auth-submit-btn" disabled={loading}>
+                {loading ? <span className="auth-spinner" /> : (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                    Create Account <IconArrowUpRight size={15} />
+                  </span>
+                )}
+              </button>
+            </form>
+
+            <div className="auth-divider"><span>or continue with</span></div>
+
+            <div className="auth-social-btns">
+              <GoogleAuthButton from="/signup" next={nextUrl} label="Continue with Google" />
+            </div>
+
+            <p className="auth-switch">
+              Already have an account? <Link href={loginHref}>Sign In</Link>
+            </p>
           </div>
-
-          <p className="auth-switch">
-            Already have an account? <Link href={nextUrl !== '/account' ? `/login?next=${encodeURIComponent(nextUrl)}` : '/login'}>Sign In</Link>
-          </p>
         </div>
       </div>
     </div>
