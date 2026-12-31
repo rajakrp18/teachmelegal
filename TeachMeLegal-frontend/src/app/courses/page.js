@@ -358,7 +358,7 @@ export default function CoursesPage() {
                           </h3>
                         </Link>
 
-                        {course.hasPdf && (
+                        {course.hasPdf && course.isUnlocked ? (
                           <button
                             type="button"
                             onClick={() => setPreviewItem(course)}
@@ -380,9 +380,26 @@ export default function CoursesPage() {
                             }}
                           >
                             <IconEye size={14} />
-                            <span>{course.isUnlocked ? 'Open Full PDF' : 'Sample Preview'}</span>
+                            <span>Open Full PDF</span>
                           </button>
-                        )}
+                        ) : course.hasPdf ? (
+                          <div
+                            style={{
+                              width: '100%',
+                              marginBottom: '8px',
+                              padding: '6px 10px',
+                              borderRadius: '10px',
+                              border: '1px dashed rgba(148, 163, 184, 0.3)',
+                              background: 'rgba(148, 163, 184, 0.06)',
+                              color: 'var(--text-secondary)',
+                              fontSize: '0.75rem',
+                              fontWeight: 600,
+                              textAlign: 'center',
+                            }}
+                          >
+                            PDF Included · Unlocks After Purchase
+                          </div>
+                        ) : null}
 
                         <button
                           type="button"

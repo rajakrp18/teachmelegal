@@ -175,7 +175,7 @@ export default function BookDetailPage() {
               <button className="btn-add-to-cart-large" onClick={handleAdd}>
                 <IconShoppingBag size={18} /> {added ? '✓ Added to Cart' : 'Add to Cart'}
               </button>
-              {book.hasPdf && (
+              {book.hasPdf && book.isUnlocked ? (
                 <button
                   type="button"
                   onClick={() => setShowPdfPreview(true)}
@@ -194,9 +194,26 @@ export default function BookDetailPage() {
                   }}
                 >
                   <IconEye size={18} />
-                  <span>{book.isUnlocked ? 'Open Full Material PDF' : 'Sample PDF Preview'}</span>
+                  <span>Open Full Material PDF</span>
                 </button>
-              )}
+              ) : book.hasPdf ? (
+                <span
+                  style={{
+                    padding: '12px 18px',
+                    borderRadius: '999px',
+                    border: '1px dashed rgba(148, 163, 184, 0.35)',
+                    background: 'rgba(148, 163, 184, 0.08)',
+                    color: 'var(--text-secondary)',
+                    fontWeight: 600,
+                    fontSize: '0.86rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  Digital PDF Included (Unlocks Upon Purchase)
+                </span>
+              ) : null}
             </div>
 
             <div style={{ marginBottom: '26px' }}>

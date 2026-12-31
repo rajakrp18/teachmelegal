@@ -343,7 +343,7 @@ export default function BooksPage() {
                             </h3>
                           </Link>
 
-                          {book.hasPdf && (
+                          {book.hasPdf && book.isUnlocked ? (
                             <button
                               type="button"
                               onClick={() => setPreviewBook(book)}
@@ -365,9 +365,26 @@ export default function BooksPage() {
                               }}
                             >
                               <IconEye size={14} />
-                              <span>{book.isUnlocked ? 'Open Full PDF' : 'Sample Preview'}</span>
+                              <span>Open Full PDF</span>
                             </button>
-                          )}
+                          ) : book.hasPdf ? (
+                            <div
+                              style={{
+                                width: '100%',
+                                marginBottom: '8px',
+                                padding: '6px 10px',
+                                borderRadius: '10px',
+                                border: '1px dashed rgba(148, 163, 184, 0.3)',
+                                background: 'rgba(148, 163, 184, 0.06)',
+                                color: 'var(--text-secondary)',
+                                fontSize: '0.75rem',
+                                fontWeight: 600,
+                                textAlign: 'center',
+                              }}
+                            >
+                              PDF Included · Unlocks After Purchase
+                            </div>
+                          ) : null}
 
                           <button
                             type="button"

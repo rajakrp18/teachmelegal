@@ -163,16 +163,18 @@ const Courses = () => {
                     <div className="card-overlay" />
                     <span className="category-pill-tag">{item.category}</span>
 
-                    <button 
-                      className="btn-sample-badge"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedBookForPreview(item);
-                      }}
-                    >
-                      <span className="sample-icon-wrap"><IconEye size={12} /></span>
-                      <span>{item.isUnlocked && item.hasPdf ? 'Read Full PDF' : 'Sample PDF'}</span>
-                    </button>
+                    {item.isUnlocked && item.hasPdf && (
+                      <button 
+                        className="btn-sample-badge"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedBookForPreview(item);
+                        }}
+                      >
+                        <span className="sample-icon-wrap"><IconEye size={12} /></span>
+                        <span>Read Full PDF</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Card Content Body */}

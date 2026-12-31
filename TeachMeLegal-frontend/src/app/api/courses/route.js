@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { getAllCourses } from '../../../lib/coursesStore';
-import { getAdminSession } from '../../../lib/adminRouteGuard';
 import { verifyAuthenticatedStudentRequest } from '../../../lib/userAuth';
 import { sanitizePublicCatalogItems } from '../../../lib/catalogMerge';
 
@@ -9,14 +8,13 @@ export const revalidate = 0;
 
 export async function GET(request) {
   try {
-    const [admin, student, rawCourses] = await Promise.all([
-      getAdminSession({ touch: false }).catch(() => null),
+    const [student, rawCourses] = await Promise.all([
       verifyAuthenticatedStudentRequest(request, { touch: false }).catch(() => null),
       getAllCourses(),
     ]);
 
     const courses = sanitizePublicCatalogItems(rawCourses, 'course', {
-      isAdmin: Boolean(admin),
+      isAdmin: false,
       enrolledCourses: student?.user?.enrolledCourses || [],
     });
 

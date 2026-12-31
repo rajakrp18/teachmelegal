@@ -153,9 +153,15 @@ export async function getPostById(id) {
 }
 
 export async function createPost(data) {
+  const baseSlug =
+    String(data.slug || data.title || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '') || `article-${Date.now()}`;
+
   const newPost = {
     id: `post-${Date.now()}`,
-    slug: data.slug || data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+    slug: baseSlug,
     category: data.category || 'Banking Law',
     categoryColor: data.categoryColor || '#cfa856',
     title: data.title,
@@ -175,6 +181,14 @@ export async function createPost(data) {
 
   if (hasSupabaseServerConfig()) {
     const supabase = getSupabaseAdmin();
+    const existingSlug = await supabase
+      .from('blogs')
+      .select('id')
+      .eq('slug', newPost.slug)
+      .maybeSingle();
+    if (existingSlug?.data) {
+      newPost.slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
+    }
     const nowIso = new Date().toISOString();
     const res = await supabase
       .from('blogs')
