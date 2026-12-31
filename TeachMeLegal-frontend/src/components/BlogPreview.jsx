@@ -1,7 +1,13 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import { IconArrowUpRight } from './Icons';
 import './BlogPreview.css';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const INITIAL_PREVIEW_POSTS = [
   {
@@ -28,7 +34,31 @@ const INITIAL_PREVIEW_POSTS = [
 ];
 
 const BlogPreview = () => {
+  const sectionRef = useRef(null);
   const [posts, setPosts] = useState(INITIAL_PREVIEW_POSTS);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.works-table-row', {
+          y: 18,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.07,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.works-table-body',
+            start: 'top 88%',
+            once: true,
+          },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   useEffect(() => {
     async function loadLatestPosts() {
@@ -53,7 +83,7 @@ const BlogPreview = () => {
   }, []);
 
   return (
-    <section className="legal-works-section">
+    <section className="legal-works-section" ref={sectionRef}>
       <div className="container">
         {/* Header Row */}
         <div className="works-header-row">
@@ -68,7 +98,7 @@ const BlogPreview = () => {
             </p>
             <Link href="/blog" className="btn btn-gold">
               <span>See All Articles</span>
-              <span className="btn-arrow-icon">↗</span>
+              <span className="btn-arrow-icon"><IconArrowUpRight size={13} /></span>
             </Link>
           </div>
         </div>
@@ -98,7 +128,7 @@ const BlogPreview = () => {
                 </div>
 
                 <div className="row-cell-action">
-                  <span className="row-arrow-circle">↗</span>
+                  <span className="row-arrow-circle"><IconArrowUpRight size={14} /></span>
                 </div>
               </Link>
             ))}

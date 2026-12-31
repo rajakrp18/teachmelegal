@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
@@ -24,6 +24,15 @@ export default function CartDrawer() {
 
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (!isCartOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsCartOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isCartOpen, setIsCartOpen]);
+
   if (!isCartOpen) return null;
 
   const handleCheckout = () => {
@@ -39,7 +48,7 @@ export default function CartDrawer() {
 
   return (
     <div className="cart-overlay" onClick={() => setIsCartOpen(false)}>
-      <div className="cart-drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Study Bag">
+      <div className="cart-drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Study Bag">
         <div className="cart-header">
           <div className="cart-header-watermark" aria-hidden="true">
             <IconScales size={78} />

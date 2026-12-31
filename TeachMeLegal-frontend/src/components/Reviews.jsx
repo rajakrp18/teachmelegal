@@ -1,7 +1,12 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { IconStar, IconBookOpen, IconCheck } from './Icons';
 import './Reviews.css';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const FALLBACK_REVIEWS = [
   {
@@ -79,7 +84,31 @@ const FALLBACK_REVIEWS = [
 ];
 
 const Reviews = () => {
+  const sectionRef = useRef(null);
   const [reviews, setReviews] = useState(FALLBACK_REVIEWS);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.review-card', {
+          y: 24,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.reviews-grid',
+            start: 'top 85%',
+            once: true,
+          },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   useEffect(() => {
     let active = true;
@@ -97,7 +126,7 @@ const Reviews = () => {
   }, []);
 
   return (
-    <section className="reviews-section">
+    <section className="reviews-section" ref={sectionRef}>
       <div className="container">
         <div className="reviews-header">
           <span className="editorial-eyebrow centered">From Our Scholars &amp; YouTube Community</span>

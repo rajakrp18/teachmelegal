@@ -552,7 +552,7 @@
 
 @media (max-width: 600px) {
   .site-header {
-    top: 10px;
+    top: 0;
   }
 
   .nav-capsule-wrapper {

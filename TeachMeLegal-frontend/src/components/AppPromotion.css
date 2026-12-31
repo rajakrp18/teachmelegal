@@ -1,30 +1,30 @@
 .app-promotion {
-  padding: 100px 0;
-  background: linear-gradient(135deg, #060e19 0%, #0d1c30 100%);
-  color: #f8fafc;
+  padding: var(--space-8, 96px) 0;
+  background: var(--bg-section-dark);
+  color: var(--text-body);
   position: relative;
   overflow: hidden;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--border-light);
 }
 
 .app-container {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4rem;
+  gap: var(--space-7, 64px);
   align-items: center;
 }
 
 .app-promotion .section-title {
-  font-size: 3rem;
-  color: #ffffff;
-  margin-bottom: 1rem;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  color: var(--text-heading);
+  margin-bottom: var(--space-3, 16px);
 }
 
 .app-promotion .section-subtitle {
-  font-size: 1.1rem;
-  color: #cbd5e1;
-  margin-bottom: 2rem;
-  line-height: 1.8;
+  font-size: var(--text-lg, 1.125rem);
+  color: var(--text-muted);
+  margin-bottom: var(--space-5, 32px);
+  line-height: 1.75;
 }
 
 .app-features {

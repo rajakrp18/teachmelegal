@@ -1,7 +1,12 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { IconPlay, IconEye } from './Icons';
 import './YouTubeLectures.css';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const YOUTUBE_VIDEOS = [
   {
@@ -51,10 +56,34 @@ const YOUTUBE_VIDEOS = [
 const PLAYLIST_ID = 'PLiMMBEhj4gTH4_z0pXwEBv3jEzO1k_2er';
 
 const YouTubeLectures = () => {
+  const sectionRef = useRef(null);
   const [activeVideo, setActiveVideo] = useState(null);
 
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.yt-card', {
+          y: 24,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.yt-grid',
+            start: 'top 85%',
+            once: true,
+          },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
+
   return (
-    <section className="yt-section">
+    <section className="yt-section" ref={sectionRef}>
       <div className="container">
         <div className="yt-header">
           <div>
@@ -94,7 +123,20 @@ const YouTubeLectures = () => {
         {/* Videos Grid */}
         <div className="yt-grid">
           {YOUTUBE_VIDEOS.map((video, idx) => (
-            <div key={`${video.id}-${idx}`} className="yt-card" onClick={() => setActiveVideo(video.id)}>
+            <div
+              key={`${video.id}-${idx}`}
+              className="yt-card"
+              role="button"
+              tabIndex={0}
+              aria-label={`Play ${video.title}`}
+              onClick={() => setActiveVideo(video.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveVideo(video.id);
+                }
+              }}
+            >
               <div className="yt-thumbnail">
                 <img
                   src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}

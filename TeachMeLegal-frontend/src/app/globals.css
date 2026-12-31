@@ -1,16 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 :root {
-  /* Color Palette — Luxury Legal Dark Navy & Champagne Gold */
+  /* ── 60-30-10 Color Palette — Luxury Legal Dark Navy (60/30) & Champagne Gold (10) ── */
   --primary-navy: #060b13;
   --secondary-navy: #0a1322;
   --navy-card: #0c1626;
   --accent-gold: #d4af37;
   --accent-gold-hover: #e5c158;
+  --accent-gold-text: #e6c25b;
   --accent-gold-light: rgba(212, 175, 55, 0.12);
   --accent-gold-border: rgba(212, 175, 55, 0.35);
-  
+
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
   --bg-main: #060b13;
@@ -19,30 +19,50 @@
   --bg-section-dark: #04080e;
   --bg-section-alt: #08101a;
   --bg-section-light: #0b1422;
-  
+  --bg-scrollbar-track: #060b13;
+
   --text-dark: #f8fafc;
   --text-heading: #f8fafc;
   --text-body: #cbd5e1;
   --border-light: rgba(255, 255, 255, 0.08);
 
-  /* Typography */
-  --font-geist-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
-  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-plus-jakarta: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
-  --font-cormorant: 'Cormorant Garamond', Georgia, serif;
-  --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
-  --font-body: 'Inter', 'Plus Jakarta Sans', -apple-system, sans-serif;
-  --font-editorial: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
-  --font-serif-editorial: 'Cormorant Garamond', Georgia, serif;
+  /* ── Locked Typography (next/font/google variables) ── */
+  --font-heading: var(--font-plus-jakarta), var(--font-inter), -apple-system, sans-serif;
+  --font-body: var(--font-inter), var(--font-plus-jakarta), -apple-system, sans-serif;
+  --font-editorial: var(--font-cormorant), Georgia, serif;
+  --font-serif-editorial: var(--font-cormorant), Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Utilities & Shadows */
-  --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  --radius: 12px;
+  /* ── 8-Point Spatial Grid ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-9: 128px;
+
+  /* ── 1.250 Major Third Type Scale ── */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.563rem;    /* 25px */
+  --text-3xl: 1.953rem;    /* 31px */
+  --text-4xl: 2.441rem;    /* 39px */
+
+  /* ── Utilities, 8pt Radii & Shadows ── */
+  --transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 8px;
+  --radius: 16px;
   --radius-lg: 24px;
   --radius-pill: 9999px;
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
-  --shadow: 0 8px 24px rgba(0,0,0,0.45);
-  --shadow-hover: 0 20px 48px rgba(0,0,0,0.65);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 20px 48px rgba(0, 0, 0, 0.65);
   --shadow-gold: 0 8px 30px rgba(212, 175, 55, 0.25);
 }
 
@@ -53,6 +73,7 @@
   --navy-card: #0c1626;
   --accent-gold: #d4af37;
   --accent-gold-hover: #e5c158;
+  --accent-gold-text: #e6c25b;
   --accent-gold-light: rgba(212, 175, 55, 0.12);
   --accent-gold-border: rgba(212, 175, 55, 0.35);
   --text-main: #f8fafc;
@@ -63,12 +84,13 @@
   --bg-section-dark: #04080e;
   --bg-section-alt: #08101a;
   --bg-section-light: #0b1422;
+  --bg-scrollbar-track: #060b13;
   --text-dark: #f8fafc;
   --text-heading: #f8fafc;
   --text-body: #cbd5e1;
   --border-light: rgba(255, 255, 255, 0.08);
-  --shadow: 0 8px 24px rgba(0,0,0,0.45);
-  --shadow-hover: 0 20px 48px rgba(0,0,0,0.65);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 20px 48px rgba(0, 0, 0, 0.65);
 }
 
 .light,
@@ -78,6 +100,7 @@
   --navy-card: #ffffff;
   --accent-gold: #c59b27;
   --accent-gold-hover: #b38722;
+  --accent-gold-text: #8f640d;
   --accent-gold-light: rgba(197, 155, 39, 0.12);
   --accent-gold-border: rgba(197, 155, 39, 0.32);
 
@@ -89,6 +112,7 @@
   --bg-section-dark: #f5f3ec;
   --bg-section-alt: #ffffff;
   --bg-section-light: #f8f6f0;
+  --bg-scrollbar-track: #f5f3ec;
 
   --text-dark: #08111d;
   --text-heading: #08111d;
@@ -112,8 +136,8 @@ html, body {
   padding: 0;
   background-color: var(--bg-main, #060e17);
   color: var(--text-body, #cbd5e1);
-  overflow-x: hidden;
-  max-width: 100vw;
+  overflow-x: clip;
+  max-width: 100%;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -127,28 +151,27 @@ body {
   background-color: var(--bg-main, #060e17);
   color: var(--text-body);
   line-height: 1.65;
-  font-size: 16px;
+  font-size: var(--text-base);
   min-height: 100vh;
-  overflow-x: hidden;
-  max-width: 100vw;
 }
 
 main {
-  overflow-x: hidden;
-  max-width: 100vw;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
-/* ── Typography ── */
+/* ── Typography (1.250 Major Third Scale) ── */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
   color: var(--text-heading);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
-h1 { font-size: clamp(2.2rem, 4.5vw, 3.8rem); margin-bottom: 1rem; }
-h2 { font-size: clamp(1.6rem, 3.2vw, 2.5rem); margin-bottom: 0.9rem; }
-h3 { font-size: clamp(1.2rem, 2vw, 1.6rem); margin-bottom: 0.75rem; }
+h1 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.08; letter-spacing: -0.025em; margin-bottom: var(--space-3); }
+h2 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); line-height: 1.15; margin-bottom: var(--space-3); }
+h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.3; margin-bottom: var(--space-2); }
+h4 { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.01em; }
 
 p { margin-bottom: 0; line-height: 1.75; }
 
@@ -524,11 +547,30 @@ a:hover { color: var(--accent-gold-hover); }
   color: var(--text-muted);
 }
 
-/* ── Scrollbar & Selection ── */
+/* ── Scrollbar, Selection & Tactile Micro-interactions ── */
 ::-webkit-scrollbar { width: 7px; }
-::-webkit-scrollbar-track { background: #09131e; }
-::-webkit-scrollbar-thumb { background: #cfa856; border-radius: 4px; }
-::selection { background: var(--accent-gold); color: #09131e; }
+::-webkit-scrollbar-track { background: var(--bg-scrollbar-track, #060b13); }
+::-webkit-scrollbar-thumb { background: var(--accent-gold); border-radius: 4px; }
+::selection { background: var(--accent-gold); color: #060b13; }
+
+:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+.btn:active:not(:disabled),
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 /* ── Keyframe Animations ── */
 @keyframes fadeUp {

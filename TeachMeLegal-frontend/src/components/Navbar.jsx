@@ -220,6 +220,7 @@ const Navbar = () => {
               className={`hamburger-btn ${mobileOpen ? 'open' : ''}`}
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileOpen}
             >
               <span className="bar"></span>
               <span className="bar"></span>

@@ -1,4 +1,6 @@
 "use client";
+import React, { useRef } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -14,9 +16,13 @@ import {
 } from './Icons';
 import './Hero.css';
 
+const HeroCanvas = dynamic(() => import('./HeroCanvas'), { ssr: false });
+
 const Hero = () => {
+  const heroRef = useRef(null);
+
   return (
-    <section className="hero" id="home">
+    <section className="hero" id="home" ref={heroRef}>
       {/* Background Radial Glow & Mesh Gradients */}
       <div className="hero-glow-backdrop" aria-hidden="true" />
       <div className="hero-scales-watermark" aria-hidden="true">
@@ -33,14 +39,11 @@ const Hero = () => {
         >
           {/* Top Capsule Credential Badge */}
           <motion.div 
-            className="capsule-badge hero-credential-badge"
-            initial={{ opacity: 0, scale: 0.9 }}
+            className="editorial-eyebrow hero-credential-badge"
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.1, duration: 0.4 }}
           >
-            <span className="badge-icon">
-              <IconScales size={15} />
-            </span>
             <span>SUPREME COURT OF INDIA • ADVOCATE PRASHANT JHA</span>
           </motion.div>
 
@@ -108,23 +111,16 @@ const Hero = () => {
           </motion.div>
         </motion.div>
 
-        {/* Right Column: Visual Portrait & Dual Floating Credential Badges */}
+        {/* Right Column: Three.js 3D Scales Stage + Dual Floating Credential Badges */}
         <motion.div 
           className="hero-visual"
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          <div className="hero-portrait-frame">
+          <div className="hero-portrait-frame hero-3d-frame">
             <div className="portrait-glow-halo" />
-            <Image
-              src="/prashant-jha.jpg"
-              alt="Advocate Prashant Jha at Supreme Court of India"
-              width={420}
-              height={520}
-              className="hero-photo"
-              priority
-            />
+            <HeroCanvas triggerRef={heroRef} />
 
             {/* Top-Right Floating Rating Badge */}
             <motion.div 
@@ -142,15 +138,22 @@ const Hero = () => {
               </div>
             </motion.div>
 
-            {/* Bottom-Left Floating Chamber Badge */}
+            {/* Bottom-Left Floating Chamber Badge with Advocate Portrait */}
             <motion.div 
               className="floating-chamber-badge dark-glass"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.6, duration: 0.6 }}
             >
-              <div className="badge-icon-scales">
-                <IconScales size={18} />
+              <div className="badge-avatar-wrap">
+                <Image
+                  src="/prashant-jha.jpg"
+                  alt="Advocate Prashant Jha"
+                  width={44}
+                  height={44}
+                  className="badge-avatar-img"
+                  priority
+                />
               </div>
               <div className="badge-text-group">
                 <strong>Adv. Prashant Jha</strong>

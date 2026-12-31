@@ -175,8 +175,8 @@
 .light .category-pill-tag,
 [data-theme='light'] .category-pill-tag {
   background: #ffffff;
-  border-color: rgba(197, 155, 39, 0.35);
-  color: #c59b27;
+  border-color: rgba(143, 100, 13, 0.35);
+  color: var(--accent-gold-text, #8f640d);
   box-shadow: 0 2px 6px rgba(8, 17, 29, 0.06);
 }
 

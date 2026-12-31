@@ -1,11 +1,15 @@
 "use client";
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import PdfPreviewModal from './PdfPreviewModal';
-import { IconBookOpen, IconEye, IconArrowUpRight } from './Icons';
+import { IconEye, IconArrowUpRight } from './Icons';
 import { useCart } from '../context/CartContext';
 import { mergeCoursesAndBooks } from '../lib/catalogMerge';
 import './Courses.css';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const REAL_BOOKS = [
   {
@@ -77,9 +81,33 @@ const REAL_BOOKS = [
 ];
 
 const Courses = () => {
+  const sectionRef = useRef(null);
   const [courses, setCourses] = useState(REAL_BOOKS);
   const [selectedBookForPreview, setSelectedBookForPreview] = useState(null);
   const { addToCart, setIsCartOpen, user } = useCart();
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.practice-card', {
+          y: 28,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.practice-cards-grid',
+            start: 'top 85%',
+            once: true,
+          },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   React.useEffect(() => {
     let active = true;
@@ -121,7 +149,7 @@ const Courses = () => {
   };
 
   return (
-    <section id="courses" className="courses-section">
+    <section id="courses" className="courses-section" ref={sectionRef}>
       <div className="container">
         {/* Dark Rounded Container Box */}
         <div className="dark-container-wrapper">
@@ -129,10 +157,7 @@ const Courses = () => {
           {/* Section Header */}
           <div className="courses-header-row">
             <div>
-              <span className="capsule-badge-gold">
-                <span className="badge-icon"><IconBookOpen size={13} /></span>
-                <span>CURATED ACADEMIC CURRICULUM</span>
-              </span>
+              <span className="editorial-eyebrow">Curated Academic Curriculum</span>
               <h2 className="dark-section-title">Master Indian Law</h2>
             </div>
 
@@ -144,18 +169,11 @@ const Courses = () => {
           </div>
 
           {/* Cards Grid */}
-          <motion.div className="practice-cards-grid" layout>
-            <AnimatePresence>
-              {courses.map((item, idx) => (
-                <motion.div 
+          <div className="practice-cards-grid">
+              {courses.map((item) => (
+                <div 
                   key={item.id}
-                  className={`practice-card ${idx === 1 ? 'featured-active' : ''}`}
-                  layout
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  whileHover={{ y: -6 }}
-                  transition={{ duration: 0.3 }}
+                  className={`practice-card ${item.featured ? 'featured-active' : ''}`}
                 >
                   {/* Card Image Banner - Uncropped Full View */}
                   <div className="card-image-wrapper">
@@ -189,18 +207,19 @@ const Courses = () => {
                       </div>
 
                       <button 
+                        type="button"
                         className="btn-circle-arrow"
                         onClick={() => handleAddToCart(item)}
-                        title="Enroll Now"
+                        aria-label={`Add ${item.title} to study bag`}
+                        title="Add to Study Bag"
                       >
                         <IconArrowUpRight size={14} />
                       </button>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               ))}
-            </AnimatePresence>
-          </motion.div>
+          </div>
         </div>
       </div>
 

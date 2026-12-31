@@ -184,14 +184,6 @@
   box-shadow: 0 4px 14px rgba(207, 168, 86, 0.4);
 }
 
-.works-table-row:hover .row-arrow-circle {
-  background: var(--accent-gold);
-  border-color: var(--accent-gold);
-  color: #060e17;
-  transform: translate(2px, -2px);
-  box-shadow: 0 4px 14px rgba(207, 168, 86, 0.4);
-}
-
 @media (max-width: 850px) {
   .works-header-row {
     flex-direction: column;

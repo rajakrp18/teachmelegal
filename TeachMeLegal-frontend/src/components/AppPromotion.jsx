@@ -43,7 +43,7 @@ const AppPromotion = () => {
               type="button"
               onClick={() => handleStoreClick('Google Play')}
               className="btn btn-outline-dark store-btn"
-              style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#ffffff', borderColor: 'rgba(255,255,255,0.28)' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
             >
               <svg viewBox="0 0 512 512" fill="currentColor" width="18" height="18">
                 <path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z" />
@@ -53,20 +53,20 @@ const AppPromotion = () => {
           </div>
           {appNotice && (
             <div style={{
-              marginTop: '14px',
-              padding: '10px 14px',
-              borderRadius: '10px',
-              background: 'rgba(212, 175, 55, 0.12)',
-              border: '1px solid rgba(212, 175, 55, 0.35)',
-              color: '#f8fafc',
-              fontSize: '0.86rem',
+              marginTop: '16px',
+              padding: '12px 16px',
+              borderRadius: '12px',
+              background: 'var(--accent-gold-light)',
+              border: '1px solid var(--accent-gold-border)',
+              color: 'var(--text-heading)',
+              fontSize: '0.875rem',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '10px',
               flexWrap: 'wrap'
             }}>
               <span>{appNotice}</span>
-              <Link href="/books" style={{ color: '#e5c158', fontWeight: 700, textDecoration: 'underline' }}>
+              <Link href="/books" style={{ color: 'var(--accent-gold-text)', fontWeight: 700, textDecoration: 'underline' }}>
                 Open Web Library →
               </Link>
             </div>
