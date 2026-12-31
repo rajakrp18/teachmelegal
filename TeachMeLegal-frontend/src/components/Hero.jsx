@@ -75,9 +75,6 @@ const Hero = () => {
           >
             <Link href="/courses" className="btn btn-gold hero-cta-btn">
               <span>Explore Courses</span>
-              <span className="btn-arrow-icon">
-                <IconArrowUpRight size={13} />
-              </span>
             </Link>
 
             <a 
@@ -166,12 +163,9 @@ const Hero = () => {
 
       {/* Horizontal Full-Width Metric Strip (Section Footer in Hero) */}
       <div className="hero-metrics-strip">
-        <div className="container metrics-grid">
+        <div className="metrics-grid">
           <div className="metric-item">
-            <div className="metric-icon">
-              <IconMedal size={24} />
-            </div>
-            <div className="metric-text">
+            <div className="metric-text centered">
               <strong>10+ Years</strong>
               <span>Legal Experience</span>
             </div>
@@ -180,22 +174,16 @@ const Hero = () => {
           <div className="metric-divider" />
 
           <div className="metric-item">
-            <div className="metric-icon">
-              <IconTrendUp size={24} />
-            </div>
-            <div className="metric-text">
-              <strong>95% Pass Rate</strong>
-              <span>Exam Success</span>
+            <div className="metric-text centered">
+              <strong>95%</strong>
+              <span>Pass Rate</span>
             </div>
           </div>
 
           <div className="metric-divider" />
 
           <div className="metric-item">
-            <div className="metric-icon">
-              <IconGraduationCap size={24} />
-            </div>
-            <div className="metric-text">
+            <div className="metric-text centered">
               <strong>100,000+</strong>
               <span>Enrolled Students</span>
             </div>
@@ -204,12 +192,9 @@ const Hero = () => {
           <div className="metric-divider" />
 
           <div className="metric-item">
-            <div className="metric-icon">
-              <IconShieldCheck size={24} />
-            </div>
-            <div className="metric-text">
-              <strong>100% Verified</strong>
-              <span>Courtroom Curriculum</span>
+            <div className="metric-text centered">
+              <strong>100%</strong>
+              <span>Verified Curriculum</span>
             </div>
           </div>
         </div>

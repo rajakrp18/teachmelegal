@@ -1,301 +1,210 @@
 .courses-section {
-  padding: 60px 0 90px;
+  padding: 72px 0;
   background: var(--bg-main);
   position: relative;
   z-index: 1;
 }
 
-/* Rounded Container Box */
-.dark-container-wrapper {
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  border-radius: 32px;
-  padding: 48px;
-  box-shadow: var(--shadow);
-  color: var(--text-body);
-  position: relative;
-  z-index: 2;
-  overflow: hidden;
-}
-
 .courses-header-row {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 40px;
-  gap: 30px;
+  align-items: baseline;
+  margin-bottom: 32px;
+  gap: 24px;
 }
 
 .dark-section-title {
-  font-family: var(--font-heading);
-  font-size: clamp(2rem, 3.8vw, 3rem);
-  font-weight: 800;
+  font-family: var(--font-serif-editorial);
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  font-weight: 700;
   color: var(--text-heading);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin-top: 10px;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0;
 }
 
-.header-right-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 18px;
-  max-width: 480px;
+.courses-eyebrow-right {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
 }
 
-.dark-section-sub {
-  font-size: 0.95rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-  text-align: right;
+.light .courses-eyebrow-right,
+[data-theme='light'] .courses-eyebrow-right {
+  color: var(--accent-gold-text, #8f640d);
 }
 
-/* Practice Cards Grid */
+/* Horizontal 3-Column Practice Cards Grid */
 .practice-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
+  gap: 24px;
 }
 
 .practice-card {
   background: var(--bg-card);
   color: var(--text-body);
-  border-radius: 20px;
-  overflow: hidden;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid var(--border-light);
   box-shadow: var(--shadow-sm);
   display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border-light);
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  flex-direction: row;
+  gap: 18px;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
   position: relative;
 }
 
 .practice-card:hover {
+  transform: translateY(-4px);
   border-color: var(--accent-gold-border);
   box-shadow: var(--shadow-hover);
 }
 
 .practice-card.featured-active {
-  background: var(--bg-card);
-  color: var(--text-body);
   border: 1.5px solid var(--accent-gold);
-  box-shadow: 0 16px 40px rgba(207, 168, 86, 0.2);
 }
 
-/* Image Header - Full Uncropped Book Cover View */
-.card-image-wrapper {
-  height: 230px;
-  background: var(--bg-section-dark);
-  position: relative;
-  padding: 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+.card-thumb-col {
+  width: 90px;
+  min-width: 90px;
+  height: 128px;
+  border-radius: 8px;
   overflow: hidden;
+  background: var(--bg-section-dark);
+  border: 1px solid var(--border-light);
+  position: relative;
+  flex-shrink: 0;
 }
 
 .card-book-img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  padding: 14px;
-  box-sizing: border-box;
-  filter: drop-shadow(-4px 8px 14px rgba(0, 0, 0, 0.35));
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
-}
-
-.practice-card:hover .card-book-img {
-  transform: translateY(-4px) scale(1.03);
-  filter: drop-shadow(-6px 12px 20px rgba(0, 0, 0, 0.45));
-}
-
-.card-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(8, 17, 29, 0.1) 0%, rgba(8, 17, 29, 0.6) 100%);
-  pointer-events: none;
-}
-
-.category-pill-tag {
-  position: relative;
-  z-index: 3;
-  background: rgba(8, 17, 29, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--accent-gold);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  object-fit: cover;
+  display: block;
 }
 
 .btn-sample-badge {
-  position: relative;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(8, 17, 29, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #ffffff;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 0.72rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
-
-.sample-icon-wrap {
-  display: inline-flex;
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(6, 11, 19, 0.85);
+  color: var(--accent-gold);
+  border: 1px solid var(--accent-gold-border);
+  display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-gold);
+  cursor: pointer;
 }
 
-.btn-sample-badge:hover {
-  background: var(--accent-gold);
-  color: #08111d;
-  border-color: var(--accent-gold);
-}
-
-.btn-sample-badge:hover .sample-icon-wrap {
-  color: #08111d;
-}
-
-/* Light Mode Overrides for Cards */
-.light .category-pill-tag,
-[data-theme='light'] .category-pill-tag {
-  background: #ffffff;
-  border-color: rgba(143, 100, 13, 0.35);
-  color: var(--accent-gold-text, #8f640d);
-  box-shadow: 0 2px 6px rgba(8, 17, 29, 0.06);
-}
-
-.light .btn-sample-badge,
-[data-theme='light'] .btn-sample-badge {
-  background: #ffffff;
-  border-color: rgba(8, 17, 29, 0.14);
-  color: #08111d;
-  box-shadow: 0 2px 6px rgba(8, 17, 29, 0.06);
-}
-
-.light .btn-sample-badge:hover,
-[data-theme='light'] .btn-sample-badge:hover {
-  background: #c59b27;
-  border-color: #c59b27;
-  color: #ffffff;
-}
-
-.light .btn-sample-badge:hover .sample-icon-wrap,
-[data-theme='light'] .btn-sample-badge:hover .sample-icon-wrap {
-  color: #ffffff;
-}
-
-/* Card Body */
 .card-content-body {
-  padding: 22px 24px;
   display: flex;
   flex-direction: column;
-  flex: 1;
   justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+}
+
+.category-pill-tag {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-light);
+  color: var(--text-muted);
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.light .category-pill-tag,
+[data-theme='light'] .category-pill-tag {
+  background: rgba(15, 23, 42, 0.04);
+  color: var(--text-muted);
 }
 
 .card-title {
   font-family: var(--font-heading);
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 700;
-  line-height: 1.35;
-  margin-bottom: 10px;
+  line-height: 1.3;
+  margin-bottom: 6px;
   color: var(--text-heading);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .card-snippet {
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  line-height: 1.6;
-  margin-bottom: 22px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .card-footer-action {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-light);
 }
 
 .price-tag strong {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--accent-gold);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  font-family: var(--font-mono);
 }
 
 .original-price {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
   text-decoration: line-through;
   margin-left: 6px;
 }
 
 .btn-circle-arrow {
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: var(--bg-section-dark);
-  color: var(--text-heading);
-  border: 1px solid var(--border-light);
-  font-size: 1.1rem;
-  font-weight: 700;
+  background: var(--accent-gold);
+  color: #060b13;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.featured-active .btn-circle-arrow {
-  background: var(--accent-gold);
-  color: #09131e;
-  border-color: var(--accent-gold);
+.btn-circle-arrow:hover {
+  background: var(--accent-gold-hover);
+  transform: translateX(2px);
 }
 
-.practice-card:hover .btn-circle-arrow {
-  background: var(--accent-gold);
-  color: #09131e;
-  border-color: var(--accent-gold);
-  transform: translate(2px, -2px);
-  box-shadow: 0 4px 14px rgba(207, 168, 86, 0.4);
-}
-
-@media (max-width: 1000px) {
-  .courses-header-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .header-right-controls {
-    align-items: flex-start;
-  }
-  .dark-section-sub {
-    text-align: left;
-  }
+@media (max-width: 1100px) {
   .practice-cards-grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .dark-container-wrapper {
-    padding: 36px 24px;
   }
 }
 
 @media (max-width: 700px) {
+  .courses-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
   .practice-cards-grid {
     grid-template-columns: 1fr;
   }

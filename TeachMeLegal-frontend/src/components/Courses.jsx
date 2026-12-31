@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import PdfPreviewModal from './PdfPreviewModal';
-import { IconEye, IconArrowUpRight } from './Icons';
+import { IconEye, IconArrowRight } from './Icons';
 import { useCart } from '../context/CartContext';
 import { mergeCoursesAndBooks } from '../lib/catalogMerge';
 import './Courses.css';
@@ -151,75 +151,64 @@ const Courses = () => {
   return (
     <section id="courses" className="courses-section" ref={sectionRef}>
       <div className="container">
-        {/* Dark Rounded Container Box */}
-        <div className="dark-container-wrapper">
+        {/* Section Header */}
+        <div className="courses-header-row">
+          <h2 className="dark-section-title">Master Indian Law</h2>
+          <span className="courses-eyebrow-right">CURRICULUM MODULES</span>
+        </div>
 
-          {/* Section Header */}
-          <div className="courses-header-row">
-            <div>
-              <span className="editorial-eyebrow">Curated Academic Curriculum</span>
-              <h2 className="dark-section-title">Master Indian Law</h2>
-            </div>
+        {/* Horizontal 3-Column Cards Grid */}
+        <div className="practice-cards-grid">
+          {courses.map((item) => (
+            <div
+              key={item.id}
+              className={`practice-card ${item.featured ? 'featured-active' : ''}`}
+            >
+              {/* Left Thumbnail */}
+              <div className="card-thumb-col">
+                <img src={item.image} alt={item.title} className="card-book-img" />
+                {item.isUnlocked && item.hasPdf && (
+                  <button
+                    type="button"
+                    className="btn-sample-badge"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedBookForPreview(item);
+                    }}
+                    title="Read Full PDF"
+                  >
+                    <IconEye size={12} />
+                  </button>
+                )}
+              </div>
 
-            <div className="header-right-controls">
-              <p className="dark-section-sub">
-                Explore curated legal courses, statutory study books, and judiciary exam charts created by practicing Advocate Prashant Jha.
-              </p>
-            </div>
-          </div>
-
-          {/* Cards Grid */}
-          <div className="practice-cards-grid">
-              {courses.map((item) => (
-                <div 
-                  key={item.id}
-                  className={`practice-card ${item.featured ? 'featured-active' : ''}`}
-                >
-                  {/* Card Image Banner - Uncropped Full View */}
-                  <div className="card-image-wrapper">
-                    <img src={item.image} alt={item.title} className="card-book-img" />
-                    <div className="card-overlay" />
-                    <span className="category-pill-tag">{item.category}</span>
-
-                    {item.isUnlocked && item.hasPdf && (
-                      <button 
-                        className="btn-sample-badge"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedBookForPreview(item);
-                        }}
-                      >
-                        <span className="sample-icon-wrap"><IconEye size={12} /></span>
-                        <span>Read Full PDF</span>
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Card Content Body */}
-                  <div className="card-content-body">
-                    <h3 className="card-title">{item.title}</h3>
-                    <p className="card-snippet">{item.description}</p>
-                    
-                    <div className="card-footer-action">
-                      <div className="price-tag">
-                        <strong>{item.salePrice || item.price}</strong>
-                        {item.originalPrice && <span className="original-price">{item.originalPrice}</span>}
-                      </div>
-
-                      <button 
-                        type="button"
-                        className="btn-circle-arrow"
-                        onClick={() => handleAddToCart(item)}
-                        aria-label={`Add ${item.title} to study bag`}
-                        title="Add to Study Bag"
-                      >
-                        <IconArrowUpRight size={14} />
-                      </button>
-                    </div>
-                  </div>
+              {/* Right Content */}
+              <div className="card-content-body">
+                <div>
+                  <span className="category-pill-tag">{item.category}</span>
+                  <h3 className="card-title">{item.title}</h3>
+                  <p className="card-snippet">{item.description}</p>
                 </div>
-              ))}
-          </div>
+
+                <div className="card-footer-action">
+                  <div className="price-tag">
+                    <strong>{item.salePrice || item.price}</strong>
+                    {item.originalPrice && <span className="original-price">{item.originalPrice}</span>}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn-circle-arrow"
+                    onClick={() => handleAddToCart(item)}
+                    aria-label={`Add ${item.title} to study bag`}
+                    title="Add to Study Bag"
+                  >
+                    <IconArrowRight size={14} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

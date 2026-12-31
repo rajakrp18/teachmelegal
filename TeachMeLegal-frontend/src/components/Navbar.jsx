@@ -58,7 +58,7 @@ const Navbar = () => {
 
   const navLinks = [
     { name: 'Home', href: '/' },
-    { name: 'About Us', href: '/about' },
+    { name: 'About', href: '/about' },
     { name: 'Courses', href: '/courses' },
     { name: 'Blog', href: '/blog' },
     { name: 'Contact', href: '/contact' },
@@ -210,9 +210,6 @@ const Navbar = () => {
 
             <Link href="/courses" className="btn btn-gold btn-nav-cta desktop-only">
               <span>Start Learning</span>
-              <span className="btn-arrow-icon">
-                <IconArrowUpRight size={13} />
-              </span>
             </Link>
 
             {/* Mobile Hamburger Button */}

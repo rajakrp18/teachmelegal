@@ -343,8 +343,8 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
   );
 }
 
-export default function HeroCanvas({ triggerRef }) {
-  const scrollProgressRef = useRef(0);
+export default function HeroCanvas({ triggerRef, initialProgress = 0 }) {
+  const scrollProgressRef = useRef(initialProgress);
   const [reducedMotion, setReducedMotion] = React.useState(false);
 
   useGSAP(
@@ -353,7 +353,7 @@ export default function HeroCanvas({ triggerRef }) {
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
         setReducedMotion(true);
-        scrollProgressRef.current = 0;
+        scrollProgressRef.current = initialProgress;
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -366,14 +366,17 @@ export default function HeroCanvas({ triggerRef }) {
           end: "bottom top",
           scrub: 1.2,
           onUpdate: (self) => {
-            scrollProgressRef.current = self.progress;
+            scrollProgressRef.current =
+              initialProgress > 0
+                ? Math.max(0.25, initialProgress - self.progress * 0.35)
+                : self.progress;
           },
         });
       });
 
       return () => mm.revert();
     },
-    { dependencies: [triggerRef] }
+    { dependencies: [triggerRef, initialProgress] }
   );
 
   return (

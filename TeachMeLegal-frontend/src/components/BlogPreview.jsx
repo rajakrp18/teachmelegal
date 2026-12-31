@@ -4,7 +4,7 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { IconArrowUpRight } from './Icons';
+import { IconArrowRight } from './Icons';
 import './BlogPreview.css';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -87,31 +87,14 @@ const BlogPreview = () => {
       <div className="container">
         {/* Header Row */}
         <div className="works-header-row">
-          <div>
-            <span className="editorial-eyebrow">Published Chambers Research</span>
-            <h2 className="works-title">Some Of My <span className="serif-accent" style={{ color: 'var(--accent-gold)' }}>Legal Works</span></h2>
-          </div>
-
-          <div className="works-header-right">
-            <p className="works-sub">
-              Explore a curated selection of legal articles, case analyses, and landmark statute guides written by Advocate Prashant Jha.
-            </p>
-            <Link href="/blog" className="btn btn-gold">
-              <span>See All Articles</span>
-              <span className="btn-arrow-icon"><IconArrowUpRight size={13} /></span>
-            </Link>
-          </div>
+          <h2 className="works-title">Published Chambers Research</h2>
+          <Link href="/blog" className="works-eyebrow-link">
+            RESEARCH &amp; ANALYSIS →
+          </Link>
         </div>
 
         {/* Minimalist Works Table */}
         <div className="works-table-wrapper">
-          <div className="works-table-header">
-            <span className="col-title">Title</span>
-            <span className="col-category">Category</span>
-            <span className="col-date">Date</span>
-            <span className="col-action">Action</span>
-          </div>
-
           <div className="works-table-body">
             {posts.map(post => (
               <Link key={post.slug} href={`/blog/${post.slug}`} className="works-table-row">
@@ -120,7 +103,7 @@ const BlogPreview = () => {
                 </div>
 
                 <div className="row-cell-category">
-                  <span className="cat-capsule">{post.category}</span>
+                  <span className="cat-label">{post.category}</span>
                 </div>
 
                 <div className="row-cell-date">
@@ -128,7 +111,9 @@ const BlogPreview = () => {
                 </div>
 
                 <div className="row-cell-action">
-                  <span className="row-arrow-circle"><IconArrowUpRight size={14} /></span>
+                  <span className="row-view-link">
+                    View Article <IconArrowRight size={14} />
+                  </span>
                 </div>
               </Link>
             ))}

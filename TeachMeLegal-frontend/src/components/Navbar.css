@@ -106,10 +106,9 @@
 
 .nav-link:hover,
 .nav-link.active {
-  color: #060b13;
-  background: var(--accent-gold);
-  font-weight: 700;
-  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.3);
+  color: var(--accent-gold);
+  background: rgba(212, 175, 55, 0.14);
+  font-weight: 600;
 }
 
 /* Actions */
@@ -468,10 +467,9 @@
 .light .nav-link.active,
 [data-theme='light'] .nav-link:hover,
 [data-theme='light'] .nav-link.active {
-  color: #08111d;
-  background: var(--accent-gold);
-  font-weight: 700;
-  box-shadow: 0 2px 10px rgba(197, 155, 39, 0.3);
+  color: var(--accent-gold-text, #8f640d);
+  background: rgba(197, 155, 39, 0.14);
+  font-weight: 600;
 }
 
 .light .nav-auth-link,

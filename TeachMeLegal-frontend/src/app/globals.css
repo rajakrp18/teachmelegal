@@ -327,14 +327,14 @@ a:hover { color: var(--accent-gold-hover); }
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
 }
 
-/* ── Buttons ── */
+/* ── Buttons (8pt Rounded-Rectangle System) ── */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 13px 26px;
-  border-radius: var(--radius-pill);
+  padding: 12px 24px;
+  border-radius: 10px;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.9rem;
@@ -348,25 +348,25 @@ a:hover { color: var(--accent-gold-hover); }
   white-space: nowrap;
 }
 
-/* Signature Gold Arrow Button */
+/* Signature Gold CTA Button */
 .btn-gold {
-  background: linear-gradient(135deg, #d4af37 0%, #f3d789 50%, #c59b27 100%);
-  color: #08111d !important;
+  background: #d4af37;
+  color: #060b13 !important;
   font-weight: 700;
-  box-shadow: 0 4px 18px rgba(197, 155, 39, 0.3);
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.22);
 }
 
 .btn-gold,
 .btn-gold span,
 .btn-gold strong {
-  color: #08111d !important;
+  color: #060b13 !important;
 }
 
 .btn-gold:hover {
-  background: linear-gradient(135deg, #e5c158 0%, #fae8a8 50%, #d4af37 100%);
-  color: #050c14 !important;
+  background: #e5c158;
+  color: #060b13 !important;
   transform: translateY(-2px);
-  box-shadow: 0 8px 26px rgba(212, 175, 55, 0.45);
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.35);
 }
 
 .btn-gold:hover span,
@@ -475,14 +475,7 @@ a:hover { color: var(--accent-gold-hover); }
 
 .gold-highlight::after,
 .gold-text::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2px;
-  height: 2px;
-  background: linear-gradient(90deg, rgba(229, 193, 91, 0.75) 0%, rgba(229, 193, 91, 0.08) 100%);
-  border-radius: 2px;
+  display: none;
 }
 
 .light .gold-highlight,
