@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import WordPressEditor from '@/components/WordPressEditor';
+import { sanitizeRichHtml } from '@/lib/htmlSanitizer';
 
 export default function NewBlogPage() {
   const router = useRouter();
@@ -310,7 +311,7 @@ export default function NewBlogPage() {
                   onChange={(e) => setForm({ ...form, published: e.target.checked })}
                   style={{ width: '18px', height: '18px', accentColor: '#cfa856', cursor: 'pointer' }}
                 />
-                <span>Publish Immediately on teachmelegal.com</span>
+                <span>Publish Immediately on Website</span>
               </label>
 
               <div style={{ display: 'flex', gap: '12px' }}>
@@ -398,7 +399,7 @@ export default function NewBlogPage() {
 
               <div 
                 className="article-full-body"
-                dangerouslySetInnerHTML={{ __html: form.content || '<p style="color: #94a3b8; font-style: italic;">No content written yet.</p>' }} 
+                dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(form.content) || '<p style="color: #94a3b8; font-style: italic;">No content written yet.</p>' }} 
               />
             </article>
           </div>

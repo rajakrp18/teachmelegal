@@ -25,13 +25,14 @@ const Navbar = () => {
   const accountDropdownRef = useRef(null);
   const pathname = usePathname();
 
-  // Check admin auth session state cleanly
+  // Check admin auth session state lazily only when account dropdown is opened
   useEffect(() => {
+    if (!accountDropdownOpen) return;
     fetch('/api/admin/auth/me')
       .then((res) => res.json())
       .then((data) => setIsAdminSession(Boolean(data?.authenticated)))
       .catch(() => {});
-  }, [pathname, accountDropdownOpen]);
+  }, [accountDropdownOpen]);
 
   // Close dropdown when clicking outside
   useEffect(() => {

@@ -1,12 +1,26 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { addOrderAndEnrollUser } from '../../../lib/usersStore';
+import { addOrderAndEnrollUser, hasProcessedGatewayPayment } from '../../../lib/usersStore';
 import { constantTimeEqualStrings, verifyAuthenticatedStudentRequest } from '../../../lib/userAuth';
 import { calculateServerOrderQuote } from '../../../lib/catalogPricing';
 import { verifyHmacPayload } from '../../../lib/sessionToken';
+import { checkRateLimit, getClientIp, recordRateLimitHit } from '../../../lib/rateLimit';
 
 export async function POST(request) {
   try {
+    const ip = getClientIp(request);
+    const rateKey = `verify-payment:${ip}`;
+    const rateStatus = checkRateLimit(rateKey, 20, 15 * 60 * 1000);
+    if (!rateStatus.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Too many verification attempts. Please wait ${rateStatus.retryAfterSeconds}s and retry.`,
+        },
+        { status: 429 }
+      );
+    }
+
     const studentAuth = await verifyAuthenticatedStudentRequest(request, { touch: true });
     if (!studentAuth?.user?.email) {
       return NextResponse.json(
@@ -15,14 +29,21 @@ export async function POST(request) {
       );
     }
 
+    recordRateLimitHit(rateKey);
+
     const {
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature,
-      items,
-      amount,
       orderQuoteToken,
     } = await request.json();
+
+    if (!razorpay_order_id || !razorpay_payment_id) {
+      return NextResponse.json(
+        { success: false, error: 'Missing required payment order or payment ID.' },
+        { status: 400 }
+      );
+    }
 
     const secret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
     const hasProductionSecret = Boolean(secret && secret !== 'dummy_key_secret');
@@ -30,7 +51,7 @@ export async function POST(request) {
     let isVerified = false;
 
     if (hasProductionSecret) {
-      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      if (!razorpay_signature) {
         return NextResponse.json(
           { success: false, error: 'Missing required Razorpay verification fields.' },
           { status: 400 }
@@ -52,37 +73,63 @@ export async function POST(request) {
       return NextResponse.json({ success: false, error: 'Invalid payment signature' }, { status: 400 });
     }
 
-    // Prefer signed server quote items, otherwise resolve from catalog stores by item id
-    let itemsToPrice = Array.isArray(items) ? items : [];
-    if (orderQuoteToken) {
-      const parsedQuote = await verifyHmacPayload(orderQuoteToken);
-      if (parsedQuote?.role === 'ORDER_QUOTE') {
-        if (parsedQuote.userEmail && parsedQuote.userEmail !== studentAuth.user.email) {
-          return NextResponse.json(
-            { success: false, error: 'Order quote belongs to a different scholar account.' },
-            { status: 403 }
-          );
-        }
-        if (Array.isArray(parsedQuote.items)) {
-          itemsToPrice = parsedQuote.items;
-        }
-      }
+    if (!orderQuoteToken) {
+      return NextResponse.json(
+        { success: false, error: 'Missing or expired checkout quote token. Please initiate checkout again.' },
+        { status: 400 }
+      );
     }
 
-    let authoritativeItems = [];
-    let authoritativeAmount = parseFloat(amount || 0);
-
-    if (itemsToPrice.length > 0) {
-      const quote = await calculateServerOrderQuote(itemsToPrice);
-      if (!quote.valid) {
-        return NextResponse.json(
-          { success: false, error: quote.error || 'Unable to verify catalog items for enrollment.' },
-          { status: 400 }
-        );
-      }
-      authoritativeItems = quote.enrichedItems;
-      authoritativeAmount = quote.finalTotal;
+    const parsedQuote = await verifyHmacPayload(orderQuoteToken);
+    if (!parsedQuote || parsedQuote.role !== 'ORDER_QUOTE' || !Array.isArray(parsedQuote.items)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid or expired checkout quote token.' },
+        { status: 400 }
+      );
     }
+
+    if (parsedQuote.userEmail && parsedQuote.userEmail !== studentAuth.user.email) {
+      return NextResponse.json(
+        { success: false, error: 'Order quote belongs to a different scholar account.' },
+        { status: 403 }
+      );
+    }
+
+    if (parsedQuote.orderId && parsedQuote.orderId !== String(razorpay_order_id)) {
+      return NextResponse.json(
+        { success: false, error: 'Payment order ID does not match the signed checkout quote.' },
+        { status: 403 }
+      );
+    }
+
+    const alreadyProcessed = await hasProcessedGatewayPayment(
+      String(razorpay_order_id),
+      String(razorpay_payment_id)
+    );
+    if (alreadyProcessed) {
+      return NextResponse.json(
+        { success: false, error: 'This payment has already been verified and enrolled.' },
+        { status: 409 }
+      );
+    }
+
+    const quote = await calculateServerOrderQuote(parsedQuote.items);
+    if (!quote.valid) {
+      return NextResponse.json(
+        { success: false, error: quote.error || 'Unable to verify catalog items for enrollment.' },
+        { status: 400 }
+      );
+    }
+
+    if (Number(parsedQuote.amountPaise) !== quote.amountPaise) {
+      return NextResponse.json(
+        { success: false, error: 'Catalog pricing changed before verification. Please contact support.' },
+        { status: 409 }
+      );
+    }
+
+    const authoritativeItems = quote.enrichedItems;
+    const authoritativeAmount = quote.finalTotal;
 
     const targetEmail = studentAuth.user.email;
 

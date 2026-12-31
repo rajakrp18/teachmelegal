@@ -25,6 +25,35 @@ const ALLOWED_UPLOAD_EXTENSIONS = new Set([
   '.docx',
 ]);
 
+function hasValidFileSignature(ext, buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 4) return false;
+  switch (ext) {
+    case '.pdf':
+      return buffer.subarray(0, 5).toString('ascii') === '%PDF-';
+    case '.png':
+      return buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+    case '.jpg':
+    case '.jpeg':
+      return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    case '.gif': {
+      const hdr = buffer.subarray(0, 4).toString('ascii');
+      return hdr === 'GIF8';
+    }
+    case '.webp':
+      return (
+        buffer.length >= 12 &&
+        buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+      );
+    case '.doc':
+      return buffer[0] === 0xd0 && buffer[1] === 0xcf && buffer[2] === 0x11 && buffer[3] === 0xe0;
+    case '.docx':
+      return buffer[0] === 0x50 && buffer[1] === 0x4b;
+    default:
+      return false;
+  }
+}
+
 export async function POST(request) {
   const admin = await requireAdminSession();
   if (!admin) return unauthorizedAdminResponse();
@@ -64,6 +93,16 @@ export async function POST(request) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+
+    if (!hasValidFileSignature(ext, buffer)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Uploaded file content does not match declared ${ext} format.`,
+        },
+        { status: 400 }
+      );
+    }
 
     const baseName = path.basename(originalName, ext)
       .toLowerCase()

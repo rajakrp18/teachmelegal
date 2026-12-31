@@ -422,7 +422,7 @@ export default function BooksPage() {
 
           <div className="teacher-cta-buttons">
             <Link href="/courses" className="btn-view-course" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>VIEW COURSE</Link>
-            <Link href="/#app-promo" className="btn-download-app" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>DOWNLOAD APP</Link>
+            <Link href="/#app" className="btn-download-app" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>DOWNLOAD APP</Link>
           </div>
         </div>
       </section>

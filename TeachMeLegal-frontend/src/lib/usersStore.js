@@ -637,6 +637,35 @@ export async function addOrderAndEnrollUser(email, order, items = []) {
   };
 }
 
+export async function hasProcessedGatewayPayment(razorpayOrderId = '', razorpayPaymentId = '') {
+  const cleanOrderId = String(razorpayOrderId || '').trim();
+  const cleanPaymentId = String(razorpayPaymentId || '').trim();
+  if (!cleanOrderId && !cleanPaymentId) return false;
+
+  if (hasSupabaseServerConfig()) {
+    const supabase = getSupabaseAdmin();
+    const filters = [];
+    if (cleanOrderId) filters.push(`razorpay_order_id.eq.${cleanOrderId}`);
+    if (cleanPaymentId) filters.push(`razorpay_payment_id.eq.${cleanPaymentId}`);
+    const res = await supabase
+      .from('orders')
+      .select('id')
+      .or(filters.join(','))
+      .limit(1);
+    const rows = unwrapSupabaseResult(res, 'hasProcessedGatewayPayment');
+    return Array.isArray(rows) && rows.length > 0;
+  }
+
+  const users = initUsersStore();
+  for (const u of users) {
+    for (const o of (u.orderHistory || [])) {
+      if (cleanOrderId && o.razorpayOrderId === cleanOrderId) return true;
+      if (cleanPaymentId && o.razorpayPaymentId === cleanPaymentId) return true;
+    }
+  }
+  return false;
+}
+
 export async function getAllUsers() {
   if (hasSupabaseServerConfig()) {
     const supabase = getSupabaseAdmin();

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
-import { IconShoppingBag, IconSparkles, IconTrash, IconShieldCheck, IconArrowUpRight } from './Icons';
+import { IconShoppingBag, IconSparkles, IconTrash, IconShieldCheck, IconArrowUpRight, IconScales } from './Icons';
 import './CartDrawer.css';
 
 export default function CartDrawer() {
@@ -41,11 +41,14 @@ export default function CartDrawer() {
     <div className="cart-overlay" onClick={() => setIsCartOpen(false)}>
       <div className="cart-drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Study Bag">
         <div className="cart-header">
+          <div className="cart-header-watermark" aria-hidden="true">
+            <IconScales size={78} />
+          </div>
           <div>
-            <span className="cart-header-eyebrow">TeachMeLegal Library</span>
+            <span className="cart-header-eyebrow">Chambers Digital Library</span>
             <h3>
               <IconShoppingBag size={19} style={{ color: 'var(--accent-gold)' }} />
-              <span>Your Study <span className="gold-highlight" style={{ fontSize: '1.1em' }}>Bag</span></span>
+              <span>Your Study <span className="gold-highlight" style={{ fontSize: '1.12em' }}>Bag</span></span>
               {totalCount > 0 && <span className="cart-count-pill">{totalCount}</span>}
             </h3>
           </div>
@@ -164,16 +167,21 @@ export default function CartDrawer() {
         {cartItems.length > 0 && (
           <div className="cart-footer">
             <div className="cart-summary-line">
-              <span>Subtotal</span>
+              <span>Publications Subtotal</span>
               <span>₹{rawSubtotal.toFixed(2)}</span>
             </div>
 
             {hasDiscount && (
               <div className="cart-summary-line discount">
-                <span>10% Scholar Bundle Discount</span>
+                <span>Scholar Bundle Privilege (10% Off)</span>
                 <span>−₹{discountAmount.toFixed(2)}</span>
               </div>
             )}
+
+            <div className="cart-summary-line privilege">
+              <span>Library Vault Access</span>
+              <span>Complimentary</span>
+            </div>
 
             <div className="cart-summary-line total">
               <span>Total Payable</span>

@@ -1,5 +1,6 @@
 import { loadJsonArray, saveJsonArray } from './persistentJson';
 import { getSupabaseAdmin, hasSupabaseServerConfig, unwrapSupabaseResult } from './supabaseServer';
+import { sanitizeRichHtml } from './htmlSanitizer';
 
 const STORE_KEY = '__blogsStore';
 const FILENAME = 'blogs.json';
@@ -173,7 +174,7 @@ export async function createPost(data) {
     published: data.published !== false,
     tags: Array.isArray(data.tags) ? data.tags : [],
     excerpt: data.excerpt || (data.content ? data.content.replace(/<[^>]+>/g, '').slice(0, 140) + '...' : ''),
-    content: data.content || '',
+    content: sanitizeRichHtml(data.content || ''),
     image: data.image || '',
     pdfUrl: data.pdfUrl || '',
     driveUrl: data.driveUrl || '',
@@ -240,7 +241,7 @@ export async function updatePost(id, data) {
     if (data.published !== undefined) updates.published = Boolean(data.published);
     if (data.tags !== undefined) updates.tags = Array.isArray(data.tags) ? data.tags : [];
     if (data.excerpt !== undefined) updates.excerpt = data.excerpt;
-    if (data.content !== undefined) updates.content = data.content;
+    if (data.content !== undefined) updates.content = sanitizeRichHtml(data.content);
     if (data.image !== undefined) updates.image = data.image;
     if (data.pdfUrl !== undefined) updates.pdf_url = data.pdfUrl;
     if (data.driveUrl !== undefined) updates.drive_url = data.driveUrl;
@@ -260,10 +261,12 @@ export async function updatePost(id, data) {
 
   const currentPost = global[STORE_KEY][index];
   const updatedViews = data.views !== undefined ? (parseInt(data.views, 10) || 0) : (currentPost.views || 0);
+  const nextContent = data.content !== undefined ? sanitizeRichHtml(data.content) : currentPost.content;
 
   global[STORE_KEY][index] = {
     ...currentPost,
     ...data,
+    content: nextContent,
     views: updatedViews,
     updatedAt: new Date().toISOString()
   };

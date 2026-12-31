@@ -47,34 +47,31 @@ export async function POST(request) {
       ? Math.round(Number(explicitPaise))
       : Math.round(Number(amount || 0) * 100);
 
-    let amountPaise = clientPaise;
-    let orderQuoteToken = null;
+    let amountPaise = 0;
 
-    if (Array.isArray(items) && items.length > 0) {
-      const quote = await calculateServerOrderQuote(items);
-      if (!quote.valid) {
-        return NextResponse.json(
-          { success: false, error: quote.error || 'Invalid cart items.' },
-          { status: 400 }
-        );
-      }
-
-      if (Number.isFinite(clientPaise) && clientPaise > 0 && clientPaise < quote.amountPaise - 100) {
-        return NextResponse.json(
-          { success: false, error: 'Order amount mismatch with catalog pricing.' },
-          { status: 400 }
-        );
-      }
-
-      amountPaise = quote.amountPaise;
-      orderQuoteToken = await signHmacPayload({
-        role: 'ORDER_QUOTE',
-        userEmail: studentAuth.user.email,
-        amountPaise,
-        items: quote.enrichedItems.map(({ id, quantity }) => ({ id, quantity })),
-        exp: Date.now() + 30 * 60 * 1000,
-      });
+    if (!Array.isArray(items) || items.length === 0) {
+      return NextResponse.json(
+        { success: false, error: 'Cart items are required to create a verified order.' },
+        { status: 400 }
+      );
     }
+
+    const quote = await calculateServerOrderQuote(items);
+    if (!quote.valid) {
+      return NextResponse.json(
+        { success: false, error: quote.error || 'Invalid cart items.' },
+        { status: 400 }
+      );
+    }
+
+    if (Number.isFinite(clientPaise) && clientPaise > 0 && clientPaise < quote.amountPaise - 100) {
+      return NextResponse.json(
+        { success: false, error: 'Order amount mismatch with catalog pricing.' },
+        { status: 400 }
+      );
+    }
+
+    amountPaise = quote.amountPaise;
 
     if (!Number.isFinite(amountPaise) || amountPaise < 100) {
       return NextResponse.json(
@@ -96,6 +93,14 @@ export async function POST(request) {
         receipt: safeReceipt,
       });
 
+      const orderQuoteToken = await signHmacPayload({
+        role: 'ORDER_QUOTE',
+        orderId: order.id,
+        userEmail: studentAuth.user.email,
+        amountPaise,
+        items: quote.enrichedItems.map(({ id, quantity }) => ({ id, quantity })),
+      }, 30 * 60 * 1000);
+
       return NextResponse.json({
         success: true,
         order_id: order.id,
@@ -103,7 +108,7 @@ export async function POST(request) {
         currency: order.currency,
         order,
         keyId: key_id,
-        ...(orderQuoteToken ? { orderQuoteToken } : {}),
+        orderQuoteToken,
       });
     }
 
@@ -122,6 +127,14 @@ export async function POST(request) {
       created_at: Math.floor(Date.now() / 1000)
     };
 
+    const orderQuoteToken = await signHmacPayload({
+      role: 'ORDER_QUOTE',
+      orderId: order.id,
+      userEmail: studentAuth.user.email,
+      amountPaise,
+      items: quote.enrichedItems.map(({ id, quantity }) => ({ id, quantity })),
+    }, 30 * 60 * 1000);
+
     return NextResponse.json({
       success: true,
       order_id: order.id,
@@ -129,7 +142,7 @@ export async function POST(request) {
       currency: order.currency,
       order,
       isSimulation: true,
-      ...(orderQuoteToken ? { orderQuoteToken } : {}),
+      orderQuoteToken,
     });
   } catch (error) {
     console.error('Error creating razorpay order:', error);

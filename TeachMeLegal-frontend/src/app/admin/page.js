@@ -95,7 +95,7 @@ export default function AdminDashboardPage() {
             <div>
               <div className="admin-stat-val">{loading ? '...' : blogs.length}</div>
               <div className="admin-stat-label">Published Legal Articles</div>
-              <div className="admin-stat-trend">Live on teachmelegal.com</div>
+              <div className="admin-stat-trend">Live on Website</div>
             </div>
             <div className="admin-stat-icon-wrap gold">
               <IconBlog size={22} />

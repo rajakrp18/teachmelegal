@@ -3,6 +3,7 @@ import { useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import WordPressEditor from '@/components/WordPressEditor';
+import { sanitizeRichHtml } from '@/lib/htmlSanitizer';
 
 export default function EditBlogPage({ params }) {
   const unwrappedParams = use(params);
@@ -319,7 +320,7 @@ export default function EditBlogPage({ params }) {
                   onChange={(e) => setForm({ ...form, published: e.target.checked })}
                   style={{ width: '18px', height: '18px', accentColor: '#cfa856', cursor: 'pointer' }}
                 />
-                <span>Published on teachmelegal.com</span>
+                <span>Published on Website</span>
               </label>
 
               <div style={{ display: 'flex', gap: '12px' }}>
@@ -407,7 +408,7 @@ export default function EditBlogPage({ params }) {
 
               <div 
                 className="article-full-body"
-                dangerouslySetInnerHTML={{ __html: form.content || '<p style="color: #94a3b8; font-style: italic;">No content available to preview.</p>' }} 
+                dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(form.content) || '<p style="color: #94a3b8; font-style: italic;">No content available to preview.</p>' }} 
               />
             </article>
           </div>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPostBySlug, getAllPosts } from '../../../lib/blogsStore';
 import { getPublicCommentsBySlug } from '../../../lib/commentsStore';
+import { sanitizeRichHtml } from '../../../lib/htmlSanitizer';
 import { IconUser, IconCalendar, IconClock, IconEye, IconMessageCircle, IconScales, IconBookOpen, IconDocument } from '../../../components/Icons';
 import BlogComments from '@/components/BlogComments';
 import ViewTracker from '@/components/ViewTracker';
@@ -90,7 +91,7 @@ export default async function BlogPost({ params }) {
       <section className="post-body-section">
         <div className="container post-body-layout">
           <div className="post-main-column">
-            <article className="post-content prose" dangerouslySetInnerHTML={{ __html: post.content }} />
+            <article className="post-content prose" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(post.content) }} />
             <BlogComments post={post} />
           </div>
 
