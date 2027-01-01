@@ -1,18 +1,14 @@
 "use client";
-import React, { useRef } from 'react';
-import dynamic from 'next/dynamic';
+import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { IconArrowRight } from './Icons';
+import { IconArrowRight, IconScales } from './Icons';
 import './InstructorProfile.css';
 
-const HeroCanvas = dynamic(() => import('./HeroCanvas'), { ssr: false });
-
 const InstructorProfile = () => {
-  const sectionRef = useRef(null);
-
   return (
-    <section id="about" className="instructor-section" ref={sectionRef}>
+    <section id="about" className="instructor-section">
       <div className="container">
         <div className="instructor-grid">
           {/* Left Column: Chambers Narrative & Actions */}
@@ -41,15 +37,34 @@ const InstructorProfile = () => {
               </Link>
 
               <Link href="/about" className="chambers-founder-pill">
-                Adv. Prashant Jha · Founder
+                <span className="chambers-founder-icon" aria-hidden="true">
+                  <IconScales size={14} />
+                </span>
+                <span><strong>Adv. Prashant Jha</strong> · Founder</span>
               </Link>
             </div>
           </motion.div>
 
-          {/* Right Column: Deconstructed 3D Scales on Scroll */}
-          <div className="instructor-3d-stage">
-            <HeroCanvas triggerRef={sectionRef} initialProgress={0.85} />
-          </div>
+          {/* Right Column: Advocate Prashant Jha Organic Blob Portrait */}
+          <motion.div
+            className="instructor-blob-stage"
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+          >
+            <div className="instructor-blob-frame">
+              <div className="instructor-blob-halo" aria-hidden="true" />
+              <Image
+                src="/prashant-jha.jpg"
+                alt="Advocate Prashant Jha at Supreme Court of India"
+                width={420}
+                height={520}
+                className="instructor-blob-photo"
+                priority
+              />
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

@@ -10,11 +10,35 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+/** Computes exact 3D position, length, and quaternion for a pan chain segment. */
+function buildChainTransform(angle, hookY = 0.98, rimRadius = 0.45, rimY = 0.01) {
+  const start = new THREE.Vector3(0, hookY, 0);
+  const end = new THREE.Vector3(
+    Math.cos(angle) * rimRadius,
+    rimY,
+    Math.sin(angle) * rimRadius
+  );
+  const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+  const dir = new THREE.Vector3().subVectors(end, start);
+  const length = dir.length();
+  const quat = new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    dir.normalize()
+  );
+  const euler = new THREE.Euler().setFromQuaternion(quat);
+  return {
+    position: [mid.x, mid.y, mid.z],
+    rotation: [euler.x, euler.y, euler.z],
+    length,
+    rimPos: [end.x, end.y, end.z],
+  };
+}
+
 /**
- * Procedural 3D Scales of Justice with named sub-assemblies
- * so GSAP ScrollTrigger can deconstruct them on scroll.
+ * Procedural 3D Scales of Justice revolving smoothly a full 360 degrees
+ * with named sub-assemblies for GSAP ScrollTrigger deconstruction and drag inspection.
  */
-function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
+function ScalesAssembly({ scrollProgressRef, reducedMotion, dragAngleRef }) {
   const assemblyRef = useRef(null);
   const basePedestalRef = useRef(null);
   const centralPillarRef = useRef(null);
@@ -23,6 +47,18 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
   const rightPanRef = useRef(null);
   const haloRingRef = useRef(null);
   const particlesRef = useRef(null);
+
+  // Use delta-based accumulator cleanly instead of reading state.clock
+  const elapsedRef = useRef(0);
+  const spinAngleRef = useRef(0.3);
+
+  const chains = useMemo(
+    () =>
+      [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((angle) =>
+        buildChainTransform(angle)
+      ),
+    []
+  );
 
   // HDRI-lit PBR Materials
   const goldMaterial = useMemo(
@@ -74,16 +110,21 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
   }, []);
 
   useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.1);
+    elapsedRef.current += dt;
+    const t = elapsedRef.current;
     const p = reducedMotion ? 0 : scrollProgressRef.current;
-    const t = state.clock.elapsedTime;
-    const damp = Math.min(1, delta * 5.5);
+    const damp = Math.min(1, dt * 6);
+
+    if (!reducedMotion) {
+      // Smooth continuous 360-degree revolution (~13s per full revolution)
+      spinAngleRef.current += dt * 0.48;
+    }
 
     if (assemblyRef.current) {
-      const targetRotY = reducedMotion
-        ? 0.25
-        : 0.22 + Math.sin(t * 0.35) * 0.14 + state.pointer.x * 0.25;
-      const targetRotX = reducedMotion ? 0.05 : 0.06 - state.pointer.y * 0.12;
-      const targetFloatY = reducedMotion ? 0 : Math.sin(t * 0.9) * 0.06;
+      const targetRotY = spinAngleRef.current + (dragAngleRef?.current || 0);
+      const targetRotX = reducedMotion ? 0.06 : 0.07 - state.pointer.y * 0.1;
+      const targetFloatY = reducedMotion ? 0 : Math.sin(t * 0.9) * 0.055;
 
       assemblyRef.current.rotation.y = THREE.MathUtils.lerp(
         assemblyRef.current.rotation.y,
@@ -102,7 +143,7 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
       );
     }
 
-    // 10) Deconstruct 3D sub-assemblies smoothly on scroll
+    // Deconstruct 3D sub-assemblies smoothly on scroll
     if (basePedestalRef.current) {
       basePedestalRef.current.position.y = THREE.MathUtils.lerp(
         basePedestalRef.current.position.y,
@@ -137,7 +178,7 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
       );
       fulcrumBeamRef.current.rotation.z = THREE.MathUtils.lerp(
         fulcrumBeamRef.current.rotation.z,
-        (reducedMotion ? 0 : Math.sin(t * 0.7) * 0.03) + p * 0.26,
+        (reducedMotion ? 0 : Math.sin(t * 0.75) * 0.032) + p * 0.26,
         damp
       );
     }
@@ -185,18 +226,18 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
       );
       haloRingRef.current.rotation.z = THREE.MathUtils.lerp(
         haloRingRef.current.rotation.z,
-        t * 0.08 + p * 0.8,
+        t * 0.1 + p * 0.8,
         damp
       );
       haloRingRef.current.rotation.x = THREE.MathUtils.lerp(
         haloRingRef.current.rotation.x,
-        0.3 + p * 0.5,
+        0.18 + Math.sin(t * 0.4) * 0.08 + p * 0.4,
         damp
       );
     }
 
     if (particlesRef.current) {
-      particlesRef.current.rotation.y = t * 0.04;
+      particlesRef.current.rotation.y = t * 0.05;
       const pScale = 1 + p * 0.45;
       particlesRef.current.scale.setScalar(
         THREE.MathUtils.lerp(particlesRef.current.scale.x, pScale, damp)
@@ -206,7 +247,15 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
 
   return (
     <group>
-      <group ref={assemblyRef} position={[0, 0, 0]} scale={0.95}>
+      {/* Chambers Halo Ring frames the revolving 3D Scales from behind */}
+      <group ref={haloRingRef} position={[0, 0.1, -0.45]}>
+        <mesh material={goldMaterial}>
+          <torusGeometry args={[2.0, 0.02, 16, 96]} />
+        </mesh>
+      </group>
+
+      {/* Full 360-degree Revolving Scales Turntable */}
+      <group ref={assemblyRef} position={[0, 0, 0]} scale={0.94}>
         {/* 1. Base Pedestal */}
         <group ref={basePedestalRef} position={[0, -1.55, 0]}>
           <mesh material={obsidianMaterial} position={[0, 0, 0]}>
@@ -218,6 +267,9 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
           <mesh material={obsidianMaterial} position={[0, 0.28, 0]}>
             <cylinderGeometry args={[0.42, 0.62, 0.16, 48]} />
           </mesh>
+          <mesh material={brightGoldMaterial} position={[0, 0.37, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.38, 0.025, 16, 40]} />
+          </mesh>
         </group>
 
         {/* 2. Central Fluted Pillar */}
@@ -225,10 +277,10 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
           <mesh material={goldMaterial} position={[0, 0, 0]}>
             <cylinderGeometry args={[0.085, 0.13, 2.35, 32]} />
           </mesh>
-          <mesh material={brightGoldMaterial} position={[0, -0.95, 0]}>
+          <mesh material={brightGoldMaterial} position={[0, -0.95, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.16, 0.035, 16, 36]} />
           </mesh>
-          <mesh material={brightGoldMaterial} position={[0, 0.9, 0]}>
+          <mesh material={brightGoldMaterial} position={[0, 0.9, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.13, 0.03, 16, 36]} />
           </mesh>
           <mesh material={brightGoldMaterial} position={[0, 1.25, 0]}>
@@ -244,29 +296,32 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
           <mesh material={goldMaterial} position={[0, 0.26, 0]}>
             <coneGeometry args={[0.12, 0.36, 24]} />
           </mesh>
-          <mesh material={brightGoldMaterial} position={[-1.3, 0, 0]}>
+          <mesh material={brightGoldMaterial} position={[-1.25, 0, 0]}>
             <sphereGeometry args={[0.08, 24, 24]} />
           </mesh>
-          <mesh material={brightGoldMaterial} position={[1.3, 0, 0]}>
+          <mesh material={brightGoldMaterial} position={[1.25, 0, 0]}>
             <sphereGeometry args={[0.08, 24, 24]} />
           </mesh>
         </group>
 
-        {/* 4. Left Weighing Pan */}
+        {/* 4. Left Weighing Pan (aligned 3-point suspension chains) */}
         <group ref={leftPanRef} position={[-1.25, 0.15, 0]}>
-          {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((angle, idx) => (
-            <mesh
-              key={idx}
-              material={goldMaterial}
-              position={[Math.cos(angle) * 0.22, 0.45, Math.sin(angle) * 0.22]}
-              rotation={[
-                Math.sin(angle) * -0.22,
-                0,
-                Math.cos(angle) * 0.22,
-              ]}
-            >
-              <cylinderGeometry args={[0.012, 0.012, 1.02, 12]} />
-            </mesh>
+          <mesh material={brightGoldMaterial} position={[0, 0.98, 0]}>
+            <torusGeometry args={[0.05, 0.015, 12, 24]} />
+          </mesh>
+          {chains.map((chain, idx) => (
+            <React.Fragment key={idx}>
+              <mesh
+                material={goldMaterial}
+                position={chain.position}
+                rotation={chain.rotation}
+              >
+                <cylinderGeometry args={[0.012, 0.012, chain.length, 12]} />
+              </mesh>
+              <mesh material={brightGoldMaterial} position={chain.rimPos}>
+                <sphereGeometry args={[0.025, 12, 12]} />
+              </mesh>
+            </React.Fragment>
           ))}
           <mesh material={brightGoldMaterial} position={[0, -0.02, 0]}>
             <cylinderGeometry args={[0.52, 0.38, 0.08, 40]} />
@@ -276,39 +331,35 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
           </mesh>
         </group>
 
-        {/* 5. Right Weighing Pan */}
+        {/* 5. Right Weighing Pan (aligned 3-point suspension chains) */}
         <group ref={rightPanRef} position={[1.25, 0.15, 0]}>
-          {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((angle, idx) => (
-            <mesh
-              key={idx}
-              material={goldMaterial}
-              position={[Math.cos(angle) * 0.22, 0.45, Math.sin(angle) * 0.22]}
-              rotation={[
-                Math.sin(angle) * -0.22,
-                0,
-                Math.cos(angle) * 0.22,
-              ]}
-            >
-              <cylinderGeometry args={[0.012, 0.012, 1.02, 12]} />
-            </mesh>
+          <mesh material={brightGoldMaterial} position={[0, 0.98, 0]}>
+            <torusGeometry args={[0.05, 0.015, 12, 24]} />
+          </mesh>
+          {chains.map((chain, idx) => (
+            <React.Fragment key={idx}>
+              <mesh
+                material={goldMaterial}
+                position={chain.position}
+                rotation={chain.rotation}
+              >
+                <cylinderGeometry args={[0.012, 0.012, chain.length, 12]} />
+              </mesh>
+              <mesh material={brightGoldMaterial} position={chain.rimPos}>
+                <sphereGeometry args={[0.025, 12, 12]} />
+              </mesh>
+            </React.Fragment>
           ))}
           <mesh material={brightGoldMaterial} position={[0, -0.02, 0]}>
             <cylinderGeometry args={[0.52, 0.38, 0.08, 40]} />
           </mesh>
           <mesh material={obsidianMaterial} position={[0, 0.01, 0]}>
             <cylinderGeometry args={[0.45, 0.45, 0.03, 40]} />
-          </mesh>
-        </group>
-
-        {/* 6. Chambers Halo Ring */}
-        <group ref={haloRingRef} position={[0, 0.15, -0.25]}>
-          <mesh material={goldMaterial}>
-            <torusGeometry args={[1.95, 0.018, 16, 96]} />
           </mesh>
         </group>
       </group>
 
-      {/* 9) Ambient Gold Particle Effect */}
+      {/* Ambient Gold Particle Effect */}
       <points ref={particlesRef}>
         <bufferGeometry>
           <bufferAttribute
@@ -345,6 +396,9 @@ function ScalesAssembly({ scrollProgressRef, reducedMotion }) {
 
 export default function HeroCanvas({ triggerRef, initialProgress = 0 }) {
   const scrollProgressRef = useRef(initialProgress);
+  const dragAngleRef = useRef(0);
+  const dragStateRef = useRef({ active: false, lastX: 0 });
+  const [dragging, setDragging] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
 
   useGSAP(
@@ -379,14 +433,47 @@ export default function HeroCanvas({ triggerRef, initialProgress = 0 }) {
     { dependencies: [triggerRef, initialProgress] }
   );
 
+  const handlePointerDown = (e) => {
+    dragStateRef.current = { active: true, lastX: e.clientX };
+    setDragging(true);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragStateRef.current.active) return;
+    const dx = e.clientX - dragStateRef.current.lastX;
+    dragStateRef.current.lastX = e.clientX;
+    dragAngleRef.current += dx * 0.012;
+  };
+
+  const handlePointerUp = () => {
+    if (!dragStateRef.current.active) return;
+    dragStateRef.current.active = false;
+    setDragging(false);
+  };
+
   return (
-    <div className="hero-three-stage" aria-hidden="true">
+    <div
+      className="hero-three-stage"
+      aria-hidden="true"
+      title="Drag to spin 360°"
+      style={{ cursor: dragging ? "grabbing" : "grab", touchAction: "pan-y" }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+    >
       <Canvas
         dpr={[1, 2]}
         camera={{ position: [0, 0.3, 5.4], fov: 42 }}
-        gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.15,
+        }}
       >
-        {/* 8) Procedural Studio HDRI Environment for Metallic Gold & Obsidian Reflections */}
+        {/* Procedural Studio HDRI Environment for Metallic Gold & Obsidian Reflections */}
         <Environment resolution={256}>
           <group rotation={[-Math.PI / 3, 0, 0]}>
             <Lightformer
@@ -427,6 +514,7 @@ export default function HeroCanvas({ triggerRef, initialProgress = 0 }) {
         <ScalesAssembly
           scrollProgressRef={scrollProgressRef}
           reducedMotion={reducedMotion}
+          dragAngleRef={dragAngleRef}
         />
       </Canvas>
     </div>

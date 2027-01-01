@@ -1,0 +1,146 @@
+[
+  {
+    "id": "evt-1798794164416-zuc2",
+    "path": "/",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 832,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:02:44.416Z"
+  },
+  {
+    "id": "evt-1798794147336-5lyq",
+    "path": "/checkout",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 17,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:02:27.336Z"
+  },
+  {
+    "id": "evt-1798794100836-ggoh",
+    "path": "/courses",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 28,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:01:40.836Z"
+  },
+  {
+    "id": "evt-1798794096306-04el",
+    "path": "/",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 3,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:01:36.306Z"
+  },
+  {
+    "id": "evt-1798794075106-8q8e",
+    "path": "/account",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 10,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:01:15.106Z"
+  },
+  {
+    "id": "evt-1798794068770-6c1t",
+    "path": "/",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 6,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:01:08.770Z"
+  },
+  {
+    "id": "evt-1798794065594-544d",
+    "path": "/signup",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 3,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:01:05.595Z"
+  },
+  {
+    "id": "evt-1798794062286-izwe",
+    "path": "/login",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 3,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:01:02.286Z"
+  },
+  {
+    "id": "evt-1798794053994-6ahr",
+    "path": "/contact",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 8,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:00:53.994Z"
+  },
+  {
+    "id": "evt-1798794043152-fz0y",
+    "path": "/blog",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 10,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:00:43.152Z"
+  },
+  {
+    "id": "evt-1798794035688-hzh5",
+    "path": "/courses",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 7,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:00:35.688Z"
+  },
+  {
+    "id": "evt-1798794030345-cpbk",
+    "path": "/about",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 5,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:00:30.345Z"
+  },
+  {
+    "id": "evt-1798794025373-hwl8",
+    "path": "/",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 5,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:00:25.373Z"
+  },
+  {
+    "id": "evt-1798794024876-l1w8",
+    "path": "/",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 0,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T09:00:24.878Z"
+  },
+  {
+    "id": "evt-1798793908971-afcy",
+    "path": "/",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 112,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T08:58:28.971Z"
+  },
+  {
+    "id": "evt-1798793908924-kte7",
+    "path": "/",
+    "referrer": "http://localhost:3000/",
+    "visitorId": "v_mycrg1fk_0thb39",
+    "durationSec": 0,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "createdAt": "2027-01-01T08:58:28.924Z"
+  }
+]

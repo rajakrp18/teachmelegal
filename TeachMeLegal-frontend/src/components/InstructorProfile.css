@@ -67,7 +67,14 @@
   border-radius: 10px;
   padding: 11px 22px;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.light .btn-chambers-outline,
+[data-theme='light'] .btn-chambers-outline {
+  color: #8f640d;
+  border-color: rgba(143, 100, 13, 0.55);
+  background: rgba(207, 168, 86, 0.08);
 }
 
 .btn-chambers-outline:hover {
@@ -79,24 +86,130 @@
 .chambers-founder-pill {
   display: inline-flex;
   align-items: center;
-  padding: 11px 18px;
+  gap: 9px;
+  padding: 11px 20px;
   border-radius: 9999px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  color: var(--text-muted);
-  font-size: 0.84rem;
-  font-weight: 500;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.09) 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.65);
+  color: #f8fafc;
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.16);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.chambers-founder-pill strong {
+  color: #f3d789;
+  font-weight: 700;
+}
+
+.chambers-founder-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.2);
+  color: #f3d789;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  flex-shrink: 0;
 }
 
 .chambers-founder-pill:hover {
-  border-color: var(--accent-gold-border);
-  color: var(--text-heading);
+  border-color: #f3d789;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.32) 0%, rgba(212, 175, 55, 0.14) 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(212, 175, 55, 0.28);
 }
 
-.instructor-3d-stage {
+.light .chambers-founder-pill,
+[data-theme='light'] .chambers-founder-pill {
+  background: linear-gradient(135deg, #0b1628 0%, #162640 100%);
+  border: 1.5px solid rgba(197, 155, 39, 0.72);
+  color: #f1f5f9;
+  box-shadow: 0 8px 22px rgba(8, 17, 29, 0.16);
+}
+
+.light .chambers-founder-pill strong,
+[data-theme='light'] .chambers-founder-pill strong {
+  color: #f5df98;
+}
+
+.light .chambers-founder-icon,
+[data-theme='light'] .chambers-founder-icon {
+  background: rgba(243, 215, 137, 0.16);
+  color: #f5df98;
+  border-color: rgba(243, 215, 137, 0.45);
+}
+
+.light .chambers-founder-pill:hover,
+[data-theme='light'] .chambers-founder-pill:hover {
+  background: linear-gradient(135deg, #08111d 0%, #1c3152 100%);
+  border-color: #d4af37;
+  box-shadow: 0 12px 28px rgba(8, 17, 29, 0.22);
+}
+
+.instructor-blob-stage {
   width: 100%;
-  height: 400px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
   position: relative;
+}
+
+.instructor-blob-frame {
+  position: relative;
+  display: inline-block;
+  z-index: 2;
+  transition: transform 0.4s ease;
+}
+
+.instructor-blob-frame:hover {
+  transform: translateY(-4px);
+}
+
+.instructor-blob-halo {
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.35) 0%, rgba(14, 53, 94, 0.35) 60%, transparent 80%);
+  filter: blur(45px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.instructor-blob-photo {
+  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  object-fit: cover;
+  object-position: center top;
+  border: 2px solid rgba(212, 175, 55, 0.32);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+  max-width: 400px;
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: instructor-blob-morph 8s ease-in-out infinite alternate;
+}
+
+.light .instructor-blob-photo,
+[data-theme='light'] .instructor-blob-photo {
+  border: 2px solid rgba(197, 155, 39, 0.38);
+  box-shadow: 0 24px 60px rgba(8, 17, 29, 0.14);
+}
+
+.light .instructor-blob-halo,
+[data-theme='light'] .instructor-blob-halo {
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, rgba(14, 53, 94, 0.12) 60%, transparent 80%);
+}
+
+@keyframes instructor-blob-morph {
+  0% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  }
+  100% {
+    border-radius: 40% 60% 70% 30% / 40% 60% 30% 70%;
+  }
 }
 
 .advocate-motto-card {
@@ -294,6 +407,14 @@
 
   .instructor-cta-row {
     justify-content: center;
+  }
+
+  .instructor-blob-stage {
+    justify-content: center;
+  }
+
+  .instructor-blob-frame {
+    max-width: 340px;
   }
 }
 

@@ -1,16 +1,10 @@
 "use client";
 import React, { useRef } from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { 
-  IconScales, 
-  IconStar, 
   IconPlay, 
-  IconArrowUpRight, 
-  IconMedal, 
-  IconTrendUp, 
   IconGraduationCap, 
   IconShieldCheck 
 } from './Icons';
@@ -25,9 +19,6 @@ const Hero = () => {
     <section className="hero" id="home" ref={heroRef}>
       {/* Background Radial Glow & Mesh Gradients */}
       <div className="hero-glow-backdrop" aria-hidden="true" />
-      <div className="hero-scales-watermark" aria-hidden="true">
-        <IconScales size={360} />
-      </div>
       
       <div className="container hero-container">
         {/* Left Column: Headline & Primary CTAs */}
@@ -108,7 +99,7 @@ const Hero = () => {
           </motion.div>
         </motion.div>
 
-        {/* Right Column: Three.js 3D Scales Stage + Dual Floating Credential Badges */}
+        {/* Right Column: Three.js 3D Scales Stage */}
         <motion.div 
           className="hero-visual"
           initial={{ opacity: 0, scale: 0.95 }}
@@ -118,45 +109,6 @@ const Hero = () => {
           <div className="hero-portrait-frame hero-3d-frame">
             <div className="portrait-glow-halo" />
             <HeroCanvas triggerRef={heroRef} />
-
-            {/* Top-Right Floating Rating Badge */}
-            <motion.div 
-              className="floating-rating-badge dark-glass"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.5, duration: 0.6 }}
-            >
-              <div className="badge-icon-star">
-                <IconStar size={22} />
-              </div>
-              <div className="badge-text-group">
-                <strong>4.9 Rating</strong>
-                <span>100k+ Students</span>
-              </div>
-            </motion.div>
-
-            {/* Bottom-Left Floating Chamber Badge with Advocate Portrait */}
-            <motion.div 
-              className="floating-chamber-badge dark-glass"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.6, duration: 0.6 }}
-            >
-              <div className="badge-avatar-wrap">
-                <Image
-                  src="/prashant-jha.jpg"
-                  alt="Advocate Prashant Jha"
-                  width={44}
-                  height={44}
-                  className="badge-avatar-img"
-                  priority
-                />
-              </div>
-              <div className="badge-text-group">
-                <strong>Adv. Prashant Jha</strong>
-                <span>Supreme Court of India & Delhi HC</span>
-              </div>
-            </motion.div>
           </div>
         </motion.div>
       </div>
