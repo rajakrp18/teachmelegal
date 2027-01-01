@@ -34,7 +34,7 @@ export default function LegalDocumentPage({
             {badge}
           </span>
           <h1 className="legal-doc-title">
-            {title} <span className="gold-highlight">{accentTitle}</span>
+            {title} {accentTitle}
           </h1>
           <p className="legal-doc-subtitle">{subtitle}</p>
           <div className="legal-doc-meta-row">
@@ -103,8 +103,8 @@ export default function LegalDocumentPage({
                     <span>Dwarka, Delhi - 110059</span>
                   </div>
                 </div>
-                <Link href="/contact" className="btn btn-gold" style={{ width: '100%', justifyContent: 'center' }}>
-                  Contact Chambers <IconArrowUpRight size={15} />
+                <Link href="/contact" className="legal-contact-cta">
+                  Contact Chambers →
                 </Link>
               </div>
             </aside>
@@ -141,8 +141,8 @@ export default function LegalDocumentPage({
                     <h2 className="legal-cross-title">{crossLink.title}</h2>
                     <p className="legal-cross-desc">{crossLink.description}</p>
                   </div>
-                  <Link href={crossLink.href} className="btn btn-gold">
-                    {crossLink.cta} <IconArrowUpRight size={16} />
+                  <Link href={crossLink.href} className="legal-cross-btn">
+                    {crossLink.cta} →
                   </Link>
                 </div>
               )}

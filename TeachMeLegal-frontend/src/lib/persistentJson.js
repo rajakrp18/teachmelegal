@@ -27,11 +27,12 @@ export function getJsonFilePaths(filename) {
  * back cleanly to bundled seed data inside src/data/<filename> or fallbackData.
  */
 export function loadJsonArray(globalKey, filename, fallbackData = []) {
-  if (Array.isArray(global[globalKey]) && global[globalKey].length > 0) {
+  if (Array.isArray(global[globalKey])) {
     return global[globalKey];
   }
 
   const paths = getJsonFilePaths(filename);
+  const usingExplicitDataDir = Boolean(process.env.DATA_DIR);
   let loaded = null;
 
   for (const fp of paths) {
@@ -39,7 +40,7 @@ export function loadJsonArray(globalKey, filename, fallbackData = []) {
       if (fs.existsSync(fp)) {
         const raw = fs.readFileSync(fp, 'utf-8');
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed) && (usingExplicitDataDir || parsed.length > 0)) {
           loaded = parsed;
           break;
         }
@@ -49,7 +50,7 @@ export function loadJsonArray(globalKey, filename, fallbackData = []) {
     }
   }
 
-  if (!loaded) {
+  if (loaded === null) {
     try {
       const seedPath = path.resolve(process.cwd(), 'src', 'data', filename);
       if (fs.existsSync(seedPath)) {

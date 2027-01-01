@@ -1,42 +1,47 @@
 .blog-page-wrapper {
-  background: var(--bg-main);
+  background: var(--ed-bg-page);
   min-height: 100vh;
-  color: var(--text-body);
+  color: var(--ed-ink);
 }
 
 .blog-hero {
-  padding-top: 130px;
-  padding-bottom: 65px;
-  background: var(--bg-hero);
-  position: relative;
-  overflow: hidden;
+  padding: 132px 0 60px;
+  background: #060b13;
+  color: #cbd5e1;
   text-align: center;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .blog-hero-container {
-  max-width: 900px;
+  max-width: 780px;
   margin: 0 auto;
-  position: relative;
-  z-index: 10;
   padding: 0 24px;
 }
 
+.blog-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d4af37;
+  margin-bottom: 12px;
+}
+
 .blog-hero-title {
-  color: var(--text-heading);
-  font-size: clamp(2.2rem, 5vw, 3.8rem);
-  font-weight: 800;
-  margin-top: 14px;
-  margin-bottom: 18px;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  color: #f8fafc;
+  font-size: clamp(2.1rem, 4vw, 3.15rem);
+  font-weight: 700;
+  margin: 0 0 16px;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
   font-family: var(--font-heading);
 }
 
 .blog-hero-subtitle {
-  color: var(--text-muted);
-  font-size: 1.1rem;
+  color: #94a3b8;
+  font-size: 1.04rem;
   line-height: 1.7;
-  max-width: 720px;
+  max-width: 38rem;
   margin: 0 auto;
 }

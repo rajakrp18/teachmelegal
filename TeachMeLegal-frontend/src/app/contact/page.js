@@ -13,24 +13,22 @@ export default function ContactPage() {
     <main className="contact-page-wrapper">
       <Navbar />
 
-      {/* Hero Banner Section */}
+      {/* Editorial Navy Masthead */}
       <section className="contact-hero">
         <div className="container contact-hero-container">
-          <span className="editorial-eyebrow centered">
-            Direct Chamber Inquiries
-          </span>
+          <span className="contact-kicker">DIRECT CHAMBER INQUIRIES</span>
           <h1 className="contact-hero-title">
-            Get In Touch With <span className="gold-highlight">Our Chambers</span>
+            Contact TeachMeLegal Chambers
           </h1>
           <p className="contact-hero-subtitle">
-            Have questions regarding legal courses, judicial examination notes, or professional legal consultations? Reach out directly to Advocate Prashant Jha.
+            Questions about LL.B or Judicial Services courses, study material access, or legal mentorship? Write directly to Advocate Prashant Jha&apos;s team.
           </p>
         </div>
       </section>
 
       <ContactForm />
 
-      {/* Google Maps Embed Container */}
+      {/* Clean Framed Chambers Location Map */}
       <section className="map-section">
         <div className="container">
           <div className="map-wrapper">

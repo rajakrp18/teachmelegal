@@ -1,102 +1,95 @@
 "use client";
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 import { IconArrowRight } from './Icons';
 import './BlogPreview.css';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const INITIAL_PREVIEW_POSTS = [
   {
     slug: 'state-bank-of-india-act-1955',
-    category: 'BANKING LAW',
-    title: 'State Bank of India Act, 1955 — Banking Governance & Law',
-    date: 'NOV 2021',
-    author: 'Advocate Prashant Jha',
+    category: 'Banking Law',
+    title: 'State Bank of India Act, 1955 — Banking Governance & Statutory Framework',
+    date: 'November 1, 2025',
+    readTime: '8 min read',
   },
   {
     slug: 'right-of-set-off-in-banking',
-    category: 'BANKING LAW',
-    title: 'Right of Set-Off in Banking: Statutory & Common Law Principles',
-    date: 'OCT 2021',
-    author: 'Advocate Prashant Jha',
+    category: 'Banking Law',
+    title: "Right of Set-Off in Banking: Banker's Lien & Common Law Principles",
+    date: 'October 18, 2025',
+    readTime: '6 min read',
+  },
+  {
+    slug: 'garnishee-orders-in-banking',
+    category: 'CPC & Banking Law',
+    title: 'Garnishee Orders Under Order 21 Rule 46 CPC: Execution & Liability',
+    date: 'September 29, 2025',
+    readTime: '7 min read',
   },
   {
     slug: 'why-teachmelegal-the-journey-of-making-law-simple',
-    category: 'TEACHMELEGAL',
-    title: 'Why Teachmelegal? – The Journey Of Making Law Simple',
-    date: 'SEP 2025',
-    author: 'Advocate Prashant Jha',
+    category: 'Editorial Note',
+    title: 'Why TeachMeLegal: Bridging Law School Theory & Courtroom Practice',
+    date: 'September 12, 2025',
+    readTime: '5 min read',
   },
 ];
 
 const BlogPreview = () => {
-  const sectionRef = useRef(null);
   const [posts, setPosts] = useState(INITIAL_PREVIEW_POSTS);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.works-table-row', {
-          y: 18,
-          opacity: 0,
-          duration: 0.45,
-          stagger: 0.07,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: '.works-table-body',
-            start: 'top 88%',
-            once: true,
-          },
-        });
-      });
-      return () => mm.revert();
-    },
-    { scope: sectionRef }
-  );
-
   useEffect(() => {
+    let active = true;
     async function loadLatestPosts() {
       try {
-        const res = await fetch('/api/blogs');
+        const res = await fetch('/api/blogs', { cache: 'no-store' });
         const data = await res.json();
-        if (data.success && data.posts && data.posts.length > 0) {
-          const mapped = data.posts.slice(0, 4).map(p => ({
+        if (active && data.success && Array.isArray(data.posts) && data.posts.length > 0) {
+          const mapped = data.posts.slice(0, 5).map((p) => ({
             slug: p.slug,
-            category: (p.category || 'LEGAL ARTICLE').toUpperCase(),
+            category: p.category || 'Legal Research',
             title: p.title,
-            date: p.date || 'SEP 2025',
-            author: p.author || 'Advocate Prashant Jha'
+            date: p.date || 'Recent Brief',
+            readTime: p.readTime || '6 min read',
           }));
           setPosts(mapped);
         }
       } catch (err) {
-        // Fallback to static initial preview posts
+        // Fallback to curated static research entries
       }
     }
     loadLatestPosts();
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
-    <section className="legal-works-section" ref={sectionRef}>
+    <section className="legal-works-section">
       <div className="container">
-        {/* Header Row */}
         <div className="works-header-row">
-          <h2 className="works-title">Published Chambers Research</h2>
-          <Link href="/blog" className="works-eyebrow-link">
-            RESEARCH &amp; ANALYSIS →
+          <div>
+            <span className="works-eyebrow">CHAMBERS PUBLICATIONS &amp; CASE NOTES</span>
+            <h2 className="works-title">Published Chambers Research</h2>
+            <p className="works-sub">
+              Long-form statutory breakdowns, CPC procedure guides, and Supreme Court judgment analyses written for students and practitioners.
+            </p>
+          </div>
+          <Link href="/blog" className="works-all-link">
+            Read All Articles →
           </Link>
         </div>
 
-        {/* Minimalist Works Table */}
         <div className="works-table-wrapper">
+          <div className="works-table-head" aria-hidden="true">
+            <span>Article Title</span>
+            <span>Practice Area</span>
+            <span>Published</span>
+            <span>Read Time</span>
+          </div>
+
           <div className="works-table-body">
-            {posts.map(post => (
+            {posts.map((post) => (
               <Link key={post.slug} href={`/blog/${post.slug}`} className="works-table-row">
                 <div className="row-cell-title">
                   <h3>{post.title}</h3>
@@ -110,9 +103,10 @@ const BlogPreview = () => {
                   <span>{post.date}</span>
                 </div>
 
-                <div className="row-cell-action">
-                  <span className="row-view-link">
-                    View Article <IconArrowRight size={14} />
+                <div className="row-cell-meta-action">
+                  <span className="read-time-text">{post.readTime}</span>
+                  <span className="row-arrow-cue" aria-hidden="true">
+                    <IconArrowRight size={14} />
                   </span>
                 </div>
               </Link>

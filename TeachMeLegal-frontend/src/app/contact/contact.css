@@ -1,73 +1,64 @@
 .contact-page-wrapper {
-  background: var(--bg-main);
+  background: var(--ed-bg-page);
   min-height: 100vh;
-  color: var(--text-body);
+  color: var(--ed-ink);
 }
 
 .contact-hero {
-  padding-top: 140px;
-  padding-bottom: 75px;
-  background: var(--bg-hero);
-  position: relative;
-  overflow: hidden;
+  padding: 132px 0 64px;
+  background: #060b13;
+  color: #cbd5e1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   text-align: center;
-  border-bottom: 1px solid var(--border-light);
-}
-
-.contact-hero::before {
-  content: '';
-  position: absolute;
-  top: -20%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 700px;
-  height: 500px;
-  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(207, 168, 86, 0.16) 0%, rgba(6, 14, 23, 0) 70%);
-  pointer-events: none;
 }
 
 .contact-hero-container {
-  max-width: 900px;
+  max-width: 780px;
   margin: 0 auto;
-  position: relative;
-  z-index: 10;
   padding: 0 24px;
 }
 
+.contact-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d4af37;
+  margin-bottom: 14px;
+}
+
 .contact-hero-title {
-  color: var(--text-heading) !important;
-  font-size: clamp(2.4rem, 5vw, 4rem);
-  font-weight: 800;
-  margin-top: 16px;
-  margin-bottom: 20px;
-  line-height: 1.15;
+  color: #f8fafc;
+  font-size: clamp(2.1rem, 4vw, 3.2rem);
+  font-weight: 700;
+  margin: 0 0 16px;
+  line-height: 1.14;
   letter-spacing: -0.025em;
   font-family: var(--font-heading);
 }
 
 .contact-hero-subtitle {
-  color: var(--text-muted) !important;
-  font-size: 1.12rem;
-  line-height: 1.75;
-  max-width: 740px;
+  color: #94a3b8;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  max-width: 38rem;
   margin: 0 auto;
-  font-weight: 400;
 }
 
 .map-section {
-  padding: 0 0 90px;
-  background: var(--bg-main);
+  padding: 0 0 88px;
+  background: var(--ed-bg-page);
 }
 
 .map-wrapper {
-  border-radius: 24px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--ed-border);
+  background: var(--ed-bg-surface);
   line-height: 0;
 }
 
 .map-wrapper iframe {
   display: block;
-  filter: grayscale(0.2) contrast(1.1);
 }

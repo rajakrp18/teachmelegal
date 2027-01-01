@@ -124,6 +124,74 @@
   --shadow-gold: 0 8px 24px rgba(197, 155, 39, 0.28);
 }
 
+/* ── Editorial Dual-Mode Surface & Ink System (Respects Dark Default + Light Editorial Rhythm) ── */
+:root,
+.dark,
+[data-theme='dark'] {
+  --ed-bg-page: #060b13;
+  --ed-bg-alt: #08101a;
+  --ed-bg-surface: #0c1626;
+  --ed-bg-elevated: #111d33;
+  --ed-bg-hover-row: rgba(255, 255, 255, 0.04);
+  --ed-border: rgba(255, 255, 255, 0.1);
+  --ed-border-input: rgba(255, 255, 255, 0.18);
+  --ed-border-strong: rgba(255, 255, 255, 0.28);
+  --ed-ink: #f8fafc;
+  --ed-ink-body: #cbd5e1;
+  --ed-ink-muted: #94a3b8;
+  --ed-muted-strike: #64748b;
+  --ed-gold: #cfa856;
+  --ed-gold-hover: #e0bd6d;
+  --ed-gold-soft: rgba(207, 168, 86, 0.12);
+  --ed-gold-border: rgba(207, 168, 86, 0.35);
+  --ed-btn-bg: #cfa856;
+  --ed-btn-ink: #060b13;
+  --ed-btn-hover-bg: #e0bd6d;
+  --ed-btn-hover-ink: #060b13;
+  --ed-chip-bg: #111d33;
+  --ed-chip-ink: #cbd5e1;
+  --ed-accent-line: #cfa856;
+  --ed-success-bg: rgba(16, 185, 129, 0.12);
+  --ed-success-border: rgba(52, 211, 153, 0.35);
+  --ed-success-ink: #6ee7b7;
+  --ed-error-bg: rgba(239, 68, 68, 0.14);
+  --ed-error-border: rgba(248, 113, 113, 0.4);
+  --ed-error-ink: #fecaca;
+}
+
+.light,
+[data-theme='light'] {
+  --ed-bg-page: #FAF9F6;
+  --ed-bg-alt: #FFFFFF;
+  --ed-bg-surface: #FFFFFF;
+  --ed-bg-elevated: #F4F1EA;
+  --ed-bg-hover-row: #FAF9F6;
+  --ed-border: #E5E7EB;
+  --ed-border-input: #D1D5DB;
+  --ed-border-strong: #18181B;
+  --ed-ink: #18181B;
+  --ed-ink-body: #3F3F46;
+  --ed-ink-muted: #52525B;
+  --ed-muted-strike: #9CA3AF;
+  --ed-gold: #8f640d;
+  --ed-gold-hover: #755109;
+  --ed-gold-soft: #FAF6EC;
+  --ed-gold-border: #D4B773;
+  --ed-btn-bg: #18181B;
+  --ed-btn-ink: #FAF9F6;
+  --ed-btn-hover-bg: #8f640d;
+  --ed-btn-hover-ink: #FFFFFF;
+  --ed-chip-bg: #F4F3EE;
+  --ed-chip-ink: #374151;
+  --ed-accent-line: #8f640d;
+  --ed-success-bg: #ECFDF5;
+  --ed-success-border: #A7F3D0;
+  --ed-success-ink: #065F46;
+  --ed-error-bg: #FEF2F2;
+  --ed-error-border: #FECACA;
+  --ed-error-ink: #B91C1C;
+}
+
 /* ── Reset ── */
 *, *::before, *::after {
   box-sizing: border-box;

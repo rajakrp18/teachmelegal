@@ -269,9 +269,9 @@ export default function BlogComments({ post }) {
 
         {submitError && (
           <div style={{
-            background: 'rgba(239, 68, 68, 0.12)',
-            border: '1px solid rgba(239, 68, 68, 0.35)',
-            color: '#f87171',
+            background: 'var(--ed-error-bg)',
+            border: '1px solid var(--ed-error-border)',
+            color: 'var(--ed-error-ink)',
             padding: '12px 14px',
             borderRadius: '10px',
             fontSize: '0.88rem',

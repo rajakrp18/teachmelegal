@@ -207,8 +207,8 @@ export default function LoginPage() {
             </p>
 
             <div className="auth-admin-callout">
-              <span style={{ color: 'var(--text-muted)' }}>Faculty or Chambers Admin?</span>
-              <Link href="/admin/login" style={{ color: 'var(--accent-gold)', fontWeight: 700, textDecoration: 'none' }}>
+              <span style={{ color: 'var(--ed-ink-muted)' }}>Faculty or Chambers Admin?</span>
+              <Link href="/admin/login" style={{ color: 'var(--ed-gold)', fontWeight: 700, textDecoration: 'none' }}>
                 Admin Portal →
               </Link>
             </div>

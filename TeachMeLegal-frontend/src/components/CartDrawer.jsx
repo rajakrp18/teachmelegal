@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
-import { IconShoppingBag, IconSparkles, IconTrash, IconShieldCheck, IconArrowUpRight, IconScales } from './Icons';
+import { IconShoppingBag, IconSparkles, IconTrash, IconShieldCheck, IconArrowUpRight } from './Icons';
 import './CartDrawer.css';
 
 export default function CartDrawer() {
@@ -50,14 +50,11 @@ export default function CartDrawer() {
     <div className="cart-overlay" onClick={() => setIsCartOpen(false)}>
       <div className="cart-drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Study Bag">
         <div className="cart-header">
-          <div className="cart-header-watermark" aria-hidden="true">
-            <IconScales size={78} />
-          </div>
           <div>
             <span className="cart-header-eyebrow">Chambers Digital Library</span>
             <h3>
-              <IconShoppingBag size={19} style={{ color: 'var(--accent-gold)' }} />
-              <span>Your Study <span className="gold-highlight" style={{ fontSize: '1.12em' }}>Bag</span></span>
+              <IconShoppingBag size={19} className="cart-header-icon" />
+              <span>Your Study Bag</span>
               {totalCount > 0 && <span className="cart-count-pill">{totalCount}</span>}
             </h3>
           </div>
@@ -95,7 +92,7 @@ export default function CartDrawer() {
               <p>Explore bare act guides, question banks, and revision charts authored by Adv. Prashant Jha.</p>
               <Link
                 href="/courses"
-                className="btn btn-gold"
+                className="cart-checkout-btn cart-explore-btn"
                 onClick={() => setIsCartOpen(false)}
               >
                 Explore Library <IconArrowUpRight size={15} />
@@ -201,7 +198,7 @@ export default function CartDrawer() {
               type="button"
               onClick={handleCheckout}
               disabled={loading}
-              className="btn btn-gold cart-checkout-btn"
+              className="cart-checkout-btn"
             >
               {loading ? 'Preparing Checkout...' : (
                 <>
@@ -212,7 +209,7 @@ export default function CartDrawer() {
             </button>
 
             <div className="cart-chambers-note">
-              <IconShieldCheck size={14} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} />
+              <IconShieldCheck size={14} className="cart-note-icon" />
               <span>Instant PDF unlock · Authored by Adv. Prashant Jha</span>
             </div>
           </div>

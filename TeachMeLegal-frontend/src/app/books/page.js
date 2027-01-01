@@ -201,14 +201,16 @@ export default function BooksPage() {
     <main className="books-page-wrapper">
       <Navbar />
 
-      {/* Top Banner / Hero Header */}
+      {/* Deep Navy Masthead */}
       <section className="books-hero-header">
-        <div className="hero-overlay"></div>
         <div className="container hero-content">
-          <span className="editorial-eyebrow centered">Chambers Library · Digital Editions</span>
-          <h1 className="hero-main-title" style={{ marginTop: '12px' }}>
-            Legal Books &amp; <span className="gold-highlight">Study Notes</span>
+          <span className="books-hero-kicker">CHAMBERS LIBRARY · DIGITAL EDITIONS</span>
+          <h1 className="hero-main-title">
+            Legal Books, Bare Acts &amp; Revision Notes
           </h1>
+          <p className="books-hero-sub">
+            Exam-focused PDF guides, solved question banks, and statutory revision charts authored by Adv. Prashant Jha.
+          </p>
         </div>
       </section>
 
@@ -347,41 +349,13 @@ export default function BooksPage() {
                             <button
                               type="button"
                               onClick={() => setPreviewBook(book)}
-                              style={{
-                                width: '100%',
-                                marginBottom: '8px',
-                                padding: '7px 12px',
-                                borderRadius: '10px',
-                                border: '1px solid rgba(207, 168, 86, 0.45)',
-                                background: 'rgba(207, 168, 86, 0.12)',
-                                color: '#cfa856',
-                                fontSize: '0.8rem',
-                                fontWeight: 700,
-                                cursor: 'pointer',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '6px'
-                              }}
+                              className="btn-pdf-unlocked"
                             >
                               <IconEye size={14} />
                               <span>Open Full PDF</span>
                             </button>
                           ) : book.hasPdf ? (
-                            <div
-                              style={{
-                                width: '100%',
-                                marginBottom: '8px',
-                                padding: '6px 10px',
-                                borderRadius: '10px',
-                                border: '1px dashed rgba(148, 163, 184, 0.3)',
-                                background: 'rgba(148, 163, 184, 0.06)',
-                                color: 'var(--text-secondary)',
-                                fontSize: '0.75rem',
-                                fontWeight: 600,
-                                textAlign: 'center',
-                              }}
-                            >
+                            <div className="pdf-locked-note">
                               PDF Included · Unlocks After Purchase
                             </div>
                           ) : null}
@@ -406,23 +380,23 @@ export default function BooksPage() {
         </div>
       </section>
 
-          {/* Sub-Hero Section ("Learn Law with Adv. Prashant") */}
+      {/* Deep Navy Feature Band */}
       <section className="teacher-feature-section">
         <div className="container teacher-feature-container">
-          <span className="editorial-eyebrow centered">Chambers of Adv. Prashant Jha</span>
-          <h2 className="teacher-main-heading" style={{ marginTop: '14px' }}>
-            Learn Law with <span className="gold-highlight">Adv. Prashant</span>
+          <span className="teacher-kicker">CHAMBERS OF ADV. PRASHANT JHA</span>
+          <h2 className="teacher-main-heading">
+            Curriculum Authored by Advocate Prashant Jha
           </h2>
           <p className="teacher-description">
-            At <strong>Teach Me Legal</strong>, Advocate Prashant Jha, have carefully designed a range of <strong>comprehensive law courses</strong> to help students and aspiring legal professionals build strong conceptual clarity and practical understanding.
+            At <strong>Teach Me Legal</strong>, Advocate Prashant Jha has structured practical Indian law courses and statutory revision books focused on conceptual clarity rather than rote digest reading.
           </p>
           <p className="teacher-description secondary">
-            These courses are not just theoretical—they are enriched with real <strong>courtroom insights, practical examples, and exam-oriented guidance</strong>, making them ideal for law students, judiciary aspirants, and anyone serious about mastering law.
+            Each guide integrates active High Court and Supreme Court courtroom illustrations with exam-focused answer framing for university LL.B, CLAT PG, and Judiciary candidates.
           </p>
 
           <div className="teacher-cta-buttons">
-            <Link href="/courses" className="btn-view-course" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>VIEW COURSE</Link>
-            <Link href="/#app" className="btn-download-app" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>DOWNLOAD APP</Link>
+            <Link href="/courses" className="btn-view-course">Browse All Courses →</Link>
+            <Link href="/#app" className="btn-download-app">Open Study Reader</Link>
           </div>
         </div>
       </section>

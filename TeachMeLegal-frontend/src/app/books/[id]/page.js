@@ -153,7 +153,7 @@ export default function BookDetailPage() {
           </div>
 
           <div className="product-info-col">
-            <span className="editorial-eyebrow" style={{ marginBottom: '12px' }}>{book.category || 'Legal Material'}</span>
+            <span className="detail-category">{book.category || 'Legal Material'}</span>
             <h1 className="detail-title">{book.title}</h1>
 
             <div className="detail-rating-summary">
@@ -179,38 +179,13 @@ export default function BookDetailPage() {
                 <button
                   type="button"
                   onClick={() => setShowPdfPreview(true)}
-                  style={{
-                    padding: '14px 22px',
-                    borderRadius: '999px',
-                    border: '1px solid rgba(207, 168, 86, 0.5)',
-                    background: 'rgba(207, 168, 86, 0.14)',
-                    color: '#cfa856',
-                    fontWeight: 700,
-                    fontSize: '0.95rem',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px'
-                  }}
+                  className="detail-pdf-btn"
                 >
-                  <IconEye size={18} />
+                  <IconEye size={17} />
                   <span>Open Full Material PDF</span>
                 </button>
               ) : book.hasPdf ? (
-                <span
-                  style={{
-                    padding: '12px 18px',
-                    borderRadius: '999px',
-                    border: '1px dashed rgba(148, 163, 184, 0.35)',
-                    background: 'rgba(148, 163, 184, 0.08)',
-                    color: 'var(--text-secondary)',
-                    fontWeight: 600,
-                    fontSize: '0.86rem',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                >
+                <span className="detail-pdf-locked">
                   Digital PDF Included (Unlocks Upon Purchase)
                 </span>
               ) : null}
@@ -302,7 +277,6 @@ export default function BookDetailPage() {
                   {reviews.map((rev, index) => (
                     <div key={rev.id || index} className="comment-card">
                       <div className="comment-header">
-                        <div className="comment-avatar">{(rev.userName || 'A')[0].toUpperCase()}</div>
                         <div className="comment-meta">
                           <strong className="comment-author">{rev.userName || 'Anonymous'}</strong>
                           <div className="comment-stars">{'★'.repeat(rev.rating)}{'☆'.repeat(5 - rev.rating)}</div>

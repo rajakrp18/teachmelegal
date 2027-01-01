@@ -1,113 +1,107 @@
 "use client";
-import React, { useState, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
+import React, { useState } from 'react';
+import Link from 'next/link';
 import PdfPreviewModal from './PdfPreviewModal';
 import { IconEye, IconArrowRight } from './Icons';
 import { useCart } from '../context/CartContext';
 import { mergeCoursesAndBooks } from '../lib/catalogMerge';
 import './Courses.css';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
 const REAL_BOOKS = [
   {
-    id: "book-1",
+    id: 'book-1',
     title: 'Prevention of Money Laundering Act, 2002',
     category: 'EXAM MATERIALS',
     type: 'Book',
+    modulesLabel: '10 Statutory Chapters',
+    language: 'English / Hindi',
     image: '/books/money-laundering-act-2002.png',
     price: '₹299',
     salePrice: '₹99',
     numericPrice: 99,
-    description: 'Comprehensive statutory guide, key case laws, and exam notes for Money Laundering Act 2002.'
+    description: 'Statutory commentary, leading Supreme Court ratios, and exam-ready PMLA revision notes.'
   },
   {
-    id: "book-7",
+    id: 'book-7',
     title: 'Banking Law Notes',
     category: 'SUBJECT NOTES',
     type: 'Book',
+    modulesLabel: '14 Study Units',
+    language: 'English / Hindi',
     image: '/books/banking-law-notes.jpg',
     price: '₹299',
     salePrice: '₹99',
     numericPrice: 99,
-    description: 'Complete Banking Law study notes, SBI Act 1955, rights of set-off, and RBI regulation.'
+    description: 'Complete coverage of SBI Act 1955, NI Act Sec. 138, garnishee orders, and RBI regulations.'
   },
   {
-    id: "book-6",
+    id: 'book-6',
     title: 'Jurisprudence Notes',
     category: 'SUBJECT NOTES',
     type: 'Book',
+    modulesLabel: '12 Core Modules',
+    language: 'English / Hindi',
     image: '/books/jurisprudence-notes.jpg',
     price: '₹600',
     salePrice: '₹99',
     numericPrice: 99,
-    description: 'Master legal theory, schools of jurisprudence, rights, duties, and judicial precedents.'
+    description: 'Analytical, historical, sociological, and philosophical schools mapped to landmark precedents.'
   },
   {
-    id: "book-8",
+    id: 'book-8',
     title: 'Environmental Law in India',
     category: 'EXAM MATERIALS',
     type: 'Book',
+    modulesLabel: '9 Case Compendiums',
+    language: 'English / Hindi',
     image: '/books/environmental-law-in-india.png',
     price: '₹299',
     salePrice: '₹99',
     numericPrice: 99,
-    description: 'Comprehensive guide to Environmental Protection Act, NGT judgments, and constitutional writs.'
+    description: 'Environmental Protection Act, NGT principles, constitutional remedies, and public trust doctrine.'
   },
   {
-    id: "book-2",
+    id: 'book-2',
     title: 'Question Bank of Legal History',
     category: 'QUESTION BANK',
     type: 'Book',
+    modulesLabel: '180+ Solved Q&A',
+    language: 'English / Hindi',
     image: '/books/question-bank-constitutional-history.png',
     price: '₹199',
     salePrice: '₹49',
     numericPrice: 49,
-    description: 'High-yield previous year question bank with solved model answers for constitutional history.'
+    description: 'Previous year university & judiciary questions with structured model answer frameworks.'
   },
   {
-    id: "book-5",
+    id: 'book-5',
     title: 'Revision Book of Jurisprudence',
     category: 'REVISION CHART',
     type: 'Book',
+    modulesLabel: '6 Summary Charts',
+    language: 'English / Hindi',
     image: '/books/revision-jurisprudence.jpeg',
     price: '₹350',
     salePrice: '₹45',
     numericPrice: 45,
-    description: 'Quick revision charts and exam summaries for last-minute judiciary preparation.'
+    description: 'Concise comparative jurists tables and rapid exam revision sheets for LL.B and PCS-J.'
   }
 ];
 
+function getModuleMeta(item, idx) {
+  if (item.modulesLabel) return item.modulesLabel;
+  const cat = String(item.category || '').toUpperCase();
+  if (cat.includes('QUESTION')) return '150+ Solved Q&A';
+  if (cat.includes('CHART') || cat.includes('REVISION')) return '8 Revision Charts';
+  if (cat.includes('COURSE')) return '12 Video Modules';
+  const fallbackUnits = [10, 14, 12, 9, 11, 8];
+  return `${fallbackUnits[idx % fallbackUnits.length]} Study Units`;
+}
+
 const Courses = () => {
-  const sectionRef = useRef(null);
   const [courses, setCourses] = useState(REAL_BOOKS);
   const [selectedBookForPreview, setSelectedBookForPreview] = useState(null);
   const { addToCart, setIsCartOpen, user } = useCart();
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.practice-card', {
-          y: 28,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: '.practice-cards-grid',
-            start: 'top 85%',
-            once: true,
-          },
-        });
-      });
-      return () => mm.revert();
-    },
-    { scope: sectionRef }
-  );
 
   React.useEffect(() => {
     let active = true;
@@ -124,17 +118,19 @@ const Courses = () => {
           booksData?.books || []
         );
         if (active && combined.length > 0) {
-          const mapped = combined.slice(0, 6).map((item) => ({
+          const mapped = combined.slice(0, 6).map((item, idx) => ({
             ...item,
             category: String(item.category || 'COURSE').toUpperCase(),
+            modulesLabel: getModuleMeta(item, idx),
+            language: item.language || 'Hindi / English',
             description:
               item.description ||
-              'Structured law notes and exam revision chart by Advocate Prashant Jha.',
+              'Structured Indian law study notes and statutory frameworks authored by Adv. Prashant Jha.',
           }));
           setCourses(mapped);
         }
       } catch (err) {
-        // Fallback to real static books list
+        // Keep seeded fallback catalog
       }
     }
     loadCatalog();
@@ -149,24 +145,28 @@ const Courses = () => {
   };
 
   return (
-    <section id="courses" className="courses-section" ref={sectionRef}>
+    <section id="courses" className="courses-section">
       <div className="container">
-        {/* Section Header */}
         <div className="courses-header-row">
-          <h2 className="dark-section-title">Master Indian Law</h2>
-          <span className="courses-eyebrow-right">CURRICULUM MODULES</span>
+          <div>
+            <span className="courses-eyebrow">CURRICULUM &amp; STUDY NOTES</span>
+            <h2 className="courses-section-title">
+              Structured Law Courses &amp; Statutory Guides
+            </h2>
+            <p className="courses-section-sub">
+              Topic-wise PDF notes, solved question banks, and courses tailored for Indian university exams, CLAT, and Judicial Services.
+            </p>
+          </div>
+          <Link href="/courses" className="courses-browse-link">
+            View Full Catalog →
+          </Link>
         </div>
 
-        {/* Horizontal 3-Column Cards Grid */}
-        <div className="practice-cards-grid">
-          {courses.map((item) => (
-            <div
-              key={item.id}
-              className={`practice-card ${item.featured ? 'featured-active' : ''}`}
-            >
-              {/* Left Thumbnail */}
-              <div className="card-thumb-col">
-                <img src={item.image} alt={item.title} className="card-book-img" />
+        <div className="courses-catalog-grid">
+          {courses.map((item, idx) => (
+            <article key={item.id} className="course-editorial-card">
+              <div className="course-thumb-16x9">
+                <img src={item.image} alt={item.title} className="course-thumb-img" />
                 {item.isUnlocked && item.hasPdf && (
                   <button
                     type="button"
@@ -177,42 +177,52 @@ const Courses = () => {
                     }}
                     title="Read Full PDF"
                   >
-                    <IconEye size={12} />
+                    <IconEye size={13} />
                   </button>
                 )}
               </div>
 
-              {/* Right Content */}
-              <div className="card-content-body">
+              <div className="course-card-body">
                 <div>
-                  <span className="category-pill-tag">{item.category}</span>
-                  <h3 className="card-title">{item.title}</h3>
-                  <p className="card-snippet">{item.description}</p>
+                  <span className="course-cat-label">{item.category}</span>
+                  <Link href={`/books/${encodeURIComponent(item.id)}`} className="course-card-title-link">
+                    <h3 className="course-card-title">{item.title}</h3>
+                  </Link>
+                  <p className="course-card-desc">{item.description}</p>
                 </div>
 
-                <div className="card-footer-action">
-                  <div className="price-tag">
-                    <strong>{item.salePrice || item.price}</strong>
-                    {item.originalPrice && <span className="original-price">{item.originalPrice}</span>}
+                <div>
+                  <div className="course-meta-row">
+                    <span>{item.modulesLabel || getModuleMeta(item, idx)}</span>
+                    <span className="course-meta-sep" aria-hidden="true">·</span>
+                    <span>{item.language || 'Hindi / English'}</span>
                   </div>
 
-                  <button
-                    type="button"
-                    className="btn-circle-arrow"
-                    onClick={() => handleAddToCart(item)}
-                    aria-label={`Add ${item.title} to study bag`}
-                    title="Add to Study Bag"
-                  >
-                    <IconArrowRight size={14} />
-                  </button>
+                  <div className="course-footer-row">
+                    <div className="course-price-group">
+                      <strong>{item.salePrice || item.price}</strong>
+                      {item.originalPrice && (
+                        <span className="course-original-price">{item.originalPrice}</span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="course-add-btn"
+                      onClick={() => handleAddToCart(item)}
+                      aria-label={`Add ${item.title} to study bag`}
+                    >
+                      <span>Add to Bag</span>
+                      <IconArrowRight size={13} />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
 
-      {/* PDF Sample Flipbook Modal */}
       <PdfPreviewModal
         isOpen={Boolean(selectedBookForPreview)}
         onClose={() => setSelectedBookForPreview(null)}

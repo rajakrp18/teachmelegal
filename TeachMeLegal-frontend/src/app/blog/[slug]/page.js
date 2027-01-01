@@ -50,9 +50,9 @@ export default async function BlogPost({ params }) {
       <Navbar />
       <ViewTracker slug={post.slug} />
 
-      <section className="post-hero" style={{ background: `linear-gradient(135deg, ${post.categoryColor || '#3b82f6'}22 0%, var(--primary-navy) 100%)` }}>
+      <section className="post-hero">
         <div className="container">
-          <span className="post-category-badge" style={{ background: post.categoryColor || '#3b82f6' }}>{post.category}</span>
+          <span className="post-category-badge">{post.category}</span>
           <h1 className="post-title">{post.title}</h1>
           <div className="post-meta">
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>

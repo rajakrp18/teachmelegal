@@ -172,16 +172,12 @@ const BlogList = ({ initialPosts = [] }) => {
                 </div>
                 <p className="blog-card-excerpt">{post.excerpt}</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
-                  <Link href={`/blog/${post.slug}`} className="btn btn-gold btn-sm">
-                    <span>Read Full Article</span>
-                    <span className="btn-arrow-icon">
-                      <IconArrowUpRight size={12} />
-                    </span>
+                  <Link href={`/blog/${post.slug}`} className="blog-read-btn">
+                    <span>Read Full Article →</span>
                   </Link>
                   <Link
                     href={`/blog/${post.slug}#comments`}
-                    className="btn btn-outline-dark btn-sm"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                    className="blog-discuss-btn"
                   >
                     <IconMessageCircle size={14} />
                     <span>Discuss ({post.comments || 0})</span>

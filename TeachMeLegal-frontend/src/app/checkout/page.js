@@ -371,17 +371,13 @@ export default function CheckoutPage() {
       <Navbar />
 
       <section className="checkout-hero">
-        <div className="checkout-hero-watermark" aria-hidden="true">
-          <IconScales size={260} />
-        </div>
-
         <div className="checkout-hero-inner">
-          <span className="editorial-eyebrow centered">Supreme Court Chambers Edition · Enrollment</span>
+          <span className="checkout-hero-kicker">CHAMBERS ENROLLMENT · FINAL STEP</span>
           <h1 className="checkout-hero-title">
-            Complete Your <span className="gold-highlight">Enrollment</span>
+            Complete Your Enrollment
           </h1>
           <p className="checkout-hero-sub">
-            Lifetime access to Advocate Prashant Jha&apos;s verified PDF study guides, case-law briefs, and courses unlocks straight inside your Scholar Vault.
+            Lifetime access to Advocate Prashant Jha&apos;s verified PDF study guides, case-law briefs, and courses unlocks straight inside your Scholar Library.
           </p>
 
           <div className="checkout-stepper" aria-label="Enrollment steps">

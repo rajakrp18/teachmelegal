@@ -202,18 +202,17 @@ export default function AccountPage() {
         <div className="container account-container">
           <div className="account-auth-gate">
             <div className="gate-icon-bubble">
-              <IconLock size={38} style={{ color: 'var(--accent-gold)' }} />
+              <IconLock size={28} />
             </div>
-            <span className="editorial-eyebrow centered" style={{ marginBottom: '12px' }}>Chambers Scholar Desk</span>
-            <h1 className="gate-title">Sign In to Access Your <span className="gold-highlight">Scholar Account</span></h1>
+            <span className="account-gate-kicker">CHAMBERS SCHOLAR DESK</span>
+            <h1 className="gate-title">Sign In to Open Your Scholar Library</h1>
             <p className="gate-subtitle">
-              You need to sign in to access your enrolled legal masterclasses, bare act notes, and order receipts.
+              Sign in to open your enrolled courses, statutory notes, and order receipts.
             </p>
 
             <div className="gate-actions">
-              <Link href="/login" className="btn btn-gold btn-gate-action">
-                <span>Sign In to Account</span>
-                <IconArrowUpRight size={14} />
+              <Link href="/login" className="btn-gate-primary">
+                <span>Sign In to Account →</span>
               </Link>
               <Link href="/signup" className="btn-gate-secondary">
                 <span>Create Free Account</span>
@@ -407,7 +406,7 @@ export default function AccountPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn-open-material"
-                          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px', width: 'auto', padding: '0 12px', background: 'rgba(207, 168, 86, 0.15)', color: 'var(--accent-gold)', borderColor: 'var(--border-gold)' }}
+                          style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px', width: 'auto', padding: '0 12px', background: 'var(--ed-gold-soft)', color: 'var(--ed-gold)', border: '1px solid var(--ed-gold-border)' }}
                           title="Open Direct Google Drive / PDF Link"
                         >
                           <span>Open ↗</span>
@@ -421,7 +420,7 @@ export default function AccountPage() {
             ) : (
               <div className="account-empty-state">
                 <div className="empty-icon-bubble">
-                  <IconBookOpen size={36} style={{ color: 'var(--accent-gold)' }} />
+                  <IconBookOpen size={32} style={{ color: 'var(--ed-gold)' }} />
                 </div>
                 <h3>No Enrolled Courses or Notes Yet</h3>
                 <p>Unlock comprehensive judicial notes, landmark case breakdowns, and video masterclasses with instant PDF access.</p>
@@ -467,7 +466,7 @@ export default function AccountPage() {
             ) : (
               <div className="account-empty-state">
                 <div className="empty-icon-bubble">
-                  <IconDocument size={36} style={{ color: 'var(--accent-gold)' }} />
+                  <IconDocument size={32} style={{ color: 'var(--ed-gold)' }} />
                 </div>
                 <h3>No Previous Orders Found</h3>
                 <p>All completed purchases, transaction receipts, and course invoices will be logged here securely.</p>

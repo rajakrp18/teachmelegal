@@ -3,7 +3,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { IconArrowRight, IconScales } from './Icons';
+import { IconArrowRight } from './Icons';
 import './InstructorProfile.css';
 
 const InstructorProfile = () => {
@@ -11,60 +11,69 @@ const InstructorProfile = () => {
     <section id="about" className="instructor-section">
       <div className="container">
         <div className="instructor-grid">
-          {/* Left Column: Chambers Narrative & Actions */}
+          {/* Left Column: Direct Educator Narrative */}
           <motion.div
             className="instructor-left"
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
           >
-            <span className="chambers-eyebrow">CHAMBERS OF ADV. PRASHANT JHA</span>
+            <div className="chambers-eyebrow">
+              <span className="chambers-eyebrow-rule" aria-hidden="true" />
+              <span>TEACHMELEGAL CHAMBERS · NEW DELHI</span>
+            </div>
 
             <h2 className="instructor-main-heading">
-              Built On Integrity,<br />
-              Driven By Justice
+              Why 100,000+ Law Students Learn With Us
             </h2>
 
             <p className="instructor-description">
-              Master the intricacies of Indian jurisprudence through litigation-tested curriculum and authoritative legal notes, engineered for modern legal professionals and aspirants.
+              Led by practicing Supreme Court Advocate Prashant Jha, our courses connect university doctrine directly with real courtroom practice. Instead of memorizing dense digests, students learn how statutory provisions operate in actual litigation and judicial exams.
             </p>
 
+            <div className="instructor-highlights">
+              <div className="instructor-highlight-item">
+                <strong>Practitioner-Authored</strong>
+                <span>Every note reflects High Court &amp; Supreme Court practice.</span>
+              </div>
+              <div className="instructor-highlight-item">
+                <strong>Exam-Structured</strong>
+                <span>Designed around LL.B semester, CLAT PG &amp; PCS-J papers.</span>
+              </div>
+            </div>
+
             <div className="instructor-cta-row">
-              <Link href="/courses" className="btn btn-chambers-outline">
-                <span>Explore Modules</span>
+              <Link href="/courses" className="btn btn-chambers-primary">
+                <span>Browse Curriculum</span>
                 <IconArrowRight size={14} />
               </Link>
 
-              <Link href="/about" className="chambers-founder-pill">
-                <span className="chambers-founder-icon" aria-hidden="true">
-                  <IconScales size={14} />
-                </span>
-                <span><strong>Adv. Prashant Jha</strong> · Founder</span>
+              <Link href="/about" className="chambers-founder-link">
+                Read Faculty Profile →
               </Link>
             </div>
           </motion.div>
 
-          {/* Right Column: Advocate Prashant Jha Organic Blob Portrait */}
-          <motion.div
-            className="instructor-blob-stage"
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: 'easeOut' }}
-          >
-            <div className="instructor-blob-frame">
-              <div className="instructor-blob-halo" aria-hidden="true" />
-              <Image
-                src="/prashant-jha.jpg"
-                alt="Advocate Prashant Jha at Supreme Court of India"
-                width={420}
-                height={520}
-                className="instructor-blob-photo"
-                priority
-              />
-            </div>
-          </motion.div>
+          {/* Right Column: Real Advocate Supreme Court Photo in Crisp Editorial Frame */}
+          <div className="instructor-photo-col">
+            <figure className="instructor-editorial-frame">
+              <div className="instructor-photo-viewport">
+                <Image
+                  src="/prashant-jha.jpg"
+                  alt="Advocate Prashant Jha outside the Supreme Court of India"
+                  width={480}
+                  height={560}
+                  className="instructor-editorial-img"
+                  priority
+                />
+              </div>
+              <figcaption className="instructor-photo-caption">
+                <strong>Adv. Prashant Jha</strong>
+                <span>Supreme Court of India &amp; High Court of Delhi · Founder</span>
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </div>
     </section>

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { IconScales, IconArrowUpRight } from '../components/Icons';
+import { IconScales } from '../components/Icons';
 
 export default function GlobalSegmentError({ error, retry, reset }) {
   useEffect(() => {
@@ -25,47 +25,71 @@ export default function GlobalSegmentError({ error, retry, reset }) {
       alignItems: 'center',
       justifyContent: 'center',
       padding: '40px 24px',
-      background: 'var(--bg-hero, #060b13)',
+      background: 'var(--ed-bg-page)',
+      color: 'var(--ed-ink)',
     }}>
       <div style={{
-        maxWidth: '540px',
+        maxWidth: '520px',
         width: '100%',
         textAlign: 'center',
-        background: 'var(--bg-card, #0c1626)',
-        border: '1px solid rgba(207, 168, 86, 0.35)',
-        borderRadius: '24px',
-        padding: '44px 32px',
-        boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
+        background: 'var(--ed-bg-surface)',
+        border: '1px solid var(--ed-border)',
+        borderRadius: '12px',
+        padding: '40px 30px',
       }}>
         <div style={{
-          width: '60px',
-          height: '60px',
-          margin: '0 auto 18px',
-          borderRadius: '16px',
-          background: 'rgba(207, 168, 86, 0.12)',
-          border: '1px solid rgba(207, 168, 86, 0.35)',
-          color: '#cfa856',
+          width: '50px',
+          height: '50px',
+          margin: '0 auto 16px',
+          borderRadius: '10px',
+          background: 'var(--ed-gold-soft)',
+          border: '1px solid var(--ed-gold-border)',
+          color: 'var(--ed-gold)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
         }}>
-          <IconScales size={28} />
+          <IconScales size={24} />
         </div>
 
-        <h1 style={{ fontSize: '1.7rem', marginBottom: '12px', color: 'var(--text-heading, #f8fafc)' }}>
+        <h1 style={{ fontSize: '1.6rem', marginBottom: '10px', color: 'var(--ed-ink)', lineHeight: 1.2 }}>
           Unexpected Chambers Interruption
         </h1>
-        <p style={{ color: 'var(--text-muted, #94a3b8)', fontSize: '0.95rem', lineHeight: 1.65, marginBottom: '26px' }}>
-          We ran into a temporary loading issue while preparing this legal resource. Try reloading the section or returning to the home page.
+        <p style={{ color: 'var(--ed-ink-muted)', fontSize: '0.94rem', lineHeight: 1.65, marginBottom: '24px' }}>
+          We ran into a temporary loading issue while preparing this legal resource. Try reloading or returning to the home page.
         </p>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
-          <button type="button" onClick={handleRetry} className="btn btn-gold">
-            <span>Try Again</span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
+          <button
+            type="button"
+            onClick={handleRetry}
+            style={{
+              padding: '11px 22px',
+              borderRadius: '8px',
+              background: 'var(--ed-btn-bg)',
+              color: 'var(--ed-btn-ink)',
+              border: '1px solid var(--ed-btn-bg)',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+            }}
+          >
+            Try Again
           </button>
-          <Link href="/" className="btn btn-outline-dark" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <span>Return Home</span>
-            <IconArrowUpRight size={14} />
+          <Link
+            href="/"
+            style={{
+              padding: '11px 20px',
+              borderRadius: '8px',
+              background: 'var(--ed-bg-page)',
+              border: '1px solid var(--ed-border-input)',
+              color: 'var(--ed-ink)',
+              fontWeight: 600,
+              fontSize: '0.88rem',
+              textDecoration: 'none',
+            }}
+          >
+            Return Home →
           </Link>
         </div>
       </div>

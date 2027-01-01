@@ -137,11 +137,11 @@ function ForgotPasswordForm() {
 
           {doneMessage ? (
             <div style={{
-              background: 'rgba(34, 197, 94, 0.12)',
-              border: '1px solid rgba(34, 197, 94, 0.35)',
-              color: '#4ade80',
+              background: 'var(--ed-success-bg)',
+              border: '1px solid var(--ed-success-border)',
+              color: 'var(--ed-success-ink)',
               padding: '16px 18px',
-              borderRadius: '14px',
+              borderRadius: '10px',
               fontSize: '0.92rem',
               lineHeight: 1.55,
               marginBottom: '22px',
@@ -233,11 +233,11 @@ function ForgotPasswordForm() {
           )}
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '22px', fontSize: '0.88rem' }}>
-            <Link href="/login" style={{ color: 'var(--accent-gold)', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <Link href="/login" style={{ color: 'var(--ed-gold)', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <IconKey size={14} />
               <span>Back to Sign In</span>
             </Link>
-            <Link href="/contact" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
+            <Link href="/contact" style={{ color: 'var(--ed-ink-muted)', textDecoration: 'none' }}>
               Need help? Contact Chambers
             </Link>
           </div>
@@ -250,7 +250,7 @@ function ForgotPasswordForm() {
 
 export default function ForgotPasswordPage() {
   return (
-    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#060e17' }} />}>
+    <Suspense fallback={<div style={{ minHeight: '100vh', background: 'var(--ed-bg-page)' }} />}>
       <ForgotPasswordForm />
     </Suspense>
   );

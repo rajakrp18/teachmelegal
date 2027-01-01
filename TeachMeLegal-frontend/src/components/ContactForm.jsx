@@ -57,11 +57,8 @@ const ContactForm = () => {
 
         {/* Left Info Column */}
         <div className="contact-info-col">
-          <span className="capsule-badge-gold mb-3">
-            <span className="badge-icon"><IconMessageCircle size={13} /></span>
-            <span>LEGAL CHAMBERS CONSULTATION</span>
-          </span>
-          <h2 className="contact-info-title">Keep In Touch With Us</h2>
+          <span className="contact-section-label">CHAMBERS CONSULTATION</span>
+          <h2 className="contact-info-title">Keep in Touch</h2>
           <div className="contact-info-divider" />
           <p className="contact-info-desc">
             For all inquiries or assistance, please contact us using the form. Our team is dedicated to responding promptly and professionally.
@@ -137,9 +134,9 @@ const ContactForm = () => {
             {errorMsg && (
               <div
                 style={{
-                  background: 'rgba(239, 68, 68, 0.12)',
-                  border: '1px solid rgba(239, 68, 68, 0.35)',
-                  color: '#f87171',
+                  background: 'var(--ed-error-bg)',
+                  border: '1px solid var(--ed-error-border)',
+                  color: 'var(--ed-error-ink)',
                   padding: '12px 16px',
                   borderRadius: '10px',
                   fontSize: '0.88rem',
@@ -200,11 +197,8 @@ const ContactForm = () => {
                 rows={5}
                 className="form-input form-textarea"
               />
-              <button type="submit" className="btn btn-gold form-submit-btn" disabled={submitting}>
-                <span>{submitting ? 'Sending...' : 'Send Message'}</span>
-                <span className="btn-arrow-icon">
-                  <IconArrowUpRight size={13} />
-                </span>
+              <button type="submit" className="form-submit-btn" disabled={submitting}>
+                <span>{submitting ? 'Sending...' : 'Send Message →'}</span>
               </button>
             </form>
           </div>

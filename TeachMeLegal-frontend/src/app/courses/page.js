@@ -210,17 +210,17 @@ export default function CoursesPage() {
     <main className="courses-page-wrapper">
       <Navbar />
 
-      {/* Top Hero Banner Section */}
+      {/* Editorial Navy Masthead */}
       <section className="courses-hero-section">
         <div className="courses-hero-container">
-          <span className="editorial-eyebrow centered">
-            Chambers Library · Curated Editions
+          <span className="courses-hero-kicker">
+            CHAMBERS LIBRARY · CURATED EDITIONS
           </span>
           <h1 className="courses-hero-title">
-            Master Indian Law with <span className="gold-highlight">Structured Courses</span>
+            Indian Law Courses &amp; Statutory Guides
           </h1>
           <p className="courses-hero-subtitle">
-            Practical video lectures, exam revision charts, and courtroom case study guides created by practicing Advocate Prashant Jha.
+            Video lectures, revision charts, and Bare Act exam notes prepared by practicing Advocate Prashant Jha.
           </p>
         </div>
       </section>
@@ -362,41 +362,13 @@ export default function CoursesPage() {
                           <button
                             type="button"
                             onClick={() => setPreviewItem(course)}
-                            style={{
-                              width: '100%',
-                              marginBottom: '8px',
-                              padding: '7px 12px',
-                              borderRadius: '10px',
-                              border: '1px solid rgba(207, 168, 86, 0.45)',
-                              background: 'rgba(207, 168, 86, 0.12)',
-                              color: '#cfa856',
-                              fontSize: '0.8rem',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: '6px'
-                            }}
+                            className="btn-pdf-unlocked"
                           >
                             <IconEye size={14} />
                             <span>Open Full PDF</span>
                           </button>
                         ) : course.hasPdf ? (
-                          <div
-                            style={{
-                              width: '100%',
-                              marginBottom: '8px',
-                              padding: '6px 10px',
-                              borderRadius: '10px',
-                              border: '1px dashed rgba(148, 163, 184, 0.3)',
-                              background: 'rgba(148, 163, 184, 0.06)',
-                              color: 'var(--text-secondary)',
-                              fontSize: '0.75rem',
-                              fontWeight: 600,
-                              textAlign: 'center',
-                            }}
-                          >
+                          <div className="pdf-locked-note">
                             PDF Included · Unlocks After Purchase
                           </div>
                         ) : null}
